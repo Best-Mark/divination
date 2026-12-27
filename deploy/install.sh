@@ -137,7 +137,11 @@ elif [ -n "$REPO_URL" ]; then
   mkdir -p "$INSTALL_DIR"
   cd "$INSTALL_DIR"
   log "克隆仓库：$REPO_URL"
-  git clone "$REPO_URL" .
+  # 宝塔站点目录通常已有 .user.ini，不能在非空目录直接 clone，先克隆到临时目录再合并
+  TMP_SRC="$(mktemp -d "$INSTALL_DIR/.divination-src.XXXXXX")"
+  git clone "$REPO_URL" "$TMP_SRC"
+  cp -a "$TMP_SRC"/. "$INSTALL_DIR"/
+  rm -rf "$TMP_SRC"
 else
   die "请先在宝塔终端 cd 到仓库目录运行，或设置 REPO_URL=<你的仓库地址>"
 fi
