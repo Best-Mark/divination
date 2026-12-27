@@ -63,7 +63,7 @@
           <template v-if="index === 4">
             <div class="row" style="margin-top:12px">
               <button class="btn fx-tap" style="flex:1" @click="resetMindCard">再演一次</button>
-              <button class="btn primary fx-tap" style="flex:1" @click="switchTab('number')">换个玩法：默念数字</button>
+              <button class="btn primary fx-tap" style="flex:1" @click="switchTab('force')">换个玩法：一念强迫</button>
             </div>
             <button class="btn ghost sm" style="width:100%;margin-top:8px" @click="mindSecret = !mindSecret">
               {{ mindSecret ? '收起机关说明' : '戏法是怎么变的？' }}
@@ -76,61 +76,12 @@
       </DramaRitual>
     </template>
 
-    <!-- ② 默念数字读心（四张二进制卡，100% 还原 1–9） -->
-    <template v-else-if="tab === 'number'">
-      <div class="fx-stage fx-focus" v-if="step === 0">
-        <div class="fx-float" style="font-size:46px">🔮</div>
-        <div style="font-size:17px;font-weight:700;margin:10px 0 4px">请在心里默念 1～9 的一个数字</div>
-        <div class="muted">牢牢记住它，不用输入、也别说出来</div>
-        <button class="btn primary fx-tap" style="margin-top:18px;min-width:160px" @click="step = 1">我默念好了，开始感应 →</button>
-      </div>
+    <!-- ② 高阶心法三局：心理强迫 / 数学锁定 / 冷读术 -->
+    <ForceChoose v-else-if="tab === 'force'" />
+    <MathLock v-else-if="tab === 'math'" />
+    <ColdRead v-else-if="tab === 'cold'" />
 
-      <template v-else-if="step >= 1 && step <= 4">
-        <div class="card fx-pop" :key="'c'+step">
-          <div class="muted" style="font-size:12px">第 {{ step }} / 4 张 · 凭第一感觉作答</div>
-          <div class="section-title" style="margin:8px 0 4px">{{ cards[step-1].title }}</div>
-          <div class="fx-stage" style="margin:10px 0;padding:18px 10px">
-            <div class="row" style="justify-content:center;gap:10px">
-              <span v-for="n in cards[step-1].nums" :key="n" class="mind-num">{{ n }}</span>
-            </div>
-          </div>
-          <div class="muted" style="text-align:center;margin-bottom:12px">你默念的数字，在这张卡上吗？</div>
-          <div class="row">
-            <button class="btn fx-tap" style="flex:1" @click="answer(true)">✓ 在</button>
-            <button class="btn fx-tap" style="flex:1" @click="answer(false)">✕ 不在</button>
-          </div>
-        </div>
-      </template>
-
-      <template v-else>
-        <div v-if="loading" class="fx-stage fx-focus">
-          <div class="fx-float" style="font-size:42px">✨</div>
-          <div style="margin-top:10px;font-weight:700">凝神感应中…</div>
-          <div class="muted">把你选中的线索收拢起来</div>
-        </div>
-        <div v-else class="card fx-pop" style="text-align:center;border-top:3px solid var(--accent)">
-          <div class="fx-confetti" v-if="celebrate">
-            <i v-for="i in 14" :key="i" :style="confettiStyle(i)"></i>
-          </div>
-          <span class="fx-badge">心有灵犀</span>
-          <div v-if="reveal.valid" class="fx-stage" style="margin:14px 0;padding:22px">
-            <div class="muted" style="font-size:12px">你心里默念的数字，是——</div>
-            <div class="mind-reveal fx-pop">{{ reveal.number }}</div>
-            <div style="color:var(--accent);font-weight:700;margin-top:6px">正是这个数，对吗？</div>
-          </div>
-          <div v-else class="tip warn" style="margin:14px 0">四张卡都选了「不在」，1～9 的数字必然至少出现在一张卡上，再试一次吧。</div>
-          <div class="muted" style="text-align:left;line-height:1.7">{{ reveal.note }}</div>
-          <div class="section-title" style="margin:16px 0 4px">互动文化解读</div>
-          <EssayBody :essay="reveal.essay" />
-          <div class="row" style="margin-top:12px">
-            <button class="btn fx-tap" style="flex:1" @click="resetNumber">再玩一次</button>
-            <button class="btn primary fx-tap" style="flex:1" @click="switchTab('lot')">换个玩法：默念抽签</button>
-          </div>
-        </div>
-      </template>
-    </template>
-
-    <!-- ② 默念抽签 / ③ 默念翻牌 -->
+    <!-- ③ 默念抽签 / ④ 默念翻牌 -->
     <template v-else>
       <div class="fx-stage fx-focus" v-if="castStep === 0">
         <div class="fx-float" style="font-size:46px">{{ tab === 'lot' ? '🎋' : '🃏' }}</div>
@@ -186,8 +137,8 @@
         <EssayBody :essay="revealCast.essay" />
         <div class="row" style="margin-top:12px">
           <button class="btn fx-tap" style="flex:1" @click="castStep = 0">再默念一次</button>
-          <button class="btn primary fx-tap" style="flex:1" @click="switchTab(tab === 'lot' ? 'tarot' : 'number')">
-            {{ tab === 'lot' ? '试试默念翻牌' : '试试默念数字' }}
+          <button class="btn primary fx-tap" style="flex:1" @click="switchTab(tab === 'lot' ? 'tarot' : 'force')">
+            {{ tab === 'lot' ? '试试默念翻牌' : '试试一念强迫' }}
           </button>
         </div>
       </div>
@@ -198,18 +149,23 @@
   </div>
 </template>
 <script setup>
-import { ref, reactive, computed, onUnmounted } from 'vue';
+import { ref, onUnmounted } from 'vue';
 import { apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';
 import EssayBody from '../components/EssayBody.vue';
 import DramaRitual from '../components/DramaRitual.vue';
+import ForceChoose from '../components/mind/ForceChoose.vue';
+import MathLock from '../components/mind/MathLock.vue';
+import ColdRead from '../components/mind/ColdRead.vue';
 import { TAIJI, BAGUA, QI_YAO } from '../config/symbols.js';
 const GRADE_TIER = { 上上: '上吉', 上吉: '大吉', 中吉: '中吉', 中平: '中吉', 中下: '凶', 下下: '凶' };
 const gradeTier = g => GRADE_TIER[g] || '中吉';
 
 const tabs = [
   { k: 'mindcard', name: '六牌问心', ico: '🎭' },
-  { k: 'number', name: '默念数字', ico: '🔢' },
+  { k: 'force', name: '一念强迫', ico: '🎯' },
+  { k: 'math', name: '数理归心', ico: '🧮' },
+  { k: 'cold', name: '冷读问心', ico: '🔮' },
   { k: 'lot', name: '默念抽签', ico: '🎋' },
   { k: 'tarot', name: '默念翻牌', ico: '🃏' },
 ];
@@ -231,23 +187,13 @@ const mindActs = [
   { title: '取牌 · 看！', line: '看！我取走了——你的那一张！', sub: '落子皆无悔，此刻牌已离阵', curtain: '取牌' },
   { title: '揭晓 · 问心', line: '问道先问心，心诚方为正', sub: '此局只留一刻戏趣，不为预测', curtain: '揭晓' },
 ];
-const cards = [
-  { bit: 1, title: '第一张 · 灵犀卡', nums: [1, 3, 5, 7, 9] },
-  { bit: 2, title: '第二张 · 灵犀卡', nums: [2, 3, 6, 7] },
-  { bit: 4, title: '第三张 · 灵犀卡', nums: [4, 5, 6, 7] },
-  { bit: 8, title: '第四张 · 灵犀卡', nums: [8, 9] },
-];
 const tab = ref('mindcard');
 const mindAct = ref(0);
 const mindSecret = ref(false);
-const step = ref(0);
-const flags = reactive([false, false, false, false]);
-const reveal = ref(null);
 const castStep = ref(0);
 const veilPlaying = ref(false);
 const revealCast = ref(null);
 const question = ref('');
-const loading = ref(false);
 const celebrate = ref(false);
 const err = ref('');
 let timer = null;
@@ -264,27 +210,9 @@ function resetMindCard() {
   mindSecret.value = false;
 }
 function switchTab(k) {
-  tab.value = k; step.value = 0; castStep.value = 0;
-  reveal.value = null; revealCast.value = null; celebrate.value = false; veilPlaying.value = false; err.value = '';
+  tab.value = k; castStep.value = 0;
+  revealCast.value = null; celebrate.value = false; veilPlaying.value = false; err.value = '';
   if (k === 'mindcard') resetMindCard();
-}
-function resetNumber() {
-  step.value = 0; flags.forEach((_, i) => { flags[i] = false; });
-  reveal.value = null; celebrate.value = false;
-}
-function answer(yes) {
-  flags[step.value - 1] = yes;
-  step.value += 1;
-  if (step.value > 4) {
-    loading.value = true;
-    later(async () => {
-      try {
-        reveal.value = await apiPost('/api/mind/reveal-number', { flags: [...flags] });
-        celebrate.value = Boolean(reveal.value.valid);
-      } catch (e) { err.value = e.message; }
-      finally { loading.value = false; }
-    }, 850);
-  }
 }
 async function startCast() {
   castStep.value = 1; err.value = '';
@@ -297,8 +225,6 @@ async function startCast() {
 }
 </script>
 <style scoped>
-.mind-num { display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:12px; background:var(--paper-2); border:1px solid var(--line); font-size:22px; font-weight:700; box-shadow:var(--shadow); }
-.mind-reveal { font-size:76px; font-weight:800; line-height:1.1; color:var(--accent); text-shadow:0 4px 16px rgba(166,58,42,.18); }
 .lot-line { font-size:19px; font-weight:700; letter-spacing:2px; margin:6px 0; }
 .tube { font-size:64px; }
 .deck { position:relative; height:110px; width:130px; display:flex; align-items:center; justify-content:center; }
