@@ -190,13 +190,55 @@
           <button class="chip" :class="{ active: loginForm.localCodeMode === 'local' }" @click="loginForm.localCodeMode = 'local'">本地验证码（页面回显）</button>
           <button class="chip" :class="{ active: loginForm.localCodeMode === 'gateway' }" @click="loginForm.localCodeMode = 'gateway'">短信 / 邮件网关</button>
         </div></div>
-        <button class="btn primary block" :disabled="savingLogin" @click="saveLoginConfig">{{ savingLogin ? '保存中…' : '保存快捷登录设置' }}</button>
-        <div class="tip">本地验证码模式无需短信或邮件服务，验证码在登录页回显，适合本地与个人部署；选择网关模式须先接入对应发送通道，否则发送时会明确提示。验证码 5 分钟内有效、一次一用，账号与会话与其他登录方式共用。</div>
+        <button class="btn primary block" :disabled="savingLogin" @click="saveLoginConfig">{{ savingLogin ? '保存中…' : '保存快捷登录与网关配置' }}</button>
+        <div class="tip">本地验证码模式无需短信或邮件服务，验证码在登录页回显，适合本地与个人部署；网关模式按手机号或邮箱自动选择下方短信 / 邮件通道，验证码不回显。验证码 5 分钟内有效、一次一用，账号与会话与其他登录方式共用。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">邮件 SMTP 网关</div>
+        <div class="field"><label>SMTP 服务器</label><input v-model="loginForm.smtpHost" class="input" placeholder="如 smtp.qq.com / smtp.exmail.qq.com" /></div>
+        <div class="field"><label>端口与加密</label><div class="row">
+          <input v-model.number="loginForm.smtpPort" class="input" style="width:110px" type="number" min="1" max="65535" />
+          <button class="chip" :class="{ active: loginForm.smtpSecure }" @click="loginForm.smtpSecure = true">SSL / TLS（465）</button>
+          <button class="chip" :class="{ active: !loginForm.smtpSecure }" @click="loginForm.smtpSecure = false">STARTTLS（587）</button>
+        </div></div>
+        <div class="field"><label>发件账号</label><input v-model="loginForm.smtpUser" class="input" placeholder="SMTP 登录用户名" /></div>
+        <div class="field"><label>密码 / 授权码</label><input v-model="loginForm.smtpPass" class="input" type="password" autocomplete="new-password" :placeholder="smtpPassPlaceholder" /></div>
+        <div class="field"><label>发件人地址</label><input v-model="loginForm.smtpFrom" class="input" placeholder="如 no-reply@example.com" /></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn primary" :disabled="savingLogin" @click="saveLoginConfig">{{ savingLogin ? '保存中…' : '保存网关配置' }}</button>
+          <button v-if="loginStatus.smtpPassSet" class="btn ghost" :disabled="savingLogin" @click="clearLoginSecret('smtpPass')">清除邮件密码</button>
+        </div>
+        <div class="tip">邮件密码 / 授权码仅写入保存、绝不回显明文，留空或掩码保持原值，填入新值即覆盖；主题与正文自动带站点名称与 5 分钟有效提示。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">短信 HTTP 网关</div>
+        <div class="field"><label>接口地址</label><input v-model="loginForm.smsEndpoint" class="input" placeholder="https://sms.example.com/send?sign={sign}" /></div>
+        <div class="field"><label>请求方式</label><div class="row">
+          <button class="chip" :class="{ active: loginForm.smsMethod === 'POST' }" @click="loginForm.smsMethod = 'POST'">POST（JSON）</button>
+          <button class="chip" :class="{ active: loginForm.smsMethod === 'GET' }" @click="loginForm.smsMethod = 'GET'">GET</button>
+        </div></div>
+        <div class="field"><label>AppKey</label><input v-model="loginForm.smsAppKey" class="input" placeholder="网关应用标识" /></div>
+        <div class="field"><label>AppSecret</label><input v-model="loginForm.smsAppSecret" class="input" type="password" autocomplete="new-password" :placeholder="smsSecretPlaceholder" /></div>
+        <div class="field"><label>短信签名</label><input v-model="loginForm.smsSignName" class="input" placeholder="如 周易易学" /></div>
+        <div class="field"><label>短信模板编号</label><input v-model="loginForm.smsTemplateCode" class="input" placeholder="如 SMS_000001" /></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn primary" :disabled="savingLogin" @click="saveLoginConfig">{{ savingLogin ? '保存中…' : '保存短信配置' }}</button>
+          <button v-if="loginStatus.smsAppSecretSet" class="btn ghost" :disabled="savingLogin" @click="clearLoginSecret('smsAppSecret')">清除 AppSecret</button>
+        </div>
+        <div class="tip">适配通用 REST 短信接口：请求体携带 appkey、appsecret、phone、code、sign、template；接口地址支持 {code}、{phone}、{sign}、{template} 占位符，成功响应为 HTTP 2xx 且 code 为 0/200/ok/success（或 success=true）。AppSecret 只写不读。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">防浪费限频（按手机号 / 邮箱）</div>
+        <div class="field"><label>同号码冷却秒数（0 = 不限）</label><input v-model.number="loginForm.smsRateWindowSec" class="input" type="number" min="0" max="86400" /></div>
+        <div class="field"><label>同号码每日上限（0 = 不限）</label><input v-model.number="loginForm.smsRateDailyMax" class="input" type="number" min="0" max="1000" /></div>
+        <button class="btn primary" :disabled="savingLogin" @click="saveLoginConfig">{{ savingLogin ? '保存中…' : '保存限频设置' }}</button>
+        <div class="tip">按目标号码独立计数，避免共享 IP 误伤；仅在实际发送成功后占用配额，上游短信商或 SMTP 报错不消耗用户今日额度。上游天级流控 / 频繁请求自动转译为可操作提示。</div>
       </div>
       <div class="card">
         <div class="section-title" style="margin-top:0">当前登录方式</div>
         <div class="muted">账号密码：始终可用 · 微信公众号：{{ wxStatus.enabled ? '已开启' : '未开启' }} · 手机号：{{ loginStatus.localLoginEnabled && loginStatus.localPhoneEnabled ? '已开启' : '未开启' }} · 邮箱：{{ loginStatus.localLoginEnabled && loginStatus.localEmailEnabled ? '已开启' : '未开启' }}</div>
-        <div class="muted">验证码下发：{{ loginStatus.localCodeMode === 'gateway' ? '短信 / 邮件网关' : '本地验证码（页面回显）' }}</div>
+        <div class="muted">验证码下发：{{ loginStatus.localCodeMode === 'gateway' ? '短信 / 邮件网关' : '本地验证码（页面回显）' }} · 邮件网关：{{ loginStatus.smtpConfigured ? '已配置' : '未配置' }} · 短信网关：{{ loginStatus.smsConfigured ? '已配置' : '未配置' }}</div>
+        <div class="muted">限频：同号码 {{ loginStatus.smsRateWindowSec }} 秒 1 次，每日上限 {{ loginStatus.smsRateDailyMax }} 次</div>
       </div>
     </template>
     <!-- 自动更新 -->
@@ -331,7 +373,12 @@ const wxStatus = ref({}), savingWx = ref(false);
 const wxForm = reactive({ wxLoginEnabled: false, wxAppId: '', wxAppSecret: '', wxCallbackPath: '/api/auth/wechat/callback', wxScope: 'snsapi_userinfo', wxAutoLogin: false, wxQrLogin: true });
 const loginStatus = ref({});
 const savingLogin = ref(false);
-const loginForm = reactive({ localLoginEnabled: true, localPhoneEnabled: true, localEmailEnabled: true, localCodeMode: 'local' });
+const loginForm = reactive({
+  localLoginEnabled: true, localPhoneEnabled: true, localEmailEnabled: true, localCodeMode: 'local',
+  smtpHost: '', smtpPort: 465, smtpSecure: true, smtpUser: '', smtpPass: '', smtpFrom: '',
+  smsEndpoint: '', smsMethod: 'POST', smsAppKey: '', smsAppSecret: '', smsSignName: '', smsTemplateCode: '',
+  smsRateWindowSec: 60, smsRateDailyMax: 10,
+});
 let pollTimer = null;
 const contentForm = reactive({ kind: 'hexagrams', key: '', text: '' });
 const extraBanwords = ref('');
@@ -375,6 +422,12 @@ const previewText = computed(() => {
 });
 const wxSecretPlaceholder = computed(() => wxStatus.value.appSecretSet
   ? `已保存（指纹 ${wxStatus.value.appSecretFingerprint || ''}），留空保持原值，填入新值即覆盖`
+  : '首次填写 AppSecret，保存后不回显明文');
+const smtpPassPlaceholder = computed(() => loginStatus.value.smtpPassSet
+  ? `已保存（指纹 ${loginStatus.value.smtpPassFingerprint || ''}），留空保持原值，填入新值即覆盖`
+  : '首次填写 SMTP 密码 / 授权码，保存后不回显明文');
+const smsSecretPlaceholder = computed(() => loginStatus.value.smsAppSecretSet
+  ? `已保存（指纹 ${loginStatus.value.smsAppSecretFingerprint || ''}），留空保持原值，填入新值即覆盖`
   : '首次填写 AppSecret，保存后不回显明文');
 async function loadTab(k) {
   try {
@@ -441,6 +494,20 @@ async function loadLoginConfig() {
     localPhoneEnabled: !!r.localPhoneEnabled,
     localEmailEnabled: !!r.localEmailEnabled,
     localCodeMode: r.localCodeMode === 'gateway' ? 'gateway' : 'local',
+    smtpHost: r.smtpHost || '',
+    smtpPort: Number(r.smtpPort) || 465,
+    smtpSecure: r.smtpSecure !== false,
+    smtpUser: r.smtpUser || '',
+    smtpPass: '',
+    smtpFrom: r.smtpFrom || '',
+    smsEndpoint: r.smsEndpoint || '',
+    smsMethod: r.smsMethod === 'GET' ? 'GET' : 'POST',
+    smsAppKey: r.smsAppKey || '',
+    smsAppSecret: '',
+    smsSignName: r.smsSignName || '',
+    smsTemplateCode: r.smsTemplateCode || '',
+    smsRateWindowSec: Number(r.smsRateWindowSec ?? 60),
+    smsRateDailyMax: Number(r.smsRateDailyMax ?? 10),
   });
 }
 async function saveLoginConfig() {
@@ -449,7 +516,17 @@ async function saveLoginConfig() {
   try {
     await apiPost('/api/admin/config', { ...loginForm });
     await loadLoginConfig();
-    msg.value = '快捷登录设置已保存，登录页即时生效';
+    msg.value = '快捷登录与网关配置已保存，登录页即时生效';
+  } catch (e) { msg.value = e.message; }
+  finally { savingLogin.value = false; }
+}
+async function clearLoginSecret(field) {
+  if (savingLogin.value) return;
+  savingLogin.value = true;
+  try {
+    await apiPost('/api/admin/config', { [field]: '__CLEAR__' });
+    await loadLoginConfig();
+    msg.value = '密钥已清除';
   } catch (e) { msg.value = e.message; }
   finally { savingLogin.value = false; }
 }

@@ -37,11 +37,30 @@ const DEFAULT_CONFIG = {
   // 微信内静默自动登录（snsapi_base）+ 普通浏览器公众号扫码登录（OAuth 票据桥）
   wxAutoLogin: false,
   wxQrLogin: true,
-  // 本地手机号 / 邮箱验证码快捷登录：local=本地生成验证码并回显（单机自足），gateway=预留真实短信/邮件网关
+  // 本地手机号 / 邮箱验证码快捷登录：local=本地生成验证码并回显（单机自足），gateway=真实短信/邮件网关
   localLoginEnabled: true,
   localPhoneEnabled: true,
   localEmailEnabled: true,
   localCodeMode: 'local',
+  // 邮件 SMTP 网关（smtpPass 只写不读，绝不回显明文）
+  smtpHost: '',
+  smtpPort: 465,
+  smtpSecure: true,
+  smtpUser: '',
+  smtpPass: '',
+  smtpPassFingerprint: '',
+  smtpFrom: '',
+  // 短信 HTTP 网关（通用 REST 模板；smsAppSecret 只写不读）
+  smsEndpoint: '',
+  smsMethod: 'POST',
+  smsAppKey: '',
+  smsAppSecret: '',
+  smsAppSecretFingerprint: '',
+  smsSignName: '',
+  smsTemplateCode: '',
+  // 按目标号码限频（防短信轰炸）：同号码冷却秒数、每日发送上限，0 = 不限
+  smsRateWindowSec: 60,
+  smsRateDailyMax: 10,
   // 站点管理（品牌与 SEO / 结构化数据，后台可改；域名绝不写死，canonical 默认按当前访问域名推导）
   siteName: '周易易学工具',
   siteSubtitle: '问道先问心 · 心诚方为正',
@@ -58,6 +77,8 @@ const UI_LANGUAGES = new Set(['simplified', 'traditional']);
 const UI_FONTS = new Set(['default', 'song', 'kai', 'hei', 'li']);
 const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light', 'gold-festive']);
 const SEO_ROBOTS = new Set(['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow']);
+// 敏感配置只写不读：空值/掩码绝不覆盖库中旧值，__CLEAR__ 显式清除，仅留指纹
+const SECRET_FIELDS = ['wxAppSecret', 'smtpPass', 'smsAppSecret'];
 function cleanText(value, fallback, max) {
   return typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : fallback;
 }
@@ -137,6 +158,25 @@ function normalizeJson(name, data) {
       localPhoneEnabled: typeof merged.localPhoneEnabled === 'boolean' ? merged.localPhoneEnabled : DEFAULT_CONFIG.localPhoneEnabled,
       localEmailEnabled: typeof merged.localEmailEnabled === 'boolean' ? merged.localEmailEnabled : DEFAULT_CONFIG.localEmailEnabled,
       localCodeMode: merged.localCodeMode === 'gateway' ? 'gateway' : 'local',
+      smtpHost: typeof merged.smtpHost === 'string' ? merged.smtpHost.trim().slice(0, 200) : '',
+      smtpPort: Math.min(65535, Math.max(1, Math.floor(Number(merged.smtpPort) || DEFAULT_CONFIG.smtpPort))),
+      smtpSecure: typeof merged.smtpSecure === 'boolean' ? merged.smtpSecure : (merged.smtpSecure === 1 || merged.smtpSecure === '1' || merged.smtpSecure === 'true'),
+      smtpUser: typeof merged.smtpUser === 'string' ? merged.smtpUser.trim().slice(0, 200) : '',
+      smtpPass: typeof merged.smtpPass === 'string' ? merged.smtpPass : '',
+      smtpPassFingerprint: typeof merged.smtpPassFingerprint === 'string' ? merged.smtpPassFingerprint : '',
+      smtpFrom: typeof merged.smtpFrom === 'string' ? merged.smtpFrom.trim().slice(0, 200) : '',
+      smsEndpoint: typeof merged.smsEndpoint === 'string' && /^https?:\/\//i.test(merged.smsEndpoint.trim())
+        ? merged.smsEndpoint.trim().slice(0, 500) : '',
+      smsMethod: merged.smsMethod === 'GET' ? 'GET' : 'POST',
+      smsAppKey: typeof merged.smsAppKey === 'string' ? merged.smsAppKey.trim().slice(0, 200) : '',
+      smsAppSecret: typeof merged.smsAppSecret === 'string' ? merged.smsAppSecret : '',
+      smsAppSecretFingerprint: typeof merged.smsAppSecretFingerprint === 'string' ? merged.smsAppSecretFingerprint : '',
+      smsSignName: typeof merged.smsSignName === 'string' ? merged.smsSignName.trim().slice(0, 100) : '',
+      smsTemplateCode: typeof merged.smsTemplateCode === 'string' ? merged.smsTemplateCode.trim().slice(0, 100) : '',
+      smsRateWindowSec: Number.isFinite(Number(merged.smsRateWindowSec))
+        ? Math.min(86400, Math.max(0, Math.floor(Number(merged.smsRateWindowSec)))) : DEFAULT_CONFIG.smsRateWindowSec,
+      smsRateDailyMax: Number.isFinite(Number(merged.smsRateDailyMax))
+        ? Math.min(1000, Math.max(0, Math.floor(Number(merged.smsRateDailyMax)))) : DEFAULT_CONFIG.smsRateDailyMax,
       siteName: cleanText(merged.siteName, DEFAULT_CONFIG.siteName, 40),
       siteSubtitle: cleanText(merged.siteSubtitle, DEFAULT_CONFIG.siteSubtitle, 80),
       siteSeal: cleanText(merged.siteSeal, DEFAULT_CONFIG.siteSeal, 2),
@@ -305,30 +345,35 @@ export function getRawConfig() {
 }
 export function getConfig() {
   const cfg = getRawConfig();
-  const secret = cfg.wxAppSecret || '';
-  delete cfg.wxAppSecret;
-  return {
-    ...cfg,
-    wxAppSecretSet: !!secret,
-    wxAppSecretFingerprint: secret ? (cfg.wxAppSecretFingerprint || crypto.createHash('sha256').update(secret).digest('hex').slice(0, 10)) : '',
-  };
+  const out = { ...cfg };
+  for (const field of SECRET_FIELDS) {
+    const secret = cfg[field] || '';
+    delete out[field];
+    out[field + 'Set'] = !!secret;
+    out[field + 'Fingerprint'] = secret
+      ? (cfg[field + 'Fingerprint'] || crypto.createHash('sha256').update(secret).digest('hex').slice(0, 10))
+      : '';
+  }
+  return out;
 }
 /** 敏感配置只写不读：空值/掩码绝不覆盖库中旧值，__CLEAR__ 显式清除 */
 export function updateConfig(patch) {
   const cfg = getRawConfig();
   const p = patch && typeof patch === 'object' ? patch : {};
   const next = sanitizePresentation({ ...cfg, ...p, updatedAt: new Date().toISOString() });
-  delete next.wxAppSecretSet;
-  const incoming = p.wxAppSecret;
-  if (incoming === '__CLEAR__') {
-    next.wxAppSecret = '';
-    next.wxAppSecretFingerprint = '';
-  } else if (typeof incoming === 'string' && incoming.trim() && !/^\*+$/.test(incoming.trim())) {
-    next.wxAppSecret = incoming.trim();
-    next.wxAppSecretFingerprint = crypto.createHash('sha256').update(next.wxAppSecret).digest('hex').slice(0, 10);
-  } else {
-    next.wxAppSecret = cfg.wxAppSecret || '';
-    next.wxAppSecretFingerprint = cfg.wxAppSecretFingerprint || '';
+  for (const field of SECRET_FIELDS) {
+    delete next[field + 'Set'];
+    const incoming = p[field];
+    if (incoming === '__CLEAR__') {
+      next[field] = '';
+      next[field + 'Fingerprint'] = '';
+    } else if (typeof incoming === 'string' && incoming.trim() && !/^\*+$/.test(incoming.trim())) {
+      next[field] = incoming.trim();
+      next[field + 'Fingerprint'] = crypto.createHash('sha256').update(next[field]).digest('hex').slice(0, 10);
+    } else {
+      next[field] = cfg[field] || '';
+      next[field + 'Fingerprint'] = cfg[field + 'Fingerprint'] || '';
+    }
   }
   writeJson('config.json', next);
   return getConfig();

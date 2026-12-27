@@ -37,6 +37,7 @@
           </div>
         </div>
         <div v-if="shownCode" class="tip local-code">本地验证码：<b>{{ shownCode }}</b> · 输入即可登录，无需短信或邮件网关</div>
+        <div v-else-if="sentTip" class="tip local-code">验证码已发送至 {{ sentTip }}，请查收{{ contact.includes('@') ? '邮件' : '短信' }}，5 分钟内有效</div>
         <div v-if="err" class="tip" style="color:var(--red);margin-bottom:10px">{{ err }}</div>
         <button class="btn primary block" :disabled="busy || sending || wxBusy" @click="submitCode">{{ busy ? '正在登录…' : '验证码登录 / 注册' }}</button>
         <div class="alt-links"><button class="link-btn" @click="switchView('main')">‹ 返回账号密码</button></div>
@@ -82,6 +83,7 @@ const wxBusy = ref(false);
 const sending = ref(false);
 const countdown = ref(0);
 const shownCode = ref('');
+const sentTip = ref('');
 const qrImg = ref('');
 const qrTicket = ref('');
 const qrStatus = ref('idle');
@@ -123,6 +125,7 @@ function switchView(next) {
   view.value = next;
   err.value = '';
   shownCode.value = '';
+  sentTip.value = '';
   code.value = '';
   contact.value = '';
   qrErr.value = '';
@@ -265,9 +268,11 @@ async function sendCode() {
   sending.value = true;
   err.value = '';
   shownCode.value = '';
+  sentTip.value = '';
   try {
     const r = await sendLoginCode(hit.channel, hit.target);
     shownCode.value = r.code || '';
+    sentTip.value = r.sent ? (r.target || '') : '';
     startCountdown();
   } catch (e) {
     err.value = e.message || '获取验证码失败，请重试';

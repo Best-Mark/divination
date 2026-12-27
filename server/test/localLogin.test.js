@@ -12,6 +12,7 @@ fs.mkdirSync(path.join(tmp, 'data'), { recursive: true });
 
 const db = await import('../src/store/db.js');
 const users = await import('../src/store/users.js');
+const rateLimit = await import('../src/store/sendRateLimit.js');
 const { handleApi } = await import('../src/routes/api.js');
 
 function fakeReq(method, p, { body, token } = {}) {
@@ -71,6 +72,7 @@ test('手机号 / 邮箱验证码登录：发送、校验、建号与会话', as
   const raw = db.readData('users.json', {});
   raw.codes = (raw.codes || []).map(c => ({ ...c, createdAt: c.createdAt - 61000 }));
   db.writeData('users.json', raw);
+  rateLimit._reset();
   const sent2 = await call('POST', '/api/auth/code/send', { body: { channel: 'phone', target: '13800138000' } });
   assert.equal(sent2.status, 200);
   const login2 = await call('POST', '/api/auth/code/login', {
@@ -114,8 +116,8 @@ test('验证码绑定与后台本地登录方式配置、网关模式拒绝', as
   db.updateConfig({ localEmailEnabled: true, localCodeMode: 'gateway' });
   const gw = await call('POST', '/api/auth/code/send', { body: { channel: 'email', target: 'other@example.com' } });
   assert.equal(gw.status, 400);
-  assert.equal(gw.body.code, 'GATEWAY_UNCONFIGURED');
-  assert.equal(users.requestLoginCode({ channel: 'phone', target: '13900139000' }).code, 'GATEWAY_UNCONFIGURED');
+  assert.equal(gw.body.code, 'SMTP_UNCONFIGURED');
+  assert.equal((await users.requestLoginCode({ channel: 'phone', target: '13900139000' })).code, 'SMS_UNCONFIGURED');
 
   // 脏值回落 local
   db.writeData('config.json', { ...db.getConfig(), localCodeMode: 'bogus' });
@@ -159,7 +161,7 @@ test('统一注册与登录：用户名 / 手机号 / 邮箱任一均可配密�
   raw.codes = (raw.codes || []).map(c => ({ ...c, createdAt: c.createdAt - 61000 }));
   db.writeData('users.json', raw);
   const sent = await call('POST', '/api/auth/code/send', { body: { channel: 'phone', target: '13911112222' } });
-  assert.equal(sent.status, 200);
+  assert.equal(sent.status, 200, JSON.stringify(sent.body));
   const byCode = await call('POST', '/api/auth/code/login', { body: { channel: 'phone', target: '13911112222', code: sent.body.data.code } });
   assert.equal(byCode.status, 200);
   assert.equal(byCode.body.data.created, false);

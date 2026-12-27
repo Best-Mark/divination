@@ -2,11 +2,12 @@
 // 持久化与结构自愈复用 db.js 的 users.json
 import crypto from 'node:crypto';
 import { readData, writeData, logSelfHeal, getConfig } from './db.js';
+import { sendGatewayCode } from './messaging.js';
+import { checkQuota, hitQuota } from './sendRateLimit.js';
 
 const FILE = 'users.json';
 const SESSION_MS = 30 * 24 * 3600 * 1000;
 const CODE_TTL_MS = 5 * 60 * 1000;
-const CODE_COOLDOWN_MS = 60 * 1000;
 const CODE_MAX_ATTEMPTS = 5;
 const ADMIN_ENV = new Set(String(process.env.DIVINATION_ADMIN_USERS || '').split(',').map(s => s.trim()).filter(Boolean));
 
@@ -287,24 +288,25 @@ export function bindWxToUser(userId, openid) {
   return { user: publicUser(user) };
 }
 
-/** 发送本地验证码：local 模式回显验证码供单机自足；gateway 模式须接真实网关，绝不静默吞错 */
-export function requestLoginCode({ channel, target } = {}) {
+/** 发送验证码：local 模式回显供单机自足；gateway 模式走真实 SMTP / HTTP 短信网关，绝不回显验证码、绝不静默吞错 */
+export async function requestLoginCode({ channel, target } = {}) {
   const disabled = checkChannelEnabled(channel);
   if (disabled) return disabled;
   const t = normalizeTarget(channel, target);
   if (t.error) return t;
   const cfg = getConfig();
-  if (cfg.localCodeMode === 'gateway') {
-    return { error: '当前为短信/邮件网关模式，尚未配置发送通道，请在后台切换为本地验证码模式', code: 'GATEWAY_UNCONFIGURED' };
+  const quota = checkQuota(channel, t.value);
+  if (!quota.ok) return { error: quota.error, code: quota.code, waitSec: quota.waitSec };
+  const gateway = cfg.localCodeMode === 'gateway';
+  const code = String(crypto.randomInt(100000, 1000000));
+  // 网关发送失败不消耗配额、不落库验证码，避免上游抖动浪费用户当日额度
+  if (gateway) {
+    const r = await sendGatewayCode({ channel, target: t.value, code });
+    if (r.error) return r;
   }
   const s = store();
   const key = codeKey(channel, t.value);
   const now = Date.now();
-  const last = s.codes.filter(c => c.target === key).sort((a, b) => Number(b.createdAt) - Number(a.createdAt))[0];
-  if (last && now - Number(last.createdAt) < CODE_COOLDOWN_MS) {
-    return { error: `发送过于频繁，请 ${Math.ceil((CODE_COOLDOWN_MS - (now - Number(last.createdAt))) / 1000)} 秒后再试`, code: 'CODE_COOLDOWN' };
-  }
-  const code = String(crypto.randomInt(100000, 1000000));
   const salt = crypto.randomBytes(8).toString('hex');
   s.codes.push({
     target: key,
@@ -317,8 +319,17 @@ export function requestLoginCode({ channel, target } = {}) {
   });
   s.codes = s.codes.slice(-300);
   save(s);
-  logSelfHeal({ kind: 'auth', action: `${channel === 'phone' ? '手机号' : '邮箱'}验证码已生成`, message: '本地验证码模式，仅用于单机登录' });
-  return { ok: true, channel, target: maskTarget(channel, t.value), expiresIn: Math.round(CODE_TTL_MS / 1000), code };
+  hitQuota(channel, t.value); // 只在真正发送成功后占用配额
+  logSelfHeal({
+    kind: 'auth',
+    action: `${channel === 'phone' ? '手机号' : '邮箱'}验证码已${gateway ? '经网关发送' : '生成'}`,
+    message: gateway ? `网关模式 ${cfg.smsMethod || 'POST'}` : '本地验证码模式，仅用于单机登录',
+  });
+  return {
+    ok: true, channel, target: maskTarget(channel, t.value),
+    expiresIn: Math.round(CODE_TTL_MS / 1000),
+    ...(gateway ? { sent: true } : { code }),
+  };
 }
 
 /** 校验并一次性消费验证码 */

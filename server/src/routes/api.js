@@ -294,12 +294,20 @@ export async function handleApi(req, res, url) {
       localPhoneEnabled: cfg.localPhoneEnabled,
       localEmailEnabled: cfg.localEmailEnabled,
       localCodeMode: cfg.localCodeMode,
+      smtpConfigured: !!(cfg.smtpHost && cfg.smtpFrom),
+      smsConfigured: !!(cfg.smsEndpoint && cfg.smsAppKey),
+      smtpPassSet: !!cfg.smtpPassSet,
+      smtpPassFingerprint: cfg.smtpPassFingerprint || '',
+      smsAppSecretSet: !!cfg.smsAppSecretSet,
+      smsAppSecretFingerprint: cfg.smsAppSecretFingerprint || '',
+      smsRateWindowSec: cfg.smsRateWindowSec,
+      smsRateDailyMax: cfg.smsRateDailyMax,
       wx: wechat.status(req),
     } } };
   }
   if (pathname === '/api/auth/code/send' && method === 'POST') {
-    const r = requestLoginCode(body);
-    if (r.error) return { status: r.code === 'CODE_COOLDOWN' ? 429 : 400, body: { ok: false, ...r } };
+    const r = await requestLoginCode(body);
+    if (r.error) return { status: r.code === 'CODE_COOLDOWN' || r.code === 'CODE_DAILY_LIMIT' ? 429 : 400, body: { ok: false, ...r } };
     return { status: 200, body: { ok: true, data: r } };
   }
   if (pathname === '/api/auth/code/login' && method === 'POST') {
