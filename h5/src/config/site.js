@@ -126,3 +126,26 @@ export function faviconOf(seal) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#a63a2a"/><text x="32" y="46" text-anchor="middle" font-size="38" fill="#fff" font-family="serif">${String(seal || '易').replace(/[<>&"']/g, '')}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
+
+/** 分享封面图：后台自定义优先，留空自动用内置玄门封面（按当前域名推导，绝不写死） */
+export function shareImageOf(c, origin, pathname = '/') {
+  if (c.seoOgImage) {
+    return /^https?:\/\//i.test(c.seoOgImage)
+      ? c.seoOgImage
+      : (origin ? origin + c.seoOgImage : c.seoOgImage);
+  }
+  const base = origin ? new URL('.', origin + (pathname || '/')).href.replace(/\/+$/, '') : '';
+  return base ? `${base}/og-cover.png` : 'og-cover.png';
+}
+
+/** 分享卡片唯一真相源：OG / Twitter / 微信 JS-SDK 共用同一套标题、描述、封面、链接 */
+export function shareInfoOf(c, path, origin, pathname = '/') {
+  const base = canonicalOf(c, origin, '/').replace(/\/+$/, '');
+  return {
+    title: titleOf(c, path),
+    description: descriptionOf(c, path),
+    image: shareImageOf(c, origin, pathname),
+    link: base ? `${base}/#${path || '/'}` : '',
+    siteName: c.siteName,
+  };
+}

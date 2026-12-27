@@ -5,6 +5,7 @@ import * as db from './db.js';
 
 const AUTH_BASE = 'https://open.weixin.qq.com/connect';
 const API_BASE = process.env.WECHAT_API_BASE || 'https://api.weixin.qq.com/sns';
+const CGI_BASE = process.env.WECHAT_CGI_BASE || API_BASE.replace(/\/sns\/?$/, '');
 const TIMEOUT = 8000;
 const STATE_MS = 5 * 60 * 1000;
 const QR_TICKET_MS = 5 * 60 * 1000;
@@ -134,19 +135,19 @@ export function consumeQrTicket(ticket) {
   return item;
 }
 
-async function fetchJson(url) {
+async function fetchJson(url, label = '微信授权') {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), TIMEOUT) : null;
   try {
     const res = await fetch(url, { signal: ctrl?.signal });
     const json = await res.json();
     if (!res.ok) throw new Error(`微信接口返回 HTTP ${res.status}`);
-    if (json && json.errcode) throw new Error(`微信授权失败（${json.errcode} ${json.errmsg || ''}）`);
+    if (json && json.errcode) throw new Error(`${label}失败（${json.errcode} ${json.errmsg || ''}）`);
     return json;
   } catch (e) {
-    if (e?.name === 'AbortError') throw new Error('微信授权请求超时，请重新发起授权');
+    if (e?.name === 'AbortError') throw new Error(`${label}请求超时，请重新发起授权`);
     if (e?.message?.startsWith('微信')) throw e;
-    throw new Error(`微信授权服务暂不可用：${e?.message || e}`);
+    throw new Error(`${label}服务暂不可用：${e?.message || e}`);
   } finally { if (timer) clearTimeout(timer); }
 }
 
@@ -173,4 +174,46 @@ export async function exchangeCode(code, { scope } = {}) {
     }
   }
   return { openid: token.openid, unionid: token.unionid || '', nickname, avatar };
+}
+
+// 微信分享卡片 JS-SDK 签名：access_token / jsapi_ticket 进程内缓存，失败不缓存、不阻断页面
+let jsapiCache = { token: '', tokenExp: 0, ticket: '', ticketToken: '', ticketExp: 0 };
+async function accessToken() {
+  const cfg = db.getRawConfig();
+  const appId = cfg.wxAppId || '';
+  const secret = db.getSecret('wxAppSecret');
+  if (!appId || !secret) throw Object.assign(new Error('微信公众号参数未配置完整'), { code: 'WX_NOT_CONFIGURED' });
+  if (jsapiCache.token && jsapiCache.tokenExp > Date.now() + 60 * 1000) return { appId, token: jsapiCache.token };
+  const j = await fetchJson(`${CGI_BASE}/cgi-bin/token?grant_type=client_credential`
+    + `&appid=${encodeURIComponent(appId)}&secret=${encodeURIComponent(secret)}`, '微信接口');
+  if (!j.access_token) throw new Error('微信未返回 access_token');
+  jsapiCache.token = j.access_token;
+  jsapiCache.tokenExp = Date.now() + Math.max(60, (Number(j.expires_in) || 7200) - 120) * 1000;
+  return { appId, token: j.access_token };
+}
+async function jsapiTicket(token) {
+  if (jsapiCache.ticket && jsapiCache.ticketToken === token && jsapiCache.ticketExp > Date.now() + 60 * 1000) return jsapiCache.ticket;
+  const j = await fetchJson(`${CGI_BASE}/cgi-bin/ticket/getticket?access_token=${encodeURIComponent(token)}&type=jsapi`, '微信接口');
+  if (!j.ticket) throw new Error('微信未返回 jsapi_ticket');
+  jsapiCache.ticket = j.ticket;
+  jsapiCache.ticketToken = token;
+  jsapiCache.ticketExp = Date.now() + Math.max(60, (Number(j.expires_in) || 7200) - 120) * 1000;
+  return j.ticket;
+}
+
+/** 生成微信 JS-SDK 分享签名：签名 URL 按当前请求域名动态推导，绝不写死 */
+export async function jsapiSignature(req, path) {
+  const cfg = db.getRawConfig();
+  if (!cfg.wxLoginEnabled) return { enabled: false, reason: '微信公众号登录未开启' };
+  const raw = String(path || '/');
+  const safePath = raw.startsWith('/') && !raw.startsWith('//') ? raw.slice(0, 300) : '/';
+  const url = requestOrigin(req) + safePath;
+  const { appId, token } = await accessToken();
+  const ticket = await jsapiTicket(token);
+  const nonceStr = crypto.randomBytes(8).toString('hex');
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = crypto.createHash('sha1')
+    .update(`jsapi_ticket=${ticket}&noncestr=${nonceStr}&timestamp=${timestamp}&url=${url}`)
+    .digest('hex');
+  return { enabled: true, appId, timestamp, nonceStr, signature, url };
 }

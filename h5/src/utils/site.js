@@ -2,9 +2,10 @@
 import { reactive } from 'vue';
 import {
   DEFAULT_SITE, SEO_FIELDS, sanitizeSite, titleOf, descriptionOf,
-  canonicalOf, robotsOf, structuredDataOf, faviconOf,
+  canonicalOf, robotsOf, structuredDataOf, faviconOf, shareInfoOf,
 } from '../config/site.js';
 import { setBaseTitle } from './presentation.js';
+import { syncWechatShare } from './share.js';
 import { apiGet } from './api.js';
 import { reportHeal } from './selfHeal.js';
 
@@ -110,16 +111,18 @@ export function syncSiteRoute(route) {
   setMeta('property', 'og:title', title);
   setMeta('property', 'og:description', desc);
   setMeta('property', 'og:url', canonical);
-  if (c.seoOgImage) setMeta('property', 'og:image', c.seoOgImage);
-  else {
-    const el = document.head.querySelector('meta[property="og:image"]');
-    if (el) el.parentNode.removeChild(el);
-  }
-  setMeta('name', 'twitter:card', c.seoOgImage ? 'summary_large_image' : 'summary');
+  const share = shareInfoOf(c, path, origin, location.pathname);
+  setMeta('property', 'og:image', share.image);
+  setMeta('property', 'og:image:width', '1200');
+  setMeta('property', 'og:image:height', '630');
+  setMeta('property', 'og:image:alt', c.siteName);
+  setMeta('name', 'twitter:card', 'summary_large_image');
   setMeta('name', 'twitter:title', title);
   setMeta('name', 'twitter:description', desc);
+  setMeta('name', 'twitter:image', share.image);
   setFavicon(c.siteSeal);
   setJsonLd(c.seoJsonLd && !noindex ? structuredDataOf(c, path, origin) : null);
+  syncWechatShare(noindex ? null : share);
 }
 
 /** 应用服务端配置（后台保存后也直接调用本函数即时生效） */

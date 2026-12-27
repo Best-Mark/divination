@@ -296,6 +296,15 @@ export async function handleApi(req, res, url) {
   if (pathname === '/api/meta/wechat' && method === 'GET') {
     return { status: 200, body: { ok: true, data: wechat.status(req) } };
   }
+  // 微信分享卡片 JS-SDK 签名：匿名放行，配置缺失或签名失败只回明确状态，绝不阻断页面
+  if (pathname === '/api/meta/wx-share-sign' && method === 'GET') {
+    try {
+      return { status: 200, body: { ok: true, data: await wechat.jsapiSignature(req, url.searchParams.get('path')) } };
+    } catch (e) {
+      db.logSelfHeal({ kind: 'wechat', file: pathname, action: '分享签名失败，已回落 OG 元信息', message: String(e?.message || e) });
+      return { status: 200, body: { ok: true, data: { enabled: false, reason: String(e?.message || e) } } };
+    }
+  }
   if (pathname === '/api/auth/wechat/url' && method === 'GET') {
     const auto = url.searchParams.get('auto') === '1';
     try {

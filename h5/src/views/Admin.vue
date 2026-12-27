@@ -113,13 +113,13 @@
         <div class="field"><label>关键词（逗号分隔）</label><input v-model="siteForm.seoKeywords" class="input" maxlength="300" /></div>
         <div class="field"><label>抓取规则</label><BottomSelect v-model="siteForm.seoRobots" label="抓取规则" :options="ROBOTS_OPTIONS" /></div>
         <div class="field"><label>自定义规范链接（留空自动取当前访问域名）</label><input v-model="siteForm.seoCanonical" class="input" placeholder="https://…" /></div>
-        <div class="field"><label>分享封面图 URL（选填）</label><input v-model="siteForm.seoOgImage" class="input" placeholder="https://…/og.png" /></div>
+        <div class="field"><label>分享封面图 URL（留空用内置玄门封面）</label><input v-model="siteForm.seoOgImage" class="input" placeholder="https://…/og.png" /></div>
         <div class="field"><label>结构化数据（JSON-LD）</label><div class="row">
           <button class="chip" :class="{ active: siteForm.seoJsonLd }" @click="siteForm.seoJsonLd = true">开启</button>
           <button class="chip" :class="{ active: !siteForm.seoJsonLd }" @click="siteForm.seoJsonLd = false">关闭</button>
         </div></div>
         <button class="btn primary block" :disabled="savingSite" @click="saveSite">{{ savingSite ? '保存中…' : '保存 SEO 设置' }}</button>
-        <div class="tip">域名绝不写死：未填自定义规范链接时，canonical、og:url 与结构化数据中的网址均按当前访问域名推导；后台与登录页自动 noindex。结构化数据输出 Organization、WebSite、WebPage、BreadcrumbList，并随当前页面更新。</div>
+        <div class="tip">域名绝不写死：未填自定义规范链接时，canonical、og:url、分享封面与结构化数据中的网址均按当前访问域名推导；后台与登录页自动 noindex。分享卡片标题、描述、封面图随当前页面更新，微信内接入公众号参数后自动定制好友与朋友圈卡片；结构化数据输出 Organization、WebSite、WebPage、BreadcrumbList。</div>
       </div>
       <div class="card">
         <div class="section-title" style="margin-top:0">收录预览</div>
@@ -127,6 +127,7 @@
           <div>标题：{{ seoPreview.title }}</div>
           <div>描述：{{ seoPreview.description }}</div>
           <div>规范链接：{{ seoPreview.canonical || '—（按当前访问域名）' }}</div>
+          <div>分享封面：{{ seoPreview.image }}</div>
           <div>抓取：{{ seoPreview.robots }} · 结构化数据：{{ siteForm.seoJsonLd ? '已开启' : '已关闭' }}</div>
         </div>
         <div class="seo-preview-title">JSON-LD 结构化数据预览</div>
@@ -317,7 +318,7 @@ import { toTraditional } from '../utils/trad.js';
 import { runSelfHeal, selfHealStatus, clearHealLog } from '../utils/selfHeal.js';
 import { healStorage } from '../utils/storage.js';
 import { applySite } from '../utils/site.js';
-import { DEFAULT_SITE, ROBOTS_OPTIONS, SEO_FIELDS, sanitizeSite, titleOf, descriptionOf, canonicalOf, robotsOf, structuredDataOf } from '../config/site.js';
+import { DEFAULT_SITE, ROBOTS_OPTIONS, SEO_FIELDS, sanitizeSite, titleOf, descriptionOf, canonicalOf, robotsOf, structuredDataOf, shareImageOf } from '../config/site.js';
 const tabs = [{k:'overview',l:'数据看板'},{k:'site',l:'站点管理'},{k:'content',l:'内容编辑器'},{k:'banwords',l:'禁用语审核'},{k:'config',l:'配置管理'},{k:'wechat',l:'微信公众号'},{k:'login',l:'快捷登录'},{k:'update',l:'自动更新'},{k:'selfheal',l:'自愈状态'}];
 const tab = ref('overview'), msg = ref(''), healing = ref(false);
 const overview = ref({}), contentData = ref({}), banwords = ref({}), checkResult = ref('');
@@ -344,6 +345,7 @@ const seoPreview = computed(() => {
     title: titleOf(c, '/'),
     description: descriptionOf(c, '/'),
     canonical: canonicalOf(c, origin, '/'),
+    image: shareImageOf(c, origin, '/'),
     robots: robotsOf(c, '/'),
     jsonLd: JSON.stringify(structuredDataOf(c, '/', origin), null, 2),
   };

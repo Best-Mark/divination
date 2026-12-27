@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import crypto from 'node:crypto';
 
 // 隔离测试运行态目录：必须在导入 db.js 之前设置
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'divination-seo-'));
@@ -17,7 +18,7 @@ const adminToken = users.registerUser({ username: 'admin', password: 'secret123'
 const call = (method, pathname, body) => {
   const req = Readable.from(body !== undefined ? [JSON.stringify(body)] : []);
   req.method = method;
-  req.headers = { 'x-client': 'web', 'content-type': 'application/json', authorization: 'Bearer ' + adminToken };
+  req.headers = { host: 'divination.microeco.net', 'x-client': 'web', 'content-type': 'application/json', authorization: 'Bearer ' + adminToken };
   req.socket = { remoteAddress: '127.0.0.1' };
   return handleApi(req, {}, new URL('http://divination.microeco.net' + pathname));
 };
@@ -100,4 +101,56 @@ test('前端站点与 SEO 构建器：标题按路由、域名动态推导、结
   assert.equal(ld['@graph'][3].itemListElement.length, 3);
   assert.equal(ld['@graph'][3].itemListElement[2].name, '六爻排盘');
   assert.match(siteCfg.faviconOf('玄'), /%E7%8E%84/);
+});
+
+test('分享封面与分享卡片：默认内置封面、自定义覆盖、按当前域名推导', () => {
+  const c = siteCfg.sanitizeSite(siteCfg.DEFAULT_SITE);
+  const origin = 'https://divination.microeco.net';
+  assert.equal(siteCfg.shareImageOf(c, origin, '/'), origin + '/og-cover.png');
+  assert.equal(siteCfg.shareImageOf(c, origin, '/sub/'), origin + '/sub/og-cover.png');
+  const custom = siteCfg.sanitizeSite({ ...c, seoOgImage: 'https://cdn.example.com/og.png' });
+  assert.equal(siteCfg.shareImageOf(custom, origin, '/'), 'https://cdn.example.com/og.png');
+  const rel = siteCfg.sanitizeSite({ ...c, seoOgImage: '/my-cover.png' });
+  assert.equal(siteCfg.shareImageOf(rel, origin, '/'), origin + '/my-cover.png');
+
+  const info = siteCfg.shareInfoOf(c, '/liuyao', origin, '/');
+  assert.equal(info.title, siteCfg.titleOf(c, '/liuyao'));
+  assert.equal(info.description, siteCfg.descriptionOf(c, '/liuyao'));
+  assert.equal(info.image, origin + '/og-cover.png');
+  assert.equal(info.link, origin + '/#/liuyao');
+});
+
+test('微信分享签名接口：匿名放行、未配置回落、按当前域名签名并缓存票据', async () => {
+  const off = await call('GET', '/api/meta/wx-share-sign?path=%2Fliuyao');
+  assert.equal(off.status, 200);
+  assert.equal(off.body.data.enabled, false);
+
+  db.updateConfig({ wxLoginEnabled: true, wxAppId: 'wx_test_appid', wxAppSecret: 'test_secret_value' });
+  const originalFetch = globalThis.fetch;
+  let hits = 0;
+  globalThis.fetch = async (url) => {
+    hits += 1;
+    const body = String(url).includes('/cgi-bin/token')
+      ? { access_token: 'MOCK_TOKEN', expires_in: 7200 }
+      : { errcode: 0, ticket: 'MOCK_TICKET', expires_in: 7200 };
+    return { ok: true, json: async () => body };
+  };
+  try {
+    const r = await call('GET', '/api/meta/wx-share-sign?path=%2Fliuyao');
+    assert.equal(r.status, 200);
+    const s = r.body.data;
+    assert.equal(s.enabled, true);
+    assert.equal(s.appId, 'wx_test_appid');
+    assert.equal(s.url, 'https://divination.microeco.net/liuyao');
+    const expected = crypto.createHash('sha1').update(
+      `jsapi_ticket=MOCK_TICKET&noncestr=${s.nonceStr}&timestamp=${s.timestamp}&url=${s.url}`,
+    ).digest('hex');
+    assert.equal(s.signature, expected);
+    const r2 = await call('GET', '/api/meta/wx-share-sign?path=%2Fmind');
+    assert.equal(r2.body.data.enabled, true);
+    assert.equal(r2.body.data.url, 'https://divination.microeco.net/mind');
+    assert.equal(hits, 2, 'token 与 jsapi_ticket 应命中进程内缓存');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
