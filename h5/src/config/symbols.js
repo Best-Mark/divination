@@ -134,29 +134,6 @@ export const POKER_CARDS = {
   ],
 };
 
-/** 一念强迫牌面：六张正面各异，背面统一为当局「归心牌」 */
-export const FORCE_CARDS = [
-  { rank: 'A', suit: '♠', red: false },
-  { rank: 'K', suit: '♥', red: true },
-  { rank: 'Q', suit: '♣', red: false },
-  { rank: 'J', suit: '♦', red: true },
-  { rank: '10', suit: '♠', red: false },
-  { rank: '9', suit: '♥', red: true },
-];
-
-/** 归心牌池：每局开阵前先定一张，六张牌背同一张；换局即换，不固定某一张 */
-export const FORCE_SEALS = [
-  { rank: 'A', suit: '♥', red: true, label: '归心' },
-  { rank: 'Q', suit: '♠', red: false, label: '守静' },
-  { rank: 'K', suit: '♦', red: true, label: '无悔' },
-  { rank: 'J', suit: '♣', red: false, label: '自省' },
-  { rank: '10', suit: '♥', red: true, label: '问心' },
-  { rank: '9', suit: '♠', red: false, label: '归真' },
-  { rank: '8', suit: '♦', red: true, label: '心诚' },
-  { rank: '7', suit: '♣', red: false, label: '守正' },
-];
-export const FORCE_SEAL = FORCE_SEALS[0];
-
 /** 心法弹层「符号一览」分组：按门类列出，不铺到测算页 */
 export const SYMBOL_GROUPS = [
   { key: 'taiji', title: '太极 · 两仪', note: '一阴一阳，易之根', desc: '阴阳相抱，消长有序。', items: [{ glyph: TAIJI, label: '太极', desc: '阴阳相抱，消长有序' }] },
