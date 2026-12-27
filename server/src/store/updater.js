@@ -114,6 +114,21 @@ export function deploySyncConfig() {
   };
 }
 
+/** install.sh 按域名隔离写入的运行态身份：手动升级重启与健康检查必须与 cron 用同一个 PM2 进程名/端口 */
+export function deployRuntime() {
+  const readTrim = (p) => {
+    try { return fs.readFileSync(path.join(ROOT, p), 'utf8').trim(); } catch { return ''; }
+  };
+  let projectPm2 = '';
+  try {
+    projectPm2 = String(JSON.parse(readTrim('project.json') || '{}').pm2 || '').trim();
+  } catch {}
+  const pm2Name = process.env.DIVINATION_PM2_NAME
+    || readTrim('.deploy/pm2.name') || projectPm2 || 'divination-api';
+  const apiPort = Number(readTrim('.deploy/api.port')) || Number(process.env.API_PORT) || 3000;
+  return { pm2Name, apiPort };
+}
+
 /** 仓库标识：从 .git/config origin 推导，用于界面展示（绝不写死域名/仓库） */
 export function detectRepo() {
   const gitCfg = path.join(ROOT, '.git', 'config');
@@ -168,7 +183,7 @@ export async function deployVersion() {
 
 /** 健康检查：重启后轮询本机 /api/health（MShop 口径，避免误报上线成功） */
 async function waitHealth() {
-  const port = Number(process.env.API_PORT || 3000);
+  const port = deployRuntime().apiPort;
   const url = `http://127.0.0.1:${port}/api/health`;
   for (let i = 0; i < 12; i++) {
     try {
@@ -276,6 +291,7 @@ export function versionInfo() {
     history: (Array.isArray(cur.history) ? cur.history : []).slice(-10).reverse(),
     updateSourceUrl: cfg.updateSourceUrl || '', autoCheckUpdate: cfg.autoCheckUpdate !== false,
     updateDir: UPDATE_DIR, mode, repo: repo?.slug || '', deploySync: deploySyncConfig(),
+    runtime: deployRuntime(),
   };
 }
 
@@ -306,7 +322,8 @@ async function applyGitUpdate(from, ctx = {}) {
   await gitExec(['fetch', 'origin', `${branch}:refs/remotes/${ref}`, '--quiet']);
   const remoteHead = await gitHead(ref);
   const changed = (await gitExec(['diff', '--name-only', 'HEAD', ref])).stdout.trim().split('\n').filter(Boolean);
-  if (beforeHead === remoteHead.hash) {
+  // beforeHead 来自 rev-parse（完整 hash），remoteHead.hash 来自 git log %h（短 hash），必须按短 hash 比较
+  if (beforeHead.slice(0, remoteHead.hash.length) === remoteHead.hash) {
     setState('done', 100, `当前已是最新版本 ${remoteHead.hash}`, { from, to: from });
     return { ok: true, upToDate: true, from, to: from, appliedFiles: [], restartRequired: false, needReload: false };
   }
@@ -345,7 +362,7 @@ async function applyGitUpdate(from, ctx = {}) {
   // 重启会中断当前 HTTP 响应：先回 200 再延迟重启（MShop 口径），随后轮询健康检查
   if (needRestart) {
     setTimeout(async () => {
-      const pm2Name = process.env.DIVINATION_PM2_NAME || 'divination-api';
+      const pm2Name = deployRuntime().pm2Name;
       try {
         await runCmd('pm2', ['restart', pm2Name], ROOT, 30000);
         logSelfHeal({ kind: 'update', action: `pm2 restart ${pm2Name}`, message: remoteHead.hash });

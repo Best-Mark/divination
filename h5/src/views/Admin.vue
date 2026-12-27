@@ -271,7 +271,7 @@
             <span v-if="updateCheck.hasUpdate && !updating" style="font-size:12px;color:#b46a12">发现新版本——重新点「检测更新」可再次核对</span>
           </div>
           <div class="muted" style="font-size:12px;margin-top:8px">
-            更新源：Git 仓库{{ updateCheck.repo || versionInfo.repo ? '（' + (updateCheck.repo || versionInfo.repo) + '）' : '' }} · 分支 {{ updateCheck.branch || 'main' }}
+            更新源：Git 仓库{{ updateCheck.repo || versionInfo.repo ? '（' + (updateCheck.repo || versionInfo.repo) + '）' : '' }} · 分支 {{ updateCheck.branch || 'main' }} · 进程 {{ versionInfo.runtime?.pm2Name || 'divination-api' }}:{{ versionInfo.runtime?.apiPort || 3000 }}
             <template v-if="deploySync.enabled"> · 自动上线已开启（每 {{ deploySync.intervalMinutes }} 分钟），有新版本通常无需手动点</template>
           </div>
           <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:4px">最近检测：{{ fmtDeployTime(Date.parse(updateCheck.checkedAt)) }}</div>
