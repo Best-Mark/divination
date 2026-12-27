@@ -7,3 +7,4 @@ h5/node_modules/
 # 运行态数据（用户配置、历史记录、会话、更新状态），部署后由服务端自愈生成
 data/*.json
 data/backups/
+server/data/

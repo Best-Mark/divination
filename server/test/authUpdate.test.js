@@ -182,3 +182,49 @@ test('版本与更新 HTTP 接口：公开版本号、管理员检测与启动�
   }
   assert.equal(updater.updateState().status, 'done');
 });
+
+test('无发布源时如实报告未检测到，绝不伪装成已是最新版', async () => {
+  db.updateConfig({ updateSourceUrl: '' });
+  fs.rmSync(path.join(tmp, 'updates', 'manifest.json'), { force: true });
+  const chk = await updater.checkUpdate();
+  assert.equal(chk.source, 'none');
+  assert.equal(chk.noSource, true);
+  assert.equal(chk.hasUpdate, false);
+  assert.equal(chk.latest, '');
+  assert.match(chk.message, /未检测到发布源/);
+});
+
+test('Git 仓库部署：动态识别 origin、从远端 Release 检测版本与网络失败提示', async () => {
+  fs.mkdirSync(path.join(tmp, '.git'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, '.git', 'config'), '[remote "origin"]\n\turl = https://github.com/Best-Mark/divination.git\n');
+  fs.writeFileSync(path.join(tmp, 'VERSION'), '1.0.0\n');
+  let shaOut = 'remote_sha_001';
+  const srv = http.createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    const p = String(req.url || '').split('?')[0];
+    if (p === '/repos/Best-Mark/divination') res.end(JSON.stringify({ default_branch: 'main' }));
+    else if (p === '/repos/Best-Mark/divination/releases/latest') res.end(JSON.stringify({ tag_name: 'v9.9.0', body: '玄门新章', html_url: 'https://github.com/Best-Mark/divination/releases/tag/v9.9.0' }));
+    else if (p === '/repos/Best-Mark/divination/tags') res.end('[]');
+    else if (p === '/repos/Best-Mark/divination/contents/VERSION') res.end(JSON.stringify({ content: Buffer.from('9.9.0\n').toString('base64') }));
+    else if (p === '/repos/Best-Mark/divination/commits/main') res.end(JSON.stringify({ sha: shaOut }));
+    else { res.statusCode = 404; res.end('{}'); }
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  try {
+    db.updateConfig({ updateApiBase: 'http://127.0.0.1:' + srv.address().port });
+    assert.equal(updater.detectRepo().slug, 'Best-Mark/divination');
+    assert.equal(updater.versionInfo().mode, 'git');
+    const chk = await updater.checkUpdate();
+    assert.equal(chk.source, 'git');
+    assert.equal(chk.latest, '9.9.0');
+    assert.equal(chk.hasUpdate, true);
+    assert.equal(chk.noSource, false);
+    assert.equal(chk.releaseNotes, '玄门新章');
+  } finally {
+    await new Promise(r => srv.close(r));
+  }
+  const fail = await updater.checkUpdate();
+  assert.equal(fail.reachable, false);
+  assert.equal(fail.noSource, true);
+  assert.match(fail.message, /版本检测失败/);
+});

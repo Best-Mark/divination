@@ -21,9 +21,11 @@ const DEFAULT_CONFIG = {
   uiFont: 'default',        // default | song | kai | hei | li
   colorTheme: 'default',    // default | zhiming-dark | zhiming-light
   retroEnabled: false,      // 复古呈现开关
-  // 自动更新：空=使用项目内 updates/ 发布目录；可配置远程版本清单 URL
+  // 自动更新：空=使用项目内 updates/ 发布目录；无发布目录时自动识别 Git 仓库版本
   updateSourceUrl: '',
   autoCheckUpdate: true,
+  updateRepo: '',       // 可选：owner/repo，留空从 .git/config origin 推导
+  updateApiBase: '',    // 可选：私有化 / 自建 Git 服务 API 地址，留空用 GitHub API
   // 微信公众号网页授权登录（AppSecret 只写不读，绝不回传明文）
   wxLoginEnabled: false,
   wxAppId: '',
@@ -96,6 +98,8 @@ function normalizeJson(name, data) {
       disclaimerVersion: typeof merged.disclaimerVersion === 'string' ? merged.disclaimerVersion : DEFAULT_CONFIG.disclaimerVersion,
       updateSourceUrl: typeof merged.updateSourceUrl === 'string' ? merged.updateSourceUrl : '',
       autoCheckUpdate: typeof merged.autoCheckUpdate === 'boolean' ? merged.autoCheckUpdate : DEFAULT_CONFIG.autoCheckUpdate,
+      updateRepo: typeof merged.updateRepo === 'string' ? merged.updateRepo.trim() : '',
+      updateApiBase: typeof merged.updateApiBase === 'string' ? merged.updateApiBase.trim() : '',
       wxLoginEnabled: typeof merged.wxLoginEnabled === 'boolean' ? merged.wxLoginEnabled : DEFAULT_CONFIG.wxLoginEnabled,
       wxAppId: typeof merged.wxAppId === 'string' ? merged.wxAppId.trim() : '',
       wxAppSecret: typeof merged.wxAppSecret === 'string' ? merged.wxAppSecret : '',

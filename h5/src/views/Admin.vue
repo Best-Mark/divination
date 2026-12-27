@@ -167,15 +167,17 @@
         <div class="section-title" style="margin-top:0">版本与检测</div>
         <div class="upd-versions">
           <div><span class="muted">当前版本</span><b>V{{ versionInfo.version || '1.0.0' }}</b></div>
-          <div><span class="muted">最新版本</span><b :class="{ newer: updateCheck.hasUpdate }">{{ updateCheck.latest ? 'V' + updateCheck.latest : '待检测' }}</b></div>
+          <div><span class="muted">最新版本</span><b :class="{ newer: updateCheck.hasUpdate }">{{ latestLabel }}</b></div>
         </div>
-        <div class="muted" style="font-size:12px">更新源：{{ updateCheck.source === 'remote' ? '远程版本清单' : '本地 updates/ 发布目录' }} · 更新文件 {{ updateCheck.files?.length || 0 }} 个</div>
+        <div class="muted" style="font-size:12px">更新源：{{ sourceLabel }} · 更新文件 {{ updateCheck.files?.length || 0 }} 个</div>
+        <div v-if="updateCheck.message" class="tip" style="margin-top:8px" :class="{ warn: updateCheck.noSource || updateCheck.reachable === false }">{{ updateCheck.message }}</div>
         <div v-if="updateCheck.releaseNotes" class="tip" style="margin-top:8px">更新说明：{{ updateCheck.releaseNotes }}</div>
+        <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:6px">最近检测：{{ updateCheck.checkedAt.slice(0,19).replace('T',' ') }}</div>
         <div class="row" style="margin-top:10px;gap:8px">
           <button class="btn primary" :disabled="checkingUpd" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '检测版本号' }}</button>
           <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '执行中…' : '立即自动更新' }}</button>
         </div>
-        <div class="tip">更新前自动备份现有文件，逐文件校验指纹，失败自动回滚；完成后刷新页面即可加载新版本。</div>
+        <div class="tip">{{ updateHint }}</div>
       </div>
       <div class="card" v-if="updateState.status !== 'idle'">
         <div class="section-title" style="margin-top:0">更新进度</div>
@@ -252,6 +254,22 @@ const contentForm = reactive({ kind: 'hexagrams', key: '', text: '' });
 const extraBanwords = ref('');
 const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'default', retroEnabled: false });
 const previewTitle = computed(() => cfg.uiLanguage === 'traditional' ? toTraditional('呈现预览') : '呈现预览');
+const latestLabel = computed(() => {
+  if (updateCheck.value.latest) return 'V' + updateCheck.value.latest;
+  return updateCheck.value.checkedAt ? '未检测到' : '待检测';
+});
+const sourceLabel = computed(() => {
+  const s = updateCheck.value.source || versionInfo.value.mode;
+  if (s === 'remote') return '远程版本清单';
+  if (s === 'git') return 'Git 仓库' + (updateCheck.value.repo || versionInfo.value.repo ? '（' + (updateCheck.value.repo || versionInfo.value.repo) + '）' : '');
+  if (s === 'local') return '本地 updates/ 发布目录';
+  return '未配置发布源';
+});
+const updateHint = computed(() => {
+  if (updateCheck.value.source === 'git') return 'Git 仓库部署：点「立即自动更新」将拉取最新代码、重建前端并重载服务；也可在服务器执行 bash deploy/install.sh；失败自动回滚到更新前提交。';
+  if (updateCheck.value.noSource || updateCheck.value.reachable === false) return '请在下方填写远程版本清单 URL（留空且为 Git 仓库部署时自动检测仓库版本），或将发布包放入 updates/ 目录。';
+  return '更新前自动备份现有文件，逐文件校验指纹，失败自动回滚；完成后刷新页面即可加载新版本。';
+});
 const previewText = computed(() => {
   const sample = '六爻算尽天下事，梅花化解天下苦 · 问道先问心，心诚方为正';
   return cfg.uiLanguage === 'traditional' ? toTraditional(sample) : sample;
