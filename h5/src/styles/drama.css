@@ -244,9 +244,9 @@
   border-radius: 50%;
   border: 1px solid rgba(154, 123, 79, .52);
 }
-.mr-ring-outer { top: 0; left: 0; right: 0; bottom: 0; animation: mrCw 24s linear infinite; }
-.mr-ring-mid { top: 30px; left: 30px; right: 30px; bottom: 30px; border-color: rgba(166, 58, 42, .45); animation: mrCcw 8s linear infinite; }
-.mr-ring-inner { top: 62px; left: 62px; right: 62px; bottom: 62px; border-color: rgba(217, 184, 110, .62); animation: mrCw 6s linear infinite; }
+.mr-ring-outer { top: 0; left: 0; right: 0; bottom: 0; animation: mrCw 40s linear infinite; }
+.mr-ring-mid { top: 30px; left: 30px; right: 30px; bottom: 30px; border-color: rgba(166, 58, 42, .45); animation: mrCcw 18s linear infinite; }
+.mr-ring-inner { top: 62px; left: 62px; right: 62px; bottom: 62px; border-color: rgba(217, 184, 110, .62); animation: mrCw 14s linear infinite; }
 .mr-glyph {
   position: absolute;
   top: 50%; left: 50%;
@@ -258,7 +258,7 @@
   text-shadow: 0 0 6px rgba(217, 184, 110, .32);
 }
 .mr-dizhi { font-family: var(--font-gu); font-size: 13px; opacity: .88; }
-.mr-bagua { font-size: 17px; color: var(--accent); opacity: .35; animation: mrLight 1.1s ease both; }
+.mr-bagua { font-size: 17px; color: var(--accent); opacity: .35; animation: mrLight 1.8s ease both; }
 .mr-yao { font-size: 14px; opacity: .78; }
 .mr-pulse {
   position: absolute;
@@ -267,7 +267,7 @@
   margin: -61px 0 0 -61px;
   border-radius: 50%;
   border: 1px solid rgba(166, 58, 42, .62);
-  animation: mrPulse 1.65s ease-out infinite;
+  animation: mrPulse 3.4s ease-out infinite;
 }
 .mr-needle {
   position: absolute;
@@ -275,7 +275,7 @@
   width: 2px; height: 102px;
   margin: -102px 0 0 -1px;
   transform-origin: 50% 100%;
-  transition: transform 2.9s cubic-bezier(.12, .86, .18, 1);
+  transition: transform 8.6s cubic-bezier(.12, .86, .18, 1);
 }
 .mr-needle i {
   display: block;
@@ -295,14 +295,14 @@
   background: radial-gradient(circle, var(--paper), var(--accent-soft));
   border: 1px solid rgba(166, 58, 42, .4);
   box-shadow: 0 0 18px 4px rgba(166, 58, 42, .18);
-  animation: mrCore 1.2s ease-in-out infinite alternate;
+  animation: mrCore 2.6s ease-in-out infinite alternate;
 }
 .mr-stage-word {
   margin-top: 12px;
   font-family: var(--font-gu);
   font-size: 20px; font-weight: 700; letter-spacing: 8px;
   color: var(--accent);
-  animation: mrWordIn .36s ease both;
+  animation: mrWordIn .8s ease both;
 }
 .mr-bar {
   width: 210px; height: 2px;
@@ -314,7 +314,7 @@
   display: block;
   width: 0; height: 100%;
   background: linear-gradient(90deg, transparent, var(--gold), #fff1d2);
-  animation: mrFill 3.4s linear forwards;
+  animation: mrFill 10s linear forwards;
 }
 .dr-reading-hint {
   margin-top: 10px;

@@ -74,7 +74,7 @@ const props = defineProps({
   playing: { type: Boolean, default: false },
   label: { type: String, default: '天机将显' },
   hold: { type: Number, default: 860 },
-  readingHold: { type: Number, default: 3400 },
+  readingHold: { type: Number, default: 10000 },
 });
 const emit = defineEmits(['next', 'done']);
 

@@ -8,7 +8,7 @@
       </div>
       <div class="mr-ring mr-ring-mid">
         <span v-for="(b, i) in BAGUA" :key="'b' + i" class="mr-glyph mr-bagua"
-          :style="{ transform: `rotate(${i * 45}deg) translateY(-86px) rotate(${-i * 45}deg)`, animationDelay: `${(i * 0.28).toFixed(2)}s` }">{{ b.sym }}</span>
+          :style="{ transform: `rotate(${i * 45}deg) translateY(-86px) rotate(${-i * 45}deg)`, animationDelay: `${(i * 0.9).toFixed(2)}s` }">{{ b.sym }}</span>
       </div>
       <div class="mr-ring mr-ring-inner">
         <span v-for="(y, i) in YAO_LIST" :key="'y' + i" class="mr-glyph mr-yao"
