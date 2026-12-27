@@ -431,6 +431,11 @@ export async function handleApi(req, res, url) {
     if (r.error) return { status: r.code === 'UPDATE_RUNNING' ? 409 : 400, body: { ok: false, ...r } };
     return { status: 200, body: { ok: true, data: r } };
   }
+  // 后台一键接入 / 自愈：同步静态产物、准备部署脚本与计划任务（无需服务器手工命令）
+  if (pathname === '/api/admin/update/provision' && method === 'POST') {
+    try { return { status: 200, body: { ok: true, data: await updater.provisionDeploy() } }; }
+    catch (e) { return { status: 400, body: { ok: false, error: String(e?.message || e), code: 'PROVISION_FAILED' } }; }
+  }
   // 仅供服务器本机 deploy-server.sh 读取自动上线开关与间隔（MShop 口径：fail-open）
   if (pathname === '/api/system/deploy-sync' && method === 'GET') {
     const ip = String(req.socket?.remoteAddress || '');

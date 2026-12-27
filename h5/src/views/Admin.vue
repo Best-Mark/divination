@@ -303,7 +303,16 @@
       </div>
       <div class="card">
         <div class="section-title" style="margin-top:0">自动上线设置（Git 拉取）</div>
-        <div class="muted" style="font-size:12px;line-height:1.7">推送到发布分支后，服务器计划任务按下面的间隔自动拉取、按需安装依赖并重启；关闭后推送仍会进入仓库，但线上不再自动更新。</div>
+        <div class="muted" style="font-size:12px;line-height:1.7">推送到发布分支后，服务器计划任务按下面的间隔自动拉取、同步静态页面、按需安装依赖并重启；关闭后推送仍会进入仓库，但线上不再自动更新。</div>
+        <div class="muted" style="font-size:12px;line-height:1.8;margin-top:8px">
+          部署状态：静态页面 {{ (updateCheck.deploy?.static?.synced ?? versionInfo.staticDist?.synced) ? '已同步' : '待同步' }} ·
+          自动上线脚本 {{ updateCheck.deploy?.deployScriptReady ? '已就绪' : '待准备' }} ·
+          计划任务 {{ updateCheck.deploy?.cronInstalled ? '已注册' : '未注册' }}
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px;align-items:center;flex-wrap:wrap">
+          <button class="btn" :disabled="provisioning" @click="runProvision">{{ provisioning ? '接入中…' : '一键接入 / 同步部署' }}</button>
+          <span class="muted" style="font-size:12px">同步静态页面、准备部署脚本与每分钟计划任务，全部在后台完成</span>
+        </div>
         <div class="field"><label>自动上线</label><div class="row">
           <button class="chip" :class="{ active: deploySync.enabled }" @click="deploySync.enabled = true">开启</button>
           <button class="chip" :class="{ active: !deploySync.enabled }" @click="deploySync.enabled = false">关闭</button>
@@ -365,7 +374,7 @@ const serverHeal = ref({}), clientHeal = ref({});
 const versionInfo = ref({ version: '1.0.0', history: [], updateSourceUrl: '', mode: 'git' });
 const deploySync = reactive({ enabled: true, intervalMinutes: 1 });
 const updateCheck = ref({}), updateState = ref({ status: 'idle', percent: 0, message: '' });
-const checkingUpd = ref(false), updating = ref(false), savingUpd = ref(false);
+const checkingUpd = ref(false), updating = ref(false), savingUpd = ref(false), provisioning = ref(false);
 const wxStatus = ref({}), savingWx = ref(false);
 const wxForm = reactive({ wxLoginEnabled: false, wxAppId: '', wxAppSecret: '', wxCallbackPath: '/api/auth/wechat/callback', wxScope: 'snsapi_userinfo', wxAutoLogin: false, wxQrLogin: true });
 const loginStatus = ref({});
@@ -560,11 +569,25 @@ async function applyUpdate() {
     else msg.value = '已启动更新';
   } catch (e) { updating.value = false; msg.value = e.message; }
 }
+async function runProvision() {
+  if (provisioning.value) return;
+  provisioning.value = true;
+  try {
+    const r = await apiPost('/api/admin/update/provision');
+    msg.value = r.errors?.length
+      ? `部署接入部分未成功：${r.errors.join('；')}`
+      : '静态页面、部署脚本与计划任务已就绪，自动上线即时生效';
+    await loadUpdateInfo();
+  } catch (e) { msg.value = e.message; }
+  finally { provisioning.value = false; }
+}
 function startPoll() {
   clearInterval(pollTimer);
+  let retries = 0;
   pollTimer = setInterval(async () => {
     try {
       const s = await apiGet('/api/admin/update/status');
+      retries = 0;
       updateState.value = s;
       if (s.status === 'done' || s.status === 'error') {
         clearInterval(pollTimer);
@@ -573,14 +596,19 @@ function startPoll() {
         versionInfo.value = await apiGet('/api/meta/version');
         await detectUpdate();
         msg.value = s.status === 'done'
-          ? `更新完成：V${s.from || ''} → V${s.to || ''}，刷新页面加载新版本${s.restartRequired ? '（服务正在重启）' : ''}`
+          ? `更新完成：V${s.from || ''} → V${s.to || ''}，正在加载新版本${s.restartRequired ? '（服务正在重启）' : ''}`
           : `更新失败：${s.error || '请稍后重试'}`;
+        if (s.status === 'done') setTimeout(() => location.reload(), 1500);
       }
     } catch (e) {
-      clearInterval(pollTimer);
-      pollTimer = null;
-      updating.value = false;
-      msg.value = e.message;
+      // 服务重启期间轮询会短暂失败，容错重试，避免误报更新失败
+      retries += 1;
+      if (retries >= 8) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        updating.value = false;
+        msg.value = `更新状态暂不可读：${e.message}`;
+      }
     }
   }, 250);
 }

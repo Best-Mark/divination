@@ -2,6 +2,7 @@
 // 版本真相源 = 本地 HEAD vs origin/<发布分支>；服务器 cron 自动拉取，后台仅做状态对比与手动升级
 // 兼容保留：远程清单 / 本地 updates/ 发布目录（无 Git 仓库时回落）
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -127,6 +128,92 @@ export function deployRuntime() {
     || readTrim('.deploy/pm2.name') || projectPm2 || 'divination-api';
   const apiPort = Number(readTrim('.deploy/api.port')) || Number(process.env.API_PORT) || 3000;
   return { pm2Name, apiPort };
+}
+
+const CRON_MARK = '# divination-auto-deploy';
+function cronLine() {
+  return `* * * * * cd ${ROOT} && bash deploy-server.sh >/dev/null 2>&1 ${CRON_MARK}`;
+}
+function copyDirRecursive(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const name of fs.readdirSync(src)) {
+    const s = path.join(src, name), d = path.join(dest, name);
+    if (fs.statSync(s).isDirectory()) copyDirRecursive(s, d);
+    else fs.copyFileSync(s, d);
+  }
+}
+async function readCrontab() {
+  try { return (await runCmd('crontab', ['-l'], ROOT, 8000)).stdout || ''; }
+  catch { return ''; } // 无计划任务时 crontab -l 返回 1，属正常
+}
+
+/** 站点根目录静态产物是否与 h5/dist 一致（install.sh 把 h5/dist 拷到 ROOT 供 nginx 直接服务） */
+export function staticDistStatus() {
+  const built = path.join(ROOT, 'h5', 'dist', 'index.html');
+  const served = path.join(ROOT, 'index.html');
+  if (!fs.existsSync(built)) return { ready: false, synced: false, reason: '缺少 h5/dist/index.html' };
+  let b = '', s = '';
+  try { b = fs.readFileSync(built, 'utf8'); } catch {}
+  try { s = fs.readFileSync(served, 'utf8'); } catch {}
+  return { ready: true, synced: !!s && b === s };
+}
+
+/** 同步 h5/dist 到站点根目录；只替换 assets/ 与静态入口，绝不碰 data/、.deploy/、project.json */
+export function syncStaticDist() {
+  const dist = path.join(ROOT, 'h5', 'dist');
+  if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('缺少 h5/dist/index.html，无法同步静态页面');
+  fs.rmSync(path.join(ROOT, 'assets'), { recursive: true, force: true });
+  copyDirRecursive(dist, ROOT);
+  return staticDistStatus();
+}
+
+/** 部署就绪状态：静态产物、部署脚本、计划任务与运行态身份（供后台展示和自检） */
+export async function deployStatus() {
+  const cron = await readCrontab();
+  return {
+    static: staticDistStatus(),
+    deployScriptReady: fs.existsSync(path.join(ROOT, 'deploy-server.sh')),
+    cronInstalled: cron.split('\n').some(l => l.includes(CRON_MARK)),
+    runtime: deployRuntime(),
+  };
+}
+
+/** 后台一键接入 / 自愈：同步静态页、准备部署脚本与运行态身份、注册每分钟计划任务 */
+export async function provisionDeploy() {
+  const report = { static: null, deployScript: false, cron: false, errors: [] };
+  try { report.static = syncStaticDist(); }
+  catch (e) { report.errors.push(`静态同步失败：${e.message}`); }
+  try {
+    const deployDir = path.join(ROOT, '.deploy');
+    fs.mkdirSync(deployDir, { recursive: true });
+    const rt = deployRuntime();
+    fs.writeFileSync(path.join(deployDir, 'pm2.name'), rt.pm2Name + '\n');
+    fs.writeFileSync(path.join(deployDir, 'api.port'), String(rt.apiPort) + '\n');
+    const proj = path.join(ROOT, 'deploy', 'project.json');
+    if (fs.existsSync(proj) && !fs.existsSync(path.join(ROOT, 'project.json'))) {
+      fs.copyFileSync(proj, path.join(ROOT, 'project.json'));
+    }
+    const srcScript = path.join(ROOT, 'deploy', 'deploy-server.sh');
+    if (fs.existsSync(srcScript)) {
+      fs.writeFileSync(path.join(ROOT, 'deploy-server.sh'),
+        fs.readFileSync(srcScript, 'utf8').replace(/\r\n/g, '\n'), { mode: 0o755 });
+      try { fs.chmodSync(path.join(ROOT, 'deploy-server.sh'), 0o755); } catch {}
+      report.deployScript = true;
+    }
+  } catch (e) { report.errors.push(`部署脚本准备失败：${e.message}`); }
+  if (process.platform !== 'win32') {
+    try {
+      const lines = (await readCrontab()).split('\n').filter(l => l && !l.includes(CRON_MARK));
+      lines.push(cronLine());
+      const tmp = path.join(os.tmpdir(), `divination-cron-${process.pid}`);
+      fs.writeFileSync(tmp, lines.join('\n') + '\n');
+      try { await runCmd('crontab', [tmp], ROOT, 8000); report.cron = true; }
+      finally { try { fs.unlinkSync(tmp); } catch {} }
+    } catch (e) { report.errors.push(`计划任务注册失败：${e.message}（需运行账号有 crontab 权限）`); }
+  }
+  report.status = await deployStatus();
+  logSelfHeal({ kind: 'update', action: '后台一键接入 / 部署自愈', message: report.errors.join('；') || '静态、脚本与计划任务就绪' });
+  return report;
 }
 
 /** 仓库标识：从 .git/config origin 推导，用于界面展示（绝不写死域名/仓库） */
@@ -262,6 +349,7 @@ export async function checkUpdate() {
         current: v.current, remote: v.remote, fetchErr: v.fetchErr,
         upToDate: v.upToDate, latest: v.remote?.hash || '', hasUpdate,
         reachable: !v.fetchErr, autoUpdate: v.autoUpdate,
+        deploy: await deployStatus(),
         releaseNotes: v.remote?.subject || '', message,
       };
     }
@@ -274,7 +362,7 @@ export async function checkUpdate() {
     return {
       ...base, source: detectRepo() ? 'git' : 'none', latest: '', noSource: true,
       reachable: false, error: err,
-      message: `版本检测失败：${err}（可稍后重试，或在服务器执行 bash deploy/install.sh）`,
+      message: `版本检测失败：${err}（可稍后重试，或在后台点「一键接入部署」）`,
     };
   }
 }
@@ -291,7 +379,7 @@ export function versionInfo() {
     history: (Array.isArray(cur.history) ? cur.history : []).slice(-10).reverse(),
     updateSourceUrl: cfg.updateSourceUrl || '', autoCheckUpdate: cfg.autoCheckUpdate !== false,
     updateDir: UPDATE_DIR, mode, repo: repo?.slug || '', deploySync: deploySyncConfig(),
-    runtime: deployRuntime(),
+    runtime: deployRuntime(), staticDist: staticDistStatus(),
   };
 }
 
@@ -324,8 +412,12 @@ async function applyGitUpdate(from, ctx = {}) {
   const changed = (await gitExec(['diff', '--name-only', 'HEAD', ref])).stdout.trim().split('\n').filter(Boolean);
   // beforeHead 来自 rev-parse（完整 hash），remoteHead.hash 来自 git log %h（短 hash），必须按短 hash 比较
   if (beforeHead.slice(0, remoteHead.hash.length) === remoteHead.hash) {
-    setState('done', 100, `当前已是最新版本 ${remoteHead.hash}`, { from, to: from });
-    return { ok: true, upToDate: true, from, to: from, appliedFiles: [], restartRequired: false, needReload: false };
+    const staleBefore = !staticDistStatus().synced;
+    const prov = await provisionDeploy();
+    setState('done', 100, prov.errors.length
+      ? `当前已是最新版本 ${remoteHead.hash}，部分部署自愈未完成：${prov.errors.join('；')}`
+      : `当前已是最新版本 ${remoteHead.hash}，静态页面与计划任务已就绪`, { from, to: from });
+    return { ok: true, upToDate: true, from, to: from, appliedFiles: [], restartRequired: false, needReload: staleBefore };
   }
   setState('downloading', 35, `正在同步 ${beforeHead.slice(0, 8)} → ${remoteHead.hash}…`, { from });
   await yieldTick();
@@ -344,7 +436,11 @@ async function applyGitUpdate(from, ctx = {}) {
       await runCmd(npmCmd, ['ci', '--no-audit', '--no-fund'], h5, CI_TIMEOUT);
     }
   }
-  setState('finalizing', 90, '正在写入版本记录…', { from });
+  setState('finalizing', 90, '正在同步静态页面与部署任务…', { from });
+  const prov = await provisionDeploy();
+  if (prov.errors.length) {
+    logSelfHeal({ kind: 'update', action: '后台升级部署自愈部分未成功', message: prov.errors.join('；') });
+  }
   await yieldTick();
   const repoVer = repoVersion();
   const to = repoVer && compareVersion(repoVer, from) > 0 ? repoVer : from;
@@ -355,7 +451,9 @@ async function applyGitUpdate(from, ctx = {}) {
       from, to, at: new Date().toISOString(), files: changed.slice(0, 20), source: 'git',
     }].slice(-30),
   });
-  setState('done', 100, `已同步至 ${remoteHead.hash}，刷新页面加载新版本`, {
+  setState('done', 100, prov.errors.length
+    ? `已同步至 ${remoteHead.hash}，部署自愈部分未成功：${prov.errors.join('；')}`
+    : `已同步至 ${remoteHead.hash}，静态页面与计划任务已就绪，正在加载新版本`, {
     from: beforeHead.slice(0, 8), to: remoteHead.hash, restartRequired: needRestart,
   });
   logSelfHeal({ kind: 'update', file: VERSION_FILE, action: `仓库自动更新 ${from} → ${to}`, message: remoteHead.hash });
