@@ -21,7 +21,7 @@
       </div>
       <div class="dr-title">{{ current.title }}</div>
       <div v-if="current.line" class="dr-line">{{ current.line }}</div>
-      <div v-if="current.sub" class="dr-sub">{{ current.sub }}</div>
+      <div v-if="current.sub" class="dr-sub" :class="current.subClass">{{ current.sub }}</div>
     </div>
 
     <div class="dr-stage">
