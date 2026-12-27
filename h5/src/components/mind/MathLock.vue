@@ -53,7 +53,7 @@ const acts = [
   { title: '入场 · 定数', line: '心中默想一个两位数，十至九十九之间', sub: '不须说出，也不须输入', curtain: '定数' },
   { title: '演算 · 归约', line: '把十位与个位相加，再用原数减去这个和', sub: '得数记住就好，不必报出来', curtain: '归约' },
   { title: '洛书 · 寻符', line: '在符号阵里，找到得数旁边那一枚符号', sub: '看清它，敲空格键入阵', curtain: '寻符' },
-  { title: '读心 · 照念', line: '心念落数，阵盘自转……', sub: '不必动手，静待天机自显', curtain: '照念', reading: true },
+  { title: '读心 · 照念', line: '心念落数，阵盘自转……', curtain: '照念', reading: true },
   { title: '揭晓 · 归心', line: '数有定数，一念归心', sub: '此局只留一刻戏趣，不为预测', curtain: '归心' },
 ];
 

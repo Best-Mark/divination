@@ -316,11 +316,6 @@
   background: linear-gradient(90deg, transparent, var(--gold), #fff1d2);
   animation: mrFill 10s linear forwards;
 }
-.dr-reading-hint {
-  margin-top: 10px;
-  font-family: var(--font-gu);
-  font-size: 12px; letter-spacing: 2px; color: var(--ink-2);
-}
 @keyframes mrCw { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 @keyframes mrCcw { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
 @keyframes mrPulse {

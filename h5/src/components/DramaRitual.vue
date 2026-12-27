@@ -37,7 +37,6 @@
       </button>
       <div v-if="space" class="dr-hint">或按空格键继续</div>
     </div>
-    <div v-else-if="isReading" class="dr-reading-hint">凝神观照，不须动手 · 天机自显</div>
     <slot name="after" :act="current" :index="act" />
   </div>
 

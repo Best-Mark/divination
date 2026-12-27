@@ -70,7 +70,7 @@ import { TAIJI, BAGUA } from '../../config/symbols.js';
 const acts = [
   { title: '入场 · 六筹', line: '六枚玄门筹码，任你挑一枚……', sub: '慢慢看，凭心意选', curtain: '列筹' },
   { title: '一念 · 择定', line: '六枚各异，选你心里那一枚', sub: '点中后确认，再入阵照见', curtain: '择定' },
-  { title: '读心 · 照念', line: '心念落定，阵盘自转……', sub: '不必动手，静待天机自显', curtain: '照念', reading: true },
+  { title: '读心 · 照念', line: '心念落定，阵盘自转……', curtain: '照念', reading: true },
   { title: '揭晓 · 同归', line: '六枚同背，一念归心', sub: '此局只留一刻戏趣，不为预测', curtain: '同归' },
 ];
 const chips = BAGUA.slice(0, 6).map(b => ({ glyph: b.sym, name: `${b.name} · ${b.image}` }));

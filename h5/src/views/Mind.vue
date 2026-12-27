@@ -178,7 +178,7 @@ const mindActs = [
   { title: '六牌列阵', line: '眼前六牌，默想其中一张', sub: '默默的想，不要用手指点它，但要记住它', curtain: '列阵' },
   { title: '凝神 · 不问', line: '看着我的眼睛……默想你的那一张……', sub: '我不认识你，也看不见你；但我能了解你的心念', curtain: '凝神', glyph: TAIJI },
   { title: '取牌 · 看！', line: '看！我取走了——你的那一张！', sub: '落子皆无悔，此刻牌已离阵', curtain: '取牌' },
-  { title: '读心 · 照念', line: '心念入阵，层层照见……', sub: '不必动手，静待天机自显', curtain: '照念', reading: true },
+  { title: '读心 · 照念', line: '心念入阵，层层照见……', curtain: '照念', reading: true },
   { title: '揭晓 · 问心', line: '问道先问心，心诚方为正', sub: '此局只留一刻戏趣，不为预测', curtain: '揭晓' },
 ];
 const tab = ref('mindcard');
