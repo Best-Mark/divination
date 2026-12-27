@@ -11,6 +11,7 @@ import { attachCompliance, sanitizeText, essayOf, toTier, scoreConclusion, DISCL
 import { DREAM_ESSAY, LIUREN_ESSAY, LOT_ESSAY, MIND_ESSAY } from '../data/funEssay.js';
 import { TAROT_ESSAY } from '../data/tarotEssay.js';
 import { methodPlainOf } from './methodPlain.js';
+import { lunarLabel } from './huangli.js';
 
 const clean = s => sanitizeText(s).text;
 const hashStr = s => {
@@ -185,7 +186,7 @@ export function castLiuren({ month, day, hour, question = '' } = {}) {
   const score = 40 + (idx * 9 + (hashStr(question) % 7)) % 50;
   return attachCompliance({
     month: m, day: d, hour: Number.isInteger(Number(hour)) ? Number(hour) : null, shichen,
-    ganzhiDayHint: `${yearStem}年 · 农历${m}月${d}日 · ${shichen}时`,
+    ganzhiDayHint: `${yearStem}年 · ${lunarLabel({ month: m, day: d, leap: false })} · ${shichen}时`,
     palace: p.name, palaceKey: p.key, ico: p.ico, dir: p.dir, wuxing: p.wuxing,
     song: clean(p.song), brief: clean(p.brief), fields, essay: essayOf(LIUREN_ESSAY[p.key]),
     score, tier: toTier(score), scoreNote: scoreConclusion(score, '传统口诀参考分'),

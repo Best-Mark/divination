@@ -314,6 +314,7 @@ test('小六壬：六宫口诀、农历起课、确定性、合规', () => {
   const r = castLiuren({ month: 3, day: 5, hour: 9, question: '出行' });
   assert.ok(LIUREN_PALACES.some(p => p.name === r.palace));
   assert.ok(r.song.length > 0 && Object.keys(r.fields).length === 4);
+  assert.ok(r.ganzhiDayHint.includes('农历三月初五'));
   assert.equal(r.disclaimer, DISCLAIMER_LINE);
   assert.equal(castLiuren({ month: 13, day: 1 }).error !== undefined, true);
 });

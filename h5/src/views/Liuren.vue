@@ -9,11 +9,11 @@
       <div class="row">
         <div class="field" style="flex:1">
           <label>农历月</label>
-          <input v-model.number="month" type="number" min="1" max="12" class="input" placeholder="1–12" />
+          <BottomSelect v-model="month" :options="monthOptions" label="选择农历月" placeholder="请选择农历月" />
         </div>
         <div class="field" style="flex:1">
           <label>农历日</label>
-          <input v-model.number="day" type="number" min="1" max="31" class="input" placeholder="1–31" />
+          <BottomSelect v-model="day" :options="dayOptions" label="选择农历日" placeholder="请选择农历日" />
         </div>
       </div>
       <div class="field">
@@ -78,6 +78,8 @@ import { tierClass as tc } from '../utils/tier.js';
 import EssayBody from '../components/EssayBody.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
 import DramaRitual from '../components/DramaRitual.vue';
+import BottomSelect from '../components/BottomSelect.vue';
+import { LUNAR_MONTHS, LUNAR_DAYS } from '../utils/lunarText.js';
 
 const palaces = [
   { key: 'daan', name: '大安', ico: '🟢', dir: '东' }, { key: 'liulian', name: '留连', ico: '🟡', dir: '中' },
@@ -89,8 +91,10 @@ const shichenList = [
   { name: '辰', hour: 8 }, { name: '巳', hour: 10 }, { name: '午', hour: 12 }, { name: '未', hour: 14 },
   { name: '申', hour: 16 }, { name: '酉', hour: 18 }, { name: '戌', hour: 20 }, { name: '亥', hour: 22 },
 ];
+const monthOptions = LUNAR_MONTHS.map((c, i) => ({ value: i + 1, label: `${c}月` }));
+const dayOptions = LUNAR_DAYS.map((c, i) => ({ value: i + 1, label: c }));
 const month = ref(new Date().getMonth() + 1);
-const day = ref(new Date().getDate());
+const day = ref(Math.min(30, new Date().getDate()));
 const hour = ref(10);
 const question = ref('');
 const data = ref(null);

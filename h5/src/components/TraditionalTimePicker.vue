@@ -89,6 +89,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
+import { lunarLabelOf } from '../utils/lunarText.js';
 
 const props = defineProps({
   modelValue: { type: [String, Number], default: '' },
@@ -152,12 +153,15 @@ const datePart = computed(() => {
   return cur.value;
 });
 const calendar = computed(() => props.calendar === 'lunar' ? 'lunar' : 'gregorian');
-const lunarLabelOf = computed(() => {
+const lunarLabel = computed(() => {
+  const c = datePart.value;
+  if (!c || calendar.value !== 'lunar') return '';
+  return dayInfo.value?.lunar?.label || lunarLabelOf(c.mo, c.d);
+});
+const dateLabel = computed(() => {
   const c = datePart.value;
   if (!c) return '';
-  return calendar.value === 'lunar'
-    ? `农历${c.y}年${c.mo}月${c.d}日`
-    : `公历${c.y}年${c.mo}月${c.d}日`;
+  return calendar.value === 'lunar' ? lunarLabel.value : `公历${c.y}年${c.mo}月${c.d}日`;
 });
 const solarText = computed(() => {
   const c = datePart.value;
@@ -176,7 +180,7 @@ const shichenText = computed(() => {
 const lunarText = computed(() => {
   const label = dayInfo.value?.lunar?.label || '';
   if (props.mode === 'hour') return `${label ? label + ' · ' : ''}${shichenText.value}`;
-  return `${calendar.value === 'lunar' ? lunarLabelOf.value : (label ? label + ' · ' : '')}${dayInfo.value?.ganzhi?.day ? dayInfo.value.ganzhi.day + '日' : ''}`;
+  return `${calendar.value === 'lunar' ? lunarLabel.value + ' · ' : (label ? label + ' · ' : '')}${dayInfo.value?.ganzhi?.day ? dayInfo.value.ganzhi.day + '日' : ''}`;
 });
 const pillarText = computed(() => {
   const g = dayInfo.value?.ganzhi;
@@ -196,7 +200,7 @@ const triggerLine1 = computed(() => {
   }
   if (!cur.value) return props.placeholder;
   const h = props.mode === 'datetime' ? ` ${pad(cur.value.h)}:${pad(cur.value.mi)}` : '';
-  return `${lunarLabelOf.value}${h}`;
+  return `${dateLabel.value}${h}`;
 });
 const triggerLine2 = computed(() => {
   if (props.mode === 'hour') {
