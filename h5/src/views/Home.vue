@@ -114,7 +114,7 @@ const groups = [
   {
     title: '趣味互动',
     items: [
-      { path: '/mind', ico: '🔮', name: '心有灵犀', desc: '六牌问心·强迫·数理·冷读' },
+      { path: '/mind', ico: '🔮', name: '心有灵犀', desc: '一念强迫·数理归心·冷读问心' },
       { path: '/dream', ico: '🌙', name: '周公解梦', desc: '梦象·传统说法·心理视角' },
       { path: '/tarot', ico: '🃏', name: '塔罗牌', desc: '洗牌·六牌阵与牌间关系' },
       { path: '/liuren', ico: '☝', name: '小六壬', desc: '掐指一算·六宫口诀' },

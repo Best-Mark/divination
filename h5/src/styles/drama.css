@@ -172,53 +172,14 @@
 .dr-next { min-width: 172px; letter-spacing: 1px; }
 .dr-hint { font-size: 11px; color: var(--ink-2); margin-top: 6px; letter-spacing: .5px; }
 
-/* 六牌问心：六张玄门牌，默想其中一张，不求输入 */
-.dr-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  padding: 4px 0;
-}
-.dr-card {
-  position: relative;
-  min-height: 96px;
-  border-radius: 9px;
-  border: 1px solid rgba(154, 123, 79, .5);
-  background: linear-gradient(165deg, var(--paper), var(--paper-2));
-  box-shadow: var(--shadow), inset 0 0 0 2px rgba(154, 123, 79, .12);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px;
-  animation: drRise .5s both;
-  animation-delay: var(--d, 0s);
-}
-.dr-card::before {
-  content: '';
-  position: absolute;
-  top: 4px; left: 4px; right: 4px; bottom: 4px;
-  border: 1px solid rgba(154, 123, 79, .28);
-  border-radius: 5px;
-  pointer-events: none;
-}
-.dr-card-glyph { font-size: 27px; color: var(--accent); line-height: 1.2; }
-.dr-card-name { font-family: var(--font-gu); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
-.dr-card-no { font-size: 10px; color: var(--gold); letter-spacing: 1px; }
-.dr-cards-five { display: flex; flex-wrap: wrap; justify-content: center; }
-.dr-cards-five .dr-card { flex: 0 0 calc((100% - 18px) / 3); }
+/* 揭晓框与提示 */
 @keyframes drRise { from { opacity: 0; transform: translateY(12px) rotate(-2deg); } to { opacity: 1; transform: none; } }
-
 .dr-notice {
   font-family: var(--font-gu);
   font-size: 13px;
   letter-spacing: 1px;
   color: var(--ink-2);
   margin: 6px 0 0;
-}
-.dr-pick {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 5px; margin: 4px 2px;
-  padding: 4px 9px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--paper);
-  font-size: 12px; color: var(--ink-2);
 }
 .dr-reveal-box {
   margin-top: 8px;
@@ -342,14 +303,8 @@ html[data-color-theme="zhiming-dark"] .drama-rite {
     repeating-radial-gradient(circle at 50% 42%, rgba(217, 184, 110, .04) 0px, rgba(217, 184, 110, .04) 1px, transparent 1px, transparent 28px),
     #241612;
 }
-html[data-color-theme="zhiming-dark"] .dr-card {
-  background: linear-gradient(165deg, #2c1c17, #241612);
-}
-
 @media (max-width: 420px) {
   .dr-title { font-size: 18px; letter-spacing: 2px; }
-  .dr-card { min-height: 84px; }
-  .dr-card-glyph { font-size: 23px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -357,7 +312,7 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   .drama-rite.parting .dr-panel-l, .drama-rite.parting .dr-panel-r,
   .drama-veil .dr-panel-l, .drama-veil .dr-panel-r,
   .dr-seam, .dr-sweep, .dr-sigil, .dr-curtain-word, .dr-veil-word,
-  .dr-sigil-ring, .dr-card, .dr-reveal-box, .dr-glyph,
+  .dr-sigil-ring, .dr-reveal-box, .dr-glyph,
   .mr-ring, .mr-bagua, .mr-pulse, .mr-core, .mr-stage-word, .mr-bar i {
     animation: none !important;
   }
