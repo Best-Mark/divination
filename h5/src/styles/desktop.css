@@ -3,7 +3,8 @@
 .desktop-shell { display: flex; min-height: 100vh; background: var(--paper); }
 .desktop-side { position: fixed; top: 0; left: 0; bottom: 0; width: 232px; z-index: 70; background: #efe8d8; border-right: 1px solid var(--line); display: flex; flex-direction: column; transition: width .2s ease; }
 .desktop-shell.collapsed .desktop-side { width: 68px; }
-.side-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; border-bottom: 1px solid var(--line); }
+.side-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; cursor: pointer; transition: background .18s ease; }
+.side-brand:hover { background: rgba(166,58,42,.07); }
 .side-brand .brand-seal { flex: none; width: 32px; height: 32px; font-size: 17px; }
 .side-brand-text b { font-family: var(--font-gu); letter-spacing: 1px; }
 .desktop-top { background-image: radial-gradient(circle at 92% 50%, rgba(154,123,79,.08), transparent 30%); }

@@ -1,13 +1,13 @@
 <template>
   <div class="desktop-shell" :class="{ collapsed }">
     <aside class="desktop-side">
-      <div class="side-brand">
+      <router-link to="/" class="side-brand" title="返回首页">
         <span class="brand-seal">易</span>
         <div class="side-brand-text" v-if="!collapsed">
           <b>周易易学工具</b>
           <span>问道先问心 · 心诚方为正</span>
         </div>
-      </div>
+      </router-link>
 
       <nav class="side-nav">
         <div v-for="group in NAV_GROUPS" :key="group.title" class="nav-group">
