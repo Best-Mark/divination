@@ -249,6 +249,7 @@
         <div class="muted" style="font-size:11px;margin-top:8px">{{ data.daily.note }}</div>
       </div>
 
+        <ShareResultBar module="huangli" :result="data" />
         <div class="muted" style="font-size:12px">涉及健康、投资、法律事务请咨询专业人士。</div>
     </template>
     <div v-else-if="err" class="error-box">{{ err }}</div>
@@ -288,6 +289,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, computed, onMounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import TermHelp from '../components/TermHelp.vue';

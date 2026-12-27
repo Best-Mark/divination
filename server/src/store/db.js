@@ -75,6 +75,7 @@ const FILE_DEFAULTS = {
   'version.json': () => ({ version: '1.0.0', updatedAt: '', releaseNotes: '', history: [] }),
   'update-state.json': () => ({ status: 'idle', percent: 0, message: '', from: '', to: '', at: '', error: '' }),
   'wx-states.json': () => ({ states: [], tickets: [] }),
+  'shares.json': () => ({ items: [] }),
 };
 const healLogs = [];
 const MAX_HEAL_LOG = 50;
@@ -207,6 +208,26 @@ function normalizeJson(name, data) {
     };
     return { value: clean, changed: !Array.isArray(data.states) || !Array.isArray(data.tickets)
       || clean.states.length !== data.states.length || clean.tickets.length !== data.tickets.length };
+  }
+  if (name === 'shares.json') {
+    const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
+    const items = (Array.isArray(data.items) ? data.items : [])
+      .filter(s => s && typeof s === 'object' && typeof s.id === 'string' && /^[A-Za-z0-9_-]{6,20}$/.test(s.id)
+        && typeof s.module === 'string' && typeof s.path === 'string' && typeof s.title === 'string'
+        && (!s.createdAt || Date.parse(s.createdAt) >= cutoff))
+      .slice(0, 400)
+      .map(s => ({
+        id: s.id, module: s.module, path: s.path,
+        title: String(s.title).slice(0, 80),
+        subtitle: typeof s.subtitle === 'string' ? s.subtitle.slice(0, 100) : '',
+        badge: typeof s.badge === 'string' ? s.badge.slice(0, 24) : '',
+        lines: Array.isArray(s.lines) ? s.lines.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 140)) : [],
+        tags: Array.isArray(s.tags) ? s.tags.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 24)) : [],
+        createdAt: typeof s.createdAt === 'string' ? s.createdAt : new Date().toISOString(),
+        views: Number.isFinite(Number(s.views)) ? Math.max(0, Number(s.views)) : 0,
+      }));
+    const clean = { items };
+    return { value: clean, changed: !Array.isArray(data.items) || JSON.stringify(clean) !== JSON.stringify(data) };
   }
   return { value: data, changed: false };
 }

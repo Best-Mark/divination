@@ -65,6 +65,7 @@
         <EssayBody :essay="data.essay" />
       </div>
       <ModuleSeal module="liuren" />
+      <ShareResultBar module="liuren" :result="data" />
     </template>
 
     <div v-if="err" class="error-box">{{ err }}</div>
@@ -72,6 +73,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, onUnmounted } from 'vue';
 import { apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';

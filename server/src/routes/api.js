@@ -24,6 +24,7 @@ import * as db from '../store/db.js';
 import { registerUser, loginUser, loginOrRegister, logoutUser, userByToken, updateProfile, listUsers, reassignRecords, createOrLoginWxUser, bindWxToUser, requestLoginCode, loginByCode, bindContact } from '../store/users.js';
 import * as updater from '../store/updater.js';
 import * as wechat from '../store/wechat.js';
+import { createShareCard, getShareCard } from '../store/share.js';
 
 /** 微信扫码落地页：文案固定，不拼任何外部输入 */
 function QR_PAGE(title, text) {
@@ -447,6 +448,41 @@ export async function handleApi(req, res, url) {
   if (pathname === '/api/poster' && method === 'POST') {
     const poster = clientCtx.run({ client }, () => posterOf(body));
     return { status: 200, body: { ok: true, data: client === 'web' ? webRelax(poster) : poster } };
+  }
+
+  // 结果分享卡片：匿名可建可读，只存前端主动公开的脱敏摘要（公开内容统一按审核口径清洗）
+  const SHARE_PATHS = {
+    liuyao: '/liuyao', meihua: '/meihua', bazi: '/bazi', 'bazi-match': '/bazi-match',
+    'shengxiao-match': '/shengxiao-match', naming: '/naming', 'name-analyze': '/name-analyze',
+    number: '/number', zodiac: '/zodiac', shengxiao: '/shengxiao', mole: '/mole',
+    face: '/face', palm: '/palm', blood: '/blood', hexagrams: '/hexagrams',
+    ganzhi: '/ganzhi', huangli: '/huangli', mind: '/mind', dream: '/dream',
+    tarot: '/tarot', liuren: '/liuren', lot: '/lot', annual: '/annual-lot',
+  };
+  function shareSafeText(v, max) {
+    const raw = String(v ?? '').replace(/[\u0000-\u001f<>"']/g, ' ').trim().slice(0, max);
+    return clientCtx.run({ client: 'miniapp' }, () => sanitizeText(raw).text).trim().slice(0, max);
+  }
+  if (pathname === '/api/share' && method === 'POST') {
+    const module = String(body.module || '');
+    const path = SHARE_PATHS[module];
+    if (!path) return { status: 400, body: { ok: false, error: '暂不支持分享该模块', code: 'BAD_MODULE' } };
+    const title = shareSafeText(body.title, 80);
+    const subtitle = shareSafeText(body.subtitle, 100);
+    const badge = shareSafeText(body.badge, 24);
+    const lines = Array.isArray(body.lines) ? body.lines.map(x => shareSafeText(x, 140)).filter(Boolean).slice(0, 6) : [];
+    const tags = Array.isArray(body.tags) ? body.tags.map(x => shareSafeText(x, 24)).filter(Boolean).slice(0, 6) : [];
+    if (!title && !lines.length) return { status: 400, body: { ok: false, error: '缺少可分享的结果摘要', code: 'EMPTY_SHARE' } };
+    const card = createShareCard({ module, path, title, subtitle, badge, lines, tags });
+    db.logVisit('share');
+    return { status: 200, body: { ok: true, data: card } };
+  }
+  const shareMatch = pathname.match(/^\/api\/share\/([A-Za-z0-9_-]{6,20})$/);
+  if (shareMatch && method === 'GET') {
+    const card = getShareCard(shareMatch[1]);
+    return card
+      ? { status: 200, body: { ok: true, data: card } }
+      : { status: 404, body: { ok: false, error: '分享卡片不存在或已过期', code: 'SHARE_NOT_FOUND' } };
   }
 
   // 内容库元数据（用户可见内容统一按来源分流；配置/禁词管理接口保持原样供后台读写）

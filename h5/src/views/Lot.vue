@@ -118,6 +118,7 @@
           <EssayBody :essay="data.essay" />
         </div>
         <ModuleSeal module="lot" />
+        <ShareResultBar module="lot" :result="data" />
         <button class="btn primary block fx-tap" style="margin-top:12px" :disabled="busy" @click="reset">再摇一次</button>
       </template>
     </template>
@@ -127,6 +128,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { apiGet, apiPost } from '../utils/api.js';

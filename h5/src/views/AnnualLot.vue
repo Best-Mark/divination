@@ -97,6 +97,7 @@
         <EssayBody :essay="data.essay" />
       </div>
       <ModuleSeal module="lot" />
+      <ShareResultBar module="annual" :result="data" />
 
       <div class="card al-actions">
         <div class="field" style="margin-bottom:10px">
@@ -119,6 +120,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import { load, save } from '../utils/storage.js';

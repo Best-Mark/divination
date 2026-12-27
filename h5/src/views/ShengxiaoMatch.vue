@@ -64,6 +64,7 @@
         <EssayBody :essay="data.essay" />
       </div>
       <ModuleSeal module="shengxiao-match" />
+      <ShareResultBar module="shengxiao-match" :result="data" />
       <button class="btn primary block" style="margin-top:12px" @click="reset">重新合参</button>
     </template>
 
@@ -72,6 +73,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref } from 'vue';
 import { apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';

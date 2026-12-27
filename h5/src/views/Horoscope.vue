@@ -145,12 +145,14 @@
           <EssayBody :essay="match.essay" />
         </div>
       </template>
+      <ShareResultBar v-if="today || profile || match" module="zodiac" :result="today || profile || match" />
     </template>
 
     <div v-if="err" class="error-box">{{ err }}</div>
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, watch, onMounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';

@@ -302,10 +302,12 @@
       </div>
     </template>
 
+    <ShareResultBar :module="module" :result="data" />
     <div v-if="err" class="error-box">{{ err }}</div>
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, reactive, computed, watch } from 'vue';
 import { apiPost } from '../utils/api.js';
 import BottomSelect from '../components/BottomSelect.vue';

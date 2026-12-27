@@ -17,7 +17,7 @@ const read = (name) => JSON.parse(fs.readFileSync(path.join(tmp, name), 'utf8'))
 test('启动即幂等自愈：缺省数据文件自动建立', () => {
   const status = db.selfHealStatus();
   assert.equal(status.ok, true);
-  assert.equal(status.files.length, 8);
+  assert.equal(status.files.length, 9);
   assert.ok(status.files.every(f => f.exists));
   assert.equal(db.getConfig().uiLanguage, 'simplified');
   assert.equal(db.getConfig().colorTheme, 'default');

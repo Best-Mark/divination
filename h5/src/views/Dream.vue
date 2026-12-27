@@ -59,6 +59,7 @@
         <b>阅读说明</b>
         <div v-for="(t, i) in data.tips" :key="i" class="muted" style="margin-top:6px">· {{ t }}</div>
       </div>
+      <ShareResultBar module="dream" :result="data" />
     </template>
 
     <div v-else class="card" style="text-align:center;padding:26px 16px">
@@ -71,6 +72,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, onMounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';

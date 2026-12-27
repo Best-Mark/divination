@@ -73,6 +73,7 @@
           </div>
         </div>
       </template>
+      <ShareResultBar v-if="genData" module="naming" :result="genData" />
 
       <!-- 详细报告弹层 -->
       <div v-if="detail" class="sheet-mask" @click.self="detail = null">
@@ -154,6 +155,7 @@
           </div>
           <div v-if="anData.optimization.last" class="tip">已改字重测：{{ anData.optimization.last.name }} · {{ anData.optimization.last.scoreNote }}</div>
         </div>
+        <ShareResultBar module="name-analyze" :result="anData" />
       </template>
       </div>
       </div>
@@ -161,6 +163,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { apiGet, apiPost } from '../utils/api.js';

@@ -99,6 +99,7 @@
         <button class="btn sm" @click="mpOpen = !mpOpen">{{ mpOpen ? '收起白话释义' : '展开白话释义（' + data.methodPlain.readings.length + ' 条）' }}</button>
         <MethodPlainPanel v-if="mpOpen" :data="data.methodPlain" style="margin-top:10px" />
       </div>
+      <ShareResultBar module="tarot" :result="data" />
       <button class="btn primary block fx-tap" style="margin-top:12px" @click="reset">重新洗牌</button>
     </template>
 
@@ -107,6 +108,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';

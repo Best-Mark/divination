@@ -151,6 +151,12 @@ export function setBaseTitle(title) {
   document.title = traditional ? toTraditional(title) : title;
 }
 
+/** 结果分享落地页临时标题：随简繁呈现同步转换，路由切换后由 setBaseTitle 复位 */
+export function setShareTitle(title) {
+  if (typeof document === 'undefined') return;
+  document.title = traditional ? toTraditional(title) : title;
+}
+
 export function applyPresentation(cfg) {
   const c = sanitizePresentation(cfg);
   writeCache(c);

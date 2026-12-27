@@ -253,12 +253,14 @@
           <div class="muted" style="font-size:11px;margin-top:10px">{{ data.rhythm.note }}</div>
         </div>
       </div>
+      <ShareResultBar module="bazi" :result="data" />
     </template>
     </div>
     </div>
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, reactive, computed } from 'vue';
 import { apiPost } from '../utils/api.js';
 import TermHelp from '../components/TermHelp.vue';

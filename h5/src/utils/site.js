@@ -2,7 +2,7 @@
 import { reactive } from 'vue';
 import {
   DEFAULT_SITE, SEO_FIELDS, sanitizeSite, titleOf, descriptionOf,
-  canonicalOf, robotsOf, structuredDataOf, faviconOf, shareInfoOf,
+  canonicalOf, robotsOf, structuredDataOf, faviconOf, shareInfoOf, shareImageOf,
 } from '../config/site.js';
 import { setBaseTitle } from './presentation.js';
 import { syncWechatShare } from './share.js';
@@ -123,6 +123,29 @@ export function syncSiteRoute(route) {
   setFavicon(c.siteSeal);
   setJsonLd(c.seoJsonLd && !noindex ? structuredDataOf(c, path, origin) : null);
   syncWechatShare(noindex ? null : share);
+}
+
+/** 结果分享态：临时覆盖当前页的社交卡片标题/描述/链接，路由切换后由 syncSiteRoute 自动复位 */
+export function syncShareCard(info) {
+  if (typeof document === 'undefined' || !info || !info.link) return;
+  const c = sanitizeSite(site);
+  const title = String(info.title || '').trim().slice(0, 120);
+  const desc = String(info.description || '').trim().slice(0, 200);
+  if (title) {
+    setMeta('property', 'og:title', title);
+    setMeta('name', 'twitter:title', title);
+  }
+  if (desc) {
+    setMeta('property', 'og:description', desc);
+    setMeta('name', 'twitter:description', desc);
+  }
+  setMeta('property', 'og:url', info.link);
+  syncWechatShare({
+    title: title || titleOf(c, lastRoute.path || '/'),
+    description: desc || descriptionOf(c, lastRoute.path || '/'),
+    link: info.link,
+    image: shareImageOf(c, location.origin, location.pathname),
+  });
 }
 
 /** 应用服务端配置（后台保存后也直接调用本函数即时生效） */

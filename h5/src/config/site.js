@@ -77,7 +77,8 @@ export function canonicalOf(c, origin, pathname) {
 }
 
 export function robotsOf(c, path) {
-  return NOINDEX_PATHS.has(path) ? 'noindex,nofollow' : c.seoRobots;
+  // 用户分享卡片属于动态内容，不进搜索引擎收录索引，避免垃圾页与隐私外泄
+  return NOINDEX_PATHS.has(path) || String(path || '').startsWith('/share/') ? 'noindex,nofollow' : c.seoRobots;
 }
 
 /** 结构化数据（JSON-LD）：组织 + 网站 + 当前页 + 面包屑，按当前访问域名动态推导 */

@@ -220,6 +220,7 @@
       </div>
 
       <ModuleSeal module="liuyao" />
+      <ShareResultBar v-if="cast" module="liuyao" :result="cast" />
       <div class="card" style="margin-top:12px">
         <div class="row">
           <button class="btn primary" @click="showPoster = true">生成长图 / 分享</button>
@@ -256,6 +257,7 @@
   </div>
 </template>
 <script setup>
+import ShareResultBar from '../components/ShareResultBar.vue';
 import { ref, reactive, computed, onMounted } from 'vue';
 import { apiPost } from '../utils/api.js';
 import { load, save, remove, LIUYAO_DRAFT_KEY } from '../utils/storage.js';
