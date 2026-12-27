@@ -90,7 +90,7 @@
           <div v-for="(line, i) in data.poem" :key="i" class="lot-line fx-pop" :style="'animation-delay:' + (i * .18) + 's'">{{ line }}</div>
         </div>
         <div v-if="!revealed">
-          <button class="btn primary fx-tap fx-glow" style="min-width:200px" :disabled="busy" @click="revealed = true">揭晓签等与签解 →</button>
+          <button class="btn primary fx-tap fx-glow" style="min-width:200px" :disabled="busy" @click="revealLot">揭晓签等与签解 →</button>
           <div class="muted" style="font-size:12px;margin-top:8px">先读签诗，再慢慢揭开这一签的传统分类与说法</div>
         </div>
         <div v-else><span class="tag" :class="tc(data.tier)">{{ data.tier }}</span> <span class="muted" style="font-size:12px">{{ data.scoreNote }}</span></div>
@@ -116,6 +116,7 @@
     </template>
 
     <div v-if="err" class="error-box">{{ err }}</div>
+    <DramaRitual mode="veil" :playing="veilPlaying" label="签等揭晓" :hold="780" @done="veilPlaying = false" />
   </div>
 </template>
 <script setup>
@@ -125,6 +126,7 @@ import { tierClass as tc } from '../utils/tier.js';
 import { sealOf } from '../config/creed.js';
 import EssayBody from '../components/EssayBody.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
+import DramaRitual from '../components/DramaRitual.vue';
 const LOT_GRADES = ['上上', '上吉', '中吉', '中平', '中下', '下下'];
 const tubeSticks = [
   { x: 26, y: 20, fill: '#e9d6a8' }, { x: 36, y: 12, fill: '#f0dfb8' },
@@ -138,13 +140,15 @@ const question = ref('');
 const stage = ref('idle');
 const data = ref(null);
 const revealed = ref(false);
+const veilPlaying = ref(false);
 const busy = ref(false);
 const err = ref('');
 const gradeIndex = computed(() => LOT_GRADES.indexOf(data.value?.grade));
 let timer = null;
 onUnmounted(() => clearTimeout(timer));
 
-function reset() { stage.value = 'idle'; data.value = null; revealed.value = false; busy.value = false; err.value = ''; }
+function reset() { stage.value = 'idle'; data.value = null; revealed.value = false; veilPlaying.value = false; busy.value = false; err.value = ''; }
+function revealLot() { veilPlaying.value = true; revealed.value = true; }
 function draw() {
   if (busy.value) return;
   busy.value = true;

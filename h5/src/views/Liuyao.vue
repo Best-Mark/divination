@@ -252,6 +252,7 @@
         </div>
       </div>
     </template>
+    <DramaRitual mode="veil" :playing="veilPlaying" :label="veilLabel" :hold="780" @done="veilPlaying = false" />
   </div>
 </template>
 <script setup>
@@ -263,6 +264,7 @@ import AdUnlock from '../components/AdUnlock.vue';
 import AdSlot from '../components/AdSlot.vue';
 import AnnotationPanel from '../components/AnnotationPanel.vue';
 import TermHelp from '../components/TermHelp.vue';
+import DramaRitual from '../components/DramaRitual.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
 import TraditionalTimePicker from '../components/TraditionalTimePicker.vue';
 import MethodPlainPanel from '../components/MethodPlainPanel.vue';
@@ -298,6 +300,8 @@ const timeStr = ref(localDateTime(new Date()));
 const numbersStr = ref('3,5,2');
 const manual = ref(Array.from({ length: 6 }, () => ({ yao: 1, moving: false })));
 const result = ref(null);
+const veilPlaying = ref(false);
+const veilLabel = ref('卦成揭晓');
 const cast = ref(null);
 const castLunar = ref('');
 const interpret = ref(null);
@@ -376,6 +380,8 @@ async function submitCast() {
       new Promise(r => setTimeout(r, 900)),
     ]);
     cast.value = c;
+    veilLabel.value = `卦成 · ${c.ben.name}`;
+    veilPlaying.value = true;
     result.value = true;
     ritual.value = false;
     remove(LIUYAO_DRAFT_KEY);

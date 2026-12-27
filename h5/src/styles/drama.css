@@ -1,0 +1,281 @@
+/* 戏剧仪式氛围层：朱漆布幕 / 鎏金掠线 / 罗盘暗纹 / 逐幕悬念
+   与玄门门扉（MysticGate）、罗盘（MysticAtlas）同语汇；仅用于互动测算与揭晓焦点
+   兼容约束：不用 inset 简写、不用 color-mix，老 WebView 安全降级 */
+.drama-rite {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid rgba(154, 123, 79, .45);
+  background:
+    radial-gradient(circle 130px at 50% 42%, rgba(166, 58, 42, .09), transparent 74%),
+    repeating-radial-gradient(circle at 50% 42%, rgba(154, 123, 79, .04) 0px, rgba(154, 123, 79, .04) 1px, transparent 1px, transparent 28px),
+    var(--paper-2);
+  box-shadow: var(--shadow), inset 0 0 0 3px rgba(154, 123, 79, .08);
+  padding: 18px 16px 16px;
+}
+.drama-rite.compact { padding: 12px 14px; }
+
+/* 幕启朱漆布幕：两扇向两侧徐徐拉开，金缝先亮后隐 */
+.dr-curtain,
+.drama-veil {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 9;
+  overflow: hidden;
+  pointer-events: none;
+}
+.drama-veil { position: fixed; z-index: 150; }
+.dr-panel {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 51%;
+  background:
+    repeating-linear-gradient(90deg, rgba(30, 12, 8, .15) 0px, rgba(30, 12, 8, .15) 2px, transparent 2px, transparent 38px),
+    radial-gradient(circle, #d4b27a 1.6px, rgba(90, 52, 26, .8) 2.4px, transparent 2.8px),
+    linear-gradient(180deg, #5c2119 0%, #8a2f23 45%, #5b1e16 100%);
+  background-size: auto, 34px 38px, auto;
+  background-position: 0 0, 12px 12px, 0 0;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, .5);
+}
+.dr-panel-l { left: 0; border-right: 1px solid #d4b27a; }
+.dr-panel-r { right: 0; border-left: 1px solid #d4b27a; }
+.dr-seam {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, #e5b978 26%, #fff1d2 50%, #e5b978 74%, transparent);
+  box-shadow: 0 0 16px 3px rgba(229, 185, 120, .5);
+}
+.dr-sweep {
+  position: absolute;
+  top: 0; left: -40%;
+  width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(229, 185, 120, .38) 48%, rgba(255, 241, 210, .62) 50%, rgba(229, 185, 120, .38) 52%, transparent);
+  opacity: 0;
+}
+.dr-sigil {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 132px; height: 132px;
+  margin: -66px 0 0 -66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e5c88e;
+  opacity: .55;
+}
+.dr-sigil-ring {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: 1px solid rgba(229, 200, 142, .6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  letter-spacing: 2px;
+  animation: drSpin 18s linear infinite;
+}
+.dr-sigil-core { font-size: 34px; }
+.dr-curtain-word {
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  margin-top: -16px;
+  text-align: center;
+  font-family: var(--font-gu);
+  font-size: 17px;
+  letter-spacing: 6px;
+  color: #f2e3c8;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .65);
+}
+.drama-rite.parting .dr-panel-l { animation: drOpenLeft .82s cubic-bezier(.42, .04, .2, 1) both; }
+.drama-rite.parting .dr-panel-r { animation: drOpenRight .82s cubic-bezier(.42, .04, .2, 1) both; }
+.drama-rite.parting .dr-seam { animation: drSeamFade .72s ease both; }
+.drama-rite.parting .dr-sweep { animation: drSweep .82s ease-out .12s both; }
+.drama-rite.parting .dr-sigil { animation: drSigilOut .82s ease both; }
+.drama-rite.parting .dr-curtain-word { animation: drWordOut .5s ease both; }
+
+.drama-veil .dr-panel-l { animation: drOpenLeft .82s cubic-bezier(.42, .04, .2, 1) .18s both; }
+.drama-veil .dr-panel-r { animation: drOpenRight .82s cubic-bezier(.42, .04, .2, 1) .18s both; }
+.drama-veil .dr-seam { animation: drSeamFade .72s ease .18s both; }
+.drama-veil .dr-sweep { animation: drSweep .82s ease-out .3s both; }
+.drama-veil .dr-sigil { display: none; }
+.dr-veil-word {
+  position: absolute;
+  top: 46%; left: 0; right: 0;
+  text-align: center;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-gu);
+  font-size: 20px;
+  letter-spacing: 6px;
+  color: #f2e3c8;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+  animation: drWordOut .9s ease .18s both;
+}
+.dr-veil-glyph { font-size: 38px; color: #e5c88e; }
+
+@keyframes drOpenLeft {
+  0% { transform: translateX(0); opacity: 1; }
+  72% { transform: translateX(-88%); opacity: 1; }
+  100% { transform: translateX(-102%); opacity: 0; }
+}
+@keyframes drOpenRight {
+  0% { transform: translateX(0); opacity: 1; }
+  72% { transform: translateX(88%); opacity: 1; }
+  100% { transform: translateX(102%); opacity: 0; }
+}
+@keyframes drSeamFade {
+  0% { opacity: 1; width: 2px; box-shadow: 0 0 16px 3px rgba(229, 185, 120, .5); }
+  45% { opacity: .95; width: 34%; box-shadow: 0 0 60px 16px rgba(229, 185, 120, .42); }
+  100% { opacity: 0; width: 62%; }
+}
+@keyframes drSweep {
+  0% { opacity: 0; left: -40%; }
+  25% { opacity: 1; }
+  100% { opacity: 0; left: 110%; }
+}
+@keyframes drSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes drSigilOut { 0%, 35% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.22); } }
+@keyframes drWordOut { 0%, 38% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-10px); } }
+
+/* 幕次与题词 */
+.dr-head { text-align: center; position: relative; }
+.dr-meta { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.dr-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 22px; padding: 0 5px;
+  border-radius: 3px; background: var(--accent); color: #fff6e9;
+  font-family: var(--font-gu); font-size: 12px; font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+}
+.dr-act-no { font-family: var(--font-gu); font-size: 12px; letter-spacing: 2px; color: var(--gold); }
+.dr-title {
+  font-family: var(--font-gu);
+  font-size: 20px; font-weight: 700; letter-spacing: 3px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.dr-line {
+  font-family: var(--font-gu);
+  font-size: 15px; letter-spacing: 1px; line-height: 1.75;
+  color: var(--accent);
+}
+.dr-sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.dr-stage { position: relative; padding: 14px 0 6px; text-align: center; }
+.dr-glyph { font-size: 52px; color: var(--accent); line-height: 1.2; }
+.dr-foot { text-align: center; margin-top: 10px; }
+.dr-next { min-width: 172px; letter-spacing: 1px; }
+.dr-hint { font-size: 11px; color: var(--ink-2); margin-top: 6px; letter-spacing: .5px; }
+
+/* 六牌问心：六张玄门牌，默想其中一张，不求输入 */
+.dr-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  padding: 4px 0;
+}
+.dr-card {
+  position: relative;
+  min-height: 96px;
+  border-radius: 9px;
+  border: 1px solid rgba(154, 123, 79, .5);
+  background: linear-gradient(165deg, var(--paper), var(--paper-2));
+  box-shadow: var(--shadow), inset 0 0 0 2px rgba(154, 123, 79, .12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px;
+  animation: drRise .5s both;
+  animation-delay: var(--d, 0s);
+}
+.dr-card::before {
+  content: '';
+  position: absolute;
+  top: 4px; left: 4px; right: 4px; bottom: 4px;
+  border: 1px solid rgba(154, 123, 79, .28);
+  border-radius: 5px;
+  pointer-events: none;
+}
+.dr-card-glyph { font-size: 27px; color: var(--accent); line-height: 1.2; }
+.dr-card-name { font-family: var(--font-gu); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+.dr-card-no { font-size: 10px; color: var(--gold); letter-spacing: 1px; }
+.dr-card.taken { opacity: .32; filter: grayscale(1); transform: scale(.88) rotate(-4deg); transition: all .55s ease; }
+.dr-card.chosen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(166, 58, 42, .22);
+  transform: translateY(-4px);
+  transition: all .55s ease;
+}
+.dr-card.chosen::after {
+  content: '已取走';
+  position: absolute;
+  bottom: -9px; left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10px; font-weight: 700;
+  padding: 1px 7px; border-radius: 999px;
+  background: var(--accent); color: #fff;
+}
+@keyframes drRise { from { opacity: 0; transform: translateY(12px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+
+.dr-notice {
+  font-family: var(--font-gu);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--ink-2);
+  margin: 6px 0 0;
+}
+.dr-pick {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 5px; margin: 4px 2px;
+  padding: 4px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--paper);
+  font-size: 12px; color: var(--ink-2);
+}
+.dr-reveal-box {
+  margin-top: 8px;
+  padding: 14px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(166, 58, 42, .35);
+  background: linear-gradient(180deg, var(--accent-soft), var(--paper-2));
+  animation: drRise .55s both;
+}
+.dr-reveal-box b { font-family: var(--font-gu); font-size: 17px; color: var(--accent); letter-spacing: 2px; }
+.dr-secret {
+  margin-top: 10px; text-align: left;
+  font-size: 12px; line-height: 1.75; color: var(--ink-2);
+  border-top: 1px dashed var(--line); padding-top: 8px;
+}
+
+/* 玄夜鎏金主题适配 */
+html[data-color-theme="zhiming-dark"] .drama-rite {
+  border-color: rgba(217, 184, 110, .5);
+  background:
+    radial-gradient(circle 130px at 50% 42%, rgba(192, 71, 52, .16), transparent 74%),
+    repeating-radial-gradient(circle at 50% 42%, rgba(217, 184, 110, .04) 0px, rgba(217, 184, 110, .04) 1px, transparent 1px, transparent 28px),
+    #241612;
+}
+html[data-color-theme="zhiming-dark"] .dr-card {
+  background: linear-gradient(165deg, #2c1c17, #241612);
+}
+
+@media (max-width: 420px) {
+  .dr-title { font-size: 18px; letter-spacing: 2px; }
+  .dr-card { min-height: 84px; }
+  .dr-card-glyph { font-size: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drama-rite .dr-panel, .drama-veil .dr-panel,
+  .drama-rite.parting .dr-panel-l, .drama-rite.parting .dr-panel-r,
+  .drama-veil .dr-panel-l, .drama-veil .dr-panel-r,
+  .dr-seam, .dr-sweep, .dr-sigil, .dr-curtain-word, .dr-veil-word,
+  .dr-sigil-ring, .dr-card, .dr-reveal-box, .dr-glyph {
+    animation: none !important;
+  }
+  .dr-panel { display: none; }
+  .dr-seam, .dr-sigil, .dr-curtain-word { opacity: 0; }
+}

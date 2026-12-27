@@ -103,6 +103,7 @@
     </template>
 
     <div v-if="err" class="error-box">{{ err }}</div>
+    <DramaRitual mode="veil" :playing="veilPlaying" label="牌面揭晓" :hold="760" @done="veilPlaying = false" />
   </div>
 </template>
 <script setup>
@@ -112,6 +113,7 @@ import { tierClass as tc } from '../utils/tier.js';
 import EssayBody from '../components/EssayBody.vue';
 import MethodPlainPanel from '../components/MethodPlainPanel.vue';
 import MysticAtlas from '../components/MysticAtlas.vue';
+import DramaRitual from '../components/DramaRitual.vue';
 
 const fallbackSpreads = [
   { key: 'single', name: '单张指引', count: 1, focus: '只取一张，把注意力收回到此刻最值得看的一处。' },
@@ -122,6 +124,7 @@ const spread = ref('single');
 const question = ref('');
 const seedInput = ref('');
 const stage = ref('idle');
+const veilPlaying = ref(false);
 const data = ref(null);
 const flipped = reactive([]);
 const err = ref('');
@@ -142,7 +145,7 @@ onMounted(async () => {
 });
 onUnmounted(() => clearTimeout(timer));
 
-function reset() { stage.value = 'idle'; data.value = null; flipped.length = 0; err.value = ''; relSel.value = -1; showAllRelations.value = false; mpOpen.value = false; }
+function reset() { stage.value = 'idle'; veilPlaying.value = false; data.value = null; flipped.length = 0; err.value = ''; relSel.value = -1; showAllRelations.value = false; mpOpen.value = false; }
 function flip(i) { flipped[i] = !flipped[i]; }
 async function shuffle() {
   stage.value = 'shuffling'; err.value = '';
@@ -153,6 +156,7 @@ async function shuffle() {
       data.value = await apiPost('/api/tarot/cast', payload);
       flipped.splice(0, flipped.length, ...data.value.cards.map(() => false));
       stage.value = 'done';
+      veilPlaying.value = true;
       // 依次自动翻开，制造揭晓节奏
       data.value.cards.forEach((_, i) => {
         setTimeout(() => { flipped[i] = true; }, 260 + i * 420);

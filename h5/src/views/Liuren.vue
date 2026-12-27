@@ -68,6 +68,7 @@
     </template>
 
     <div v-if="err" class="error-box">{{ err }}</div>
+    <DramaRitual mode="veil" :playing="veilPlaying" :label="veilLabel" :hold="760" @done="veilPlaying = false" />
   </div>
 </template>
 <script setup>
@@ -76,6 +77,7 @@ import { apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';
 import EssayBody from '../components/EssayBody.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
+import DramaRitual from '../components/DramaRitual.vue';
 
 const palaces = [
   { key: 'daan', name: '大安', ico: '🟢', dir: '东' }, { key: 'liulian', name: '留连', ico: '🟡', dir: '中' },
@@ -93,6 +95,8 @@ const hour = ref(10);
 const question = ref('');
 const data = ref(null);
 const loading = ref(false);
+const veilPlaying = ref(false);
+const veilLabel = ref('落宫揭晓');
 const litIndex = ref(-1);
 const err = ref('');
 let timers = [];
@@ -108,6 +112,8 @@ async function cast() {
     });
     timers.push(setTimeout(() => {
       data.value = res;
+      veilLabel.value = `落宫 · ${res.palace}`;
+      veilPlaying.value = true;
       litIndex.value = palaces.findIndex(p => p.key === res.palaceKey);
       loading.value = false;
     }, palaces.length * 150 + 160));
