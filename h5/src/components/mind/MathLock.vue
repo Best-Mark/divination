@@ -3,8 +3,8 @@
     :acts="acts"
     :act="act"
     seal="数理"
-    :show-next="act < acts.length - 1"
-    :next-label="act === 2 ? '就是它，揭晓 →' : '下一幕 →'"
+    :show-next="act < acts.length - 1 && !acts[act]?.reading"
+    :next-label="act === 2 ? '就是它，入阵 →' : '下一幕 →'"
     done-label="揭晓"
     @next="act += 1"
     @done="act = acts.length - 1"
@@ -25,7 +25,7 @@
         <p class="dr-notice">在阵中找到你算出的得数，记住它旁边的符号 · 不必说出来</p>
       </template>
 
-      <template v-else-if="index === 3">
+      <template v-else-if="index === 4">
         <div class="dr-reveal-box fx-pop">
           <div style="font-size:42px;line-height:1.3;color:var(--accent)">{{ TAIJI }}</div>
           <b>你看到的，是「归心」</b>
@@ -36,7 +36,7 @@
     </template>
 
     <template #after="{ index }">
-      <template v-if="index === 3">
+      <template v-if="index === 4">
         <div class="row" style="margin-top:12px">
           <button class="btn fx-tap" style="flex:1" @click="act = 0">再来一局</button>
         </div>
@@ -52,7 +52,8 @@ import { TAIJI, BAGUA } from '../../config/symbols.js';
 const acts = [
   { title: '入场 · 定数', line: '心中默想一个两位数，十至九十九之间', sub: '不须说出，也不须输入', curtain: '定数' },
   { title: '演算 · 归约', line: '把十位与个位相加，再用原数减去这个和', sub: '得数记住就好，不必报出来', curtain: '归约' },
-  { title: '洛书 · 寻符', line: '在符号阵里，找到得数旁边那一枚符号', sub: '看清它，敲空格键揭晓', curtain: '寻符' },
+  { title: '洛书 · 寻符', line: '在符号阵里，找到得数旁边那一枚符号', sub: '看清它，敲空格键入阵', curtain: '寻符' },
+  { title: '读心 · 照念', line: '心念落数，阵盘自转……', sub: '不必动手，静待天机自显', curtain: '照念', reading: true },
   { title: '揭晓 · 归心', line: '数有定数，一念归心', sub: '此局只留一刻戏趣，不为预测', curtain: '归心' },
 ];
 

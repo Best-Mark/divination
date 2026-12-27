@@ -25,17 +25,19 @@
     </div>
 
     <div class="dr-stage">
-      <slot name="stage" :act="current" :index="act">
+      <MindReading v-if="isReading" :phase="readingPhase" :aim="aim" :steps="READ_STEPS" />
+      <slot v-else name="stage" :act="current" :index="act">
         <div v-if="current.glyph" class="dr-glyph fx-awaken">{{ current.glyph }}</div>
       </slot>
     </div>
 
-    <div v-if="showNext" class="dr-foot">
+    <div v-if="showNext && !isReading" class="dr-foot">
       <button class="btn primary fx-tap dr-next" :disabled="busy || locked" @click="advance">
         {{ nextText }}
       </button>
       <div v-if="space" class="dr-hint">或按空格键继续</div>
     </div>
+    <div v-else-if="isReading" class="dr-reading-hint">凝神观照，不须动手 · 天机自显</div>
     <slot name="after" :act="current" :index="act" />
   </div>
 
@@ -54,8 +56,10 @@
 <script setup>
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import { TAIJI, BAGUA } from '../config/symbols.js';
+import MindReading from './mind/MindReading.vue';
 
 const CN_NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const READ_STEPS = ['凝神', '观照', '寻念', '锁心'];
 const props = defineProps({
   mode: { type: String, default: 'stage' }, // stage | veil
   acts: { type: Array, default: () => [] },
@@ -70,28 +74,58 @@ const props = defineProps({
   playing: { type: Boolean, default: false },
   label: { type: String, default: '天机将显' },
   hold: { type: Number, default: 860 },
+  readingHold: { type: Number, default: 3400 },
 });
 const emit = defineEmits(['next', 'done']);
 
 const current = computed(() => props.acts[props.act] || {});
 const isLast = computed(() => props.act >= props.acts.length - 1);
+// 读心幕自动播放完毕即推进揭晓，不交出手动推进权
+const isReading = computed(() => !!current.value.reading);
 const nextText = computed(() => props.nextLabel || (isLast.value ? props.doneLabel : '下一幕 →'));
 const curtainWord = computed(() => current.value.curtain || current.value.title || '凝神');
 const parting = ref(true);
 const locked = ref(false);
 const veilKey = ref(0);
+const readingPhase = ref(0);
+const aim = ref(0);
 
 let partTimer = null;
+let partUnlockTimer = null;
 let veilTimer = null;
+let readingTimer = null;
+let phaseTimer = null;
+
+function clearReadingTimers() {
+  clearTimeout(readingTimer);
+  clearInterval(phaseTimer);
+  readingTimer = null;
+  phaseTimer = null;
+}
+function startReading() {
+  clearReadingTimers();
+  locked.value = true;
+  readingPhase.value = 0;
+  aim.value = Math.floor(Math.random() * 12) * 30;
+  phaseTimer = setInterval(() => {
+    readingPhase.value = Math.min(READ_STEPS.length - 1, readingPhase.value + 1);
+  }, Math.round(props.readingHold / READ_STEPS.length));
+  readingTimer = setTimeout(() => {
+    clearReadingTimers();
+    locked.value = false;
+    advance();
+  }, props.readingHold);
+}
 
 function playPart() {
   // 每幕切换先落幕再徐徐拉开，锁 460ms 防连点/空格穿透（防时序问题）
   parting.value = false;
   locked.value = true;
   clearTimeout(partTimer);
+  clearTimeout(partUnlockTimer);
   partTimer = setTimeout(() => {
     parting.value = true;
-    setTimeout(() => { locked.value = false; }, 260);
+    partUnlockTimer = setTimeout(() => { if (!isReading.value) locked.value = false; }, 260);
   }, 40);
 }
 
@@ -106,7 +140,7 @@ function advance() {
 }
 
 function onKeydown(e) {
-  if (!props.space || props.mode !== 'stage' || !props.showNext) return;
+  if (!props.space || props.mode !== 'stage' || !props.showNext || isReading.value) return;
   if (e.key !== ' ' && e.code !== 'Space' && e.key !== 'Enter') return;
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -115,7 +149,12 @@ function onKeydown(e) {
   advance();
 }
 
-watch(() => props.act, () => { if (props.mode === 'stage') playPart(); });
+watch(() => props.act, () => {
+  if (props.mode !== 'stage') return;
+  playPart();
+  if (isReading.value) startReading();
+  else clearReadingTimers();
+});
 watch(() => props.playing, (v) => {
   if (props.mode !== 'veil' || !v) return;
   veilKey.value += 1;
@@ -124,7 +163,10 @@ watch(() => props.playing, (v) => {
 });
 
 onMounted(() => {
-  if (props.mode === 'stage') playPart();
+  if (props.mode === 'stage') {
+    playPart();
+    if (isReading.value) startReading();
+  }
   if (props.mode === 'veil' && props.playing) {
     veilKey.value += 1;
     veilTimer = setTimeout(() => emit('done'), props.hold);
@@ -133,7 +175,9 @@ onMounted(() => {
 });
 onUnmounted(() => {
   clearTimeout(partTimer);
+  clearTimeout(partUnlockTimer);
   clearTimeout(veilTimer);
+  clearReadingTimers();
   window.removeEventListener('keydown', onKeydown);
 });
 </script>

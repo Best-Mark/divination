@@ -230,6 +230,115 @@
 }
 .dr-reveal-box b { font-family: var(--font-gu); font-size: 17px; color: var(--accent); letter-spacing: 2px; }
 
+/* 读心过程：三层错转玄门阵盘 + 卦象逐次点亮 + 朱砂指针疾转定念 */
+.mr-wrap { padding: 6px 0 2px; }
+.mr-orbit {
+  position: relative;
+  width: 256px; height: 256px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(166, 58, 42, .16), rgba(154, 123, 79, .06) 58%, transparent 74%);
+}
+.mr-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(154, 123, 79, .52);
+}
+.mr-ring-outer { top: 0; left: 0; right: 0; bottom: 0; animation: mrCw 24s linear infinite; }
+.mr-ring-mid { top: 30px; left: 30px; right: 30px; bottom: 30px; border-color: rgba(166, 58, 42, .45); animation: mrCcw 8s linear infinite; }
+.mr-ring-inner { top: 62px; left: 62px; right: 62px; bottom: 62px; border-color: rgba(217, 184, 110, .62); animation: mrCw 6s linear infinite; }
+.mr-glyph {
+  position: absolute;
+  top: 50%; left: 50%;
+  margin: -10px 0 0 -10px;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 6px rgba(217, 184, 110, .32);
+}
+.mr-dizhi { font-family: var(--font-gu); font-size: 13px; opacity: .88; }
+.mr-bagua { font-size: 17px; color: var(--accent); opacity: .35; animation: mrLight 1.1s ease both; }
+.mr-yao { font-size: 14px; opacity: .78; }
+.mr-pulse {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 122px; height: 122px;
+  margin: -61px 0 0 -61px;
+  border-radius: 50%;
+  border: 1px solid rgba(166, 58, 42, .62);
+  animation: mrPulse 1.65s ease-out infinite;
+}
+.mr-needle {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 2px; height: 102px;
+  margin: -102px 0 0 -1px;
+  transform-origin: 50% 100%;
+  transition: transform 2.9s cubic-bezier(.12, .86, .18, 1);
+}
+.mr-needle i {
+  display: block;
+  width: 2px; height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px 2px rgba(166, 58, 42, .45);
+}
+.mr-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 46px; height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: var(--accent);
+  background: radial-gradient(circle, var(--paper), var(--accent-soft));
+  border: 1px solid rgba(166, 58, 42, .4);
+  box-shadow: 0 0 18px 4px rgba(166, 58, 42, .18);
+  animation: mrCore 1.2s ease-in-out infinite alternate;
+}
+.mr-stage-word {
+  margin-top: 12px;
+  font-family: var(--font-gu);
+  font-size: 20px; font-weight: 700; letter-spacing: 8px;
+  color: var(--accent);
+  animation: mrWordIn .36s ease both;
+}
+.mr-bar {
+  width: 210px; height: 2px;
+  margin: 10px auto 0;
+  background: rgba(154, 123, 79, .24);
+  overflow: hidden;
+}
+.mr-bar i {
+  display: block;
+  width: 0; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), #fff1d2);
+  animation: mrFill 3.4s linear forwards;
+}
+.dr-reading-hint {
+  margin-top: 10px;
+  font-family: var(--font-gu);
+  font-size: 12px; letter-spacing: 2px; color: var(--ink-2);
+}
+@keyframes mrCw { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes mrCcw { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+@keyframes mrPulse {
+  0% { opacity: .62; transform: scale(.45); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+@keyframes mrLight {
+  0% { opacity: .3; text-shadow: none; }
+  45% { opacity: 1; text-shadow: 0 0 10px rgba(166, 58, 42, .65); }
+  100% { opacity: .82; text-shadow: 0 0 4px rgba(166, 58, 42, .25); }
+}
+@keyframes mrCore {
+  from { box-shadow: 0 0 12px 2px rgba(166, 58, 42, .16); }
+  to { box-shadow: 0 0 26px 8px rgba(166, 58, 42, .32); }
+}
+@keyframes mrWordIn { from { opacity: 0; letter-spacing: 14px; } to { opacity: 1; letter-spacing: 8px; } }
+@keyframes mrFill { from { width: 0; } to { width: 100%; } }
+
 /* 玄夜鎏金主题适配 */
 html[data-color-theme="zhiming-dark"] .drama-rite {
   border-color: rgba(217, 184, 110, .5);
@@ -253,9 +362,16 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   .drama-rite.parting .dr-panel-l, .drama-rite.parting .dr-panel-r,
   .drama-veil .dr-panel-l, .drama-veil .dr-panel-r,
   .dr-seam, .dr-sweep, .dr-sigil, .dr-curtain-word, .dr-veil-word,
-  .dr-sigil-ring, .dr-card, .dr-reveal-box, .dr-glyph {
+  .dr-sigil-ring, .dr-card, .dr-reveal-box, .dr-glyph,
+  .mr-ring, .mr-bagua, .mr-pulse, .mr-core, .mr-stage-word, .mr-bar i {
     animation: none !important;
   }
+  .mr-needle { transition: none !important; }
+  .mr-bar i { width: 100%; }
+  .mr-bagua { opacity: .85; }
   .dr-panel { display: none; }
   .dr-seam, .dr-sigil, .dr-curtain-word { opacity: 0; }
+}
+html[data-color-theme="zhiming-dark"] .mr-orbit {
+  background: radial-gradient(circle, rgba(192, 71, 52, .2), rgba(217, 184, 110, .05) 58%, transparent 74%);
 }

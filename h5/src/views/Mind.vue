@@ -15,7 +15,7 @@
         :acts="mindActs"
         :act="mindAct"
         seal="问心"
-        :show-next="mindAct < mindActs.length - 1"
+        :show-next="mindAct < mindActs.length - 1 && !mindActs[mindAct]?.reading"
         next-label="下一幕 →"
         done-label="揭晓"
         @next="mindAct += 1"
@@ -49,7 +49,7 @@
             <p class="dr-notice">这五张里，已没有你默想的那一张</p>
           </template>
 
-          <template v-else-if="index === 4">
+          <template v-else-if="index === 5">
             <div class="dr-reveal-box fx-pop">
               <div style="font-size:30px;line-height:1.4;color:var(--accent)">{{ TAIJI }}</div>
               <b>你的那一张，已不在局中</b>
@@ -59,7 +59,7 @@
         </template>
 
         <template #after="{ index }">
-          <template v-if="index === 4">
+          <template v-if="index === 5">
             <div class="row" style="margin-top:12px">
               <button class="btn fx-tap" style="flex:1" @click="resetMindCard">再演一次</button>
               <button class="btn primary fx-tap" style="flex:1" @click="switchTab('force')">换个玩法：一念强迫</button>
@@ -178,6 +178,7 @@ const mindActs = [
   { title: '六牌列阵', line: '眼前六牌，默想其中一张', sub: '默默的想，不要用手指点它，但要记住它', curtain: '列阵' },
   { title: '凝神 · 不问', line: '看着我的眼睛……默想你的那一张……', sub: '我不认识你，也看不见你；但我能了解你的心念', curtain: '凝神', glyph: TAIJI },
   { title: '取牌 · 看！', line: '看！我取走了——你的那一张！', sub: '落子皆无悔，此刻牌已离阵', curtain: '取牌' },
+  { title: '读心 · 照念', line: '心念入阵，层层照见……', sub: '不必动手，静待天机自显', curtain: '照念', reading: true },
   { title: '揭晓 · 问心', line: '问道先问心，心诚方为正', sub: '此局只留一刻戏趣，不为预测', curtain: '揭晓' },
 ];
 const tab = ref('mindcard');

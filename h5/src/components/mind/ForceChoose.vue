@@ -3,9 +3,9 @@
     :acts="acts"
     :act="act"
     seal="强迫"
-    :space="act !== 1"
+    :space="act !== 1 && act !== 3"
     :show-next="act === 0 || act === 2"
-    :next-label="act === 0 ? '入局 →' : '揭晓 →'"
+    :next-label="act === 0 ? '入局 →' : '入阵 →'"
     @next="act += 1"
     @done="act = acts.length - 1"
   >
@@ -44,8 +44,8 @@
         <p class="dr-notice">你指尖落定的这一枚，背面刻着「归心」</p>
       </template>
 
-      <!-- 第四幕：点破六枚背面本同一印 -->
-      <template v-else-if="index === 3">
+      <!-- 终幕：点破六枚背面本同一印 -->
+      <template v-else-if="index === 4">
         <div class="dr-reveal-box fx-pop">
           <div style="font-size:30px;line-height:1.4;color:var(--accent)">{{ TAIJI }}</div>
           <b>六枚筹码，背面皆同一印</b>
@@ -56,7 +56,7 @@
     </template>
 
     <template #after="{ index }">
-      <template v-if="index === 3">
+      <template v-if="index === 4">
         <div class="row" style="margin-top:12px">
           <button class="btn fx-tap" style="flex:1" @click="reset">再来一局</button>
         </div>
@@ -73,6 +73,7 @@ const acts = [
   { title: '入场 · 六筹', line: '六枚玄门筹码，任你挑一枚……', sub: '只凭第一直觉，莫要细想', curtain: '列筹' },
   { title: '一念 · 速定', line: '快些！莫犹豫……', sub: '倒计时落定之前，点下你掌心那一枚', curtain: '速定' },
   { title: '翻面 · 归心', line: '翻过来看看，你选中的是什么', sub: '这一枚，只属于你', curtain: '翻面' },
+  { title: '读心 · 照念', line: '心念落定，阵盘自转……', sub: '不必动手，静待天机自显', curtain: '照念', reading: true },
   { title: '揭晓 · 同归', line: '六枚同背，一念归心', sub: '此局只留一刻戏趣，不为预测', curtain: '同归' },
 ];
 const chips = BAGUA.slice(0, 6).map(b => ({ glyph: b.sym, name: `${b.name} · ${b.image}` }));
