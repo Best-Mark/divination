@@ -202,6 +202,13 @@
 .dr-card-glyph { font-size: 27px; color: var(--accent); line-height: 1.2; }
 .dr-card-name { font-family: var(--font-gu); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
 .dr-card-no { font-size: 10px; color: var(--gold); letter-spacing: 1px; }
+.dr-card.sensing {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(154, 123, 79, .75), 0 0 22px 4px rgba(229, 185, 120, .45);
+  transform: translateY(-4px) scale(1.03);
+  transition: all .2s ease;
+}
+.dr-sense-btn { margin-top: 12px; min-width: 190px; letter-spacing: 1px; }
 .dr-card.taken { opacity: .32; filter: grayscale(1); transform: scale(.88) rotate(-4deg); transition: all .55s ease; }
 .dr-card.chosen {
   border-color: var(--accent);

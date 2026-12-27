@@ -9,13 +9,14 @@
       <button v-for="t in tabs" :key="t.k" class="chip" :class="{ active: tab === t.k }" @click="switchTab(t.k)">{{ t.ico }} {{ t.name }}</button>
     </div>
 
-    <!-- ① 六牌问心 · 逐幕读心仪式（零输入，默想一张，逐幕揭晓） -->
+    <!-- ① 六牌问心 · 逐幕读心仪式（金光巡牌锁定默想的那一张，逐幕揭晓） -->
     <template v-if="tab === 'mindcard'">
       <DramaRitual
         :acts="mindActs"
         :act="mindAct"
         seal="问心"
-        :show-next="mindAct < mindActs.length - 1"
+        :space="mindAct !== 2"
+        :show-next="mindAct < mindActs.length - 1 && mindAct !== 2"
         next-label="下一幕 →"
         done-label="揭晓"
         @next="mindAct += 1"
@@ -34,8 +35,18 @@
           </template>
 
           <template v-else-if="index === 2">
-            <div class="fx-breathe dr-mind-oracle">{{ TAIJI }}</div>
+            <div class="dr-cards">
+              <div v-for="(c, i) in mindCards" :key="c.no" class="dr-card"
+                :class="{ sensing: i === mindCursor }">
+                <span class="dr-card-no">第 {{ c.no }} 张</span>
+                <span class="dr-card-glyph">{{ c.glyph }}</span>
+                <span class="dr-card-name">{{ c.name }}</span>
+              </div>
+            </div>
             <p class="dr-notice">{{ act.sub }}</p>
+            <button class="btn primary fx-tap dr-sense-btn" :disabled="!mindArmed || mindLocked" @click="lockMindPick">
+              {{ mindArmed ? '就是这一张 · 敲空格键' : '凝神待启…' }}
+            </button>
           </template>
 
           <template v-else-if="index === 3">
@@ -57,7 +68,7 @@
               <b>{{ mindChosen.name }}</b>
               <div class="muted" style="margin-top:6px">「{{ mindChosen.line }}」</div>
             </div>
-            <p class="dr-notice" style="margin-top:10px">落子皆无悔，自省常守静 · 正是你心里默想的那一张，对吗？</p>
+            <p class="dr-notice" style="margin-top:10px">落子皆无悔，自省常守静 · 正是你心里默想的那一张</p>
           </template>
         </template>
 
@@ -71,7 +82,7 @@
               {{ mindSecret ? '收起机关说明' : '戏法是怎么变的？' }}
             </button>
             <div v-if="mindSecret" class="dr-secret">
-              此为趣味心理互动，全程不采集任何输入，被「取走」的牌在起幕时即已定下；借由逐幕停顿与凝神引导，让人把注意力投射到心里默念的那一张。它并非读心，更不作预测，只为留一刻「被看穿」的戏趣。
+              机关不在牌上，而在第三幕那圈巡游的金光：你在光掠过心里默想的那一张时敲下空格或按下按钮，仪式便记下了这一张，随后取走、揭晓的正是它。此为趣味心理互动，并非读心或预测，只为留一刻「被看穿」的戏趣。
             </div>
           </template>
         </template>
@@ -200,12 +211,12 @@
   </div>
 </template>
 <script setup>
-import { ref, reactive, computed, onUnmounted } from 'vue';
+import { ref, reactive, computed, watch, onUnmounted } from 'vue';
 import { apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';
 import EssayBody from '../components/EssayBody.vue';
 import DramaRitual from '../components/DramaRitual.vue';
-import { TAIJI, BAGUA } from '../config/symbols.js';
+import { BAGUA } from '../config/symbols.js';
 const GRADE_TIER = { 上上: '上吉', 上吉: '大吉', 中吉: '中吉', 中平: '中吉', 中下: '凶', 下下: '凶' };
 const gradeTier = g => GRADE_TIER[g] || '中吉';
 
@@ -227,7 +238,7 @@ const mindCards = [
 const mindActs = [
   { title: '入场 · 起幕', line: '稍候，我将引你入一场心念之局……', sub: '你只是此局中的一念；不须输入，只须默想', curtain: '起幕' },
   { title: '六牌列阵', line: '眼前六牌，默想其中一张', sub: '默默的想，不要用手指点它，但要记住它', curtain: '列阵' },
-  { title: '凝神 · 不问', line: '看着我的眼睛……默想你的那一张……', sub: '我不认识你，也看不见你；但我能了解你的心念', curtain: '凝神', glyph: TAIJI },
+  { title: '凝神 · 感应', line: '我不认识你，也看不见你；但我能了解你的心念……', sub: '默想你的那一张：金光落到它上面时，敲空格键或点下方按钮', curtain: '凝神' },
   { title: '取牌 · 看！', line: '看！我取走了——你的那一张！', sub: '落子皆无悔，此刻牌已离阵', curtain: '取牌' },
   { title: '揭晓 · 问心', line: '问道先问心，心诚方为正', sub: '此局只留一刻戏趣，不为预测', curtain: '揭晓' },
 ];
@@ -239,9 +250,12 @@ const cards = [
 ];
 const tab = ref('mindcard');
 const mindAct = ref(0);
-const mindPick = ref(Math.floor(Math.random() * mindCards.length));
+const mindPick = ref(-1);
+const mindCursor = ref(0);
+const mindArmed = ref(false);
+const mindLocked = ref(false);
 const mindSecret = ref(false);
-const mindChosen = computed(() => mindCards[mindPick.value]);
+const mindChosen = computed(() => mindCards[Math.max(0, mindPick.value)]);
 const step = ref(0);
 const flags = reactive([false, false, false, false]);
 const reveal = ref(null);
@@ -253,8 +267,48 @@ const loading = ref(false);
 const celebrate = ref(false);
 const err = ref('');
 let timer = null;
+let mindSweepTimer = null;
+let mindArmTimer = null;
 const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
-onUnmounted(() => clearTimeout(timer));
+
+function stopMindSweep() {
+  clearInterval(mindSweepTimer);
+  clearTimeout(mindArmTimer);
+  mindSweepTimer = null;
+  mindArmTimer = null;
+  mindArmed.value = false;
+  window.removeEventListener('keydown', onMindKey);
+}
+function onMindKey(e) {
+  if (e.key !== ' ' && e.code !== 'Space' && e.key !== 'Enter') return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  e.preventDefault();
+  lockMindPick();
+}
+function lockMindPick() {
+  if (tab.value !== 'mindcard' || mindAct.value !== 2 || mindLocked.value || !mindArmed.value) return;
+  mindLocked.value = true;
+  mindPick.value = mindCursor.value;
+  stopMindSweep();
+  mindAct.value = 3;
+}
+// 第三幕金光巡牌：不点击牌面，光掠过默想的那一张时敲空格/点按钮即锁定
+watch([tab, mindAct], ([t, a]) => {
+  if (t !== 'mindcard' || a !== 2) { stopMindSweep(); return; }
+  mindCursor.value = 0;
+  mindArmed.value = false;
+  mindLocked.value = false;
+  // 等布幕落定再起巡，避免幕间误触
+  mindArmTimer = setTimeout(() => {
+    mindArmed.value = true;
+    window.addEventListener('keydown', onMindKey);
+  }, 520);
+  mindSweepTimer = setInterval(() => {
+    mindCursor.value = (mindCursor.value + 1) % mindCards.length;
+  }, 640);
+});
+onUnmounted(() => { clearTimeout(timer); stopMindSweep(); });
 
 function confettiStyle(i) {
   const ang = (i / 14) * Math.PI * 2;
@@ -262,8 +316,11 @@ function confettiStyle(i) {
   return { '--dx': `${Math.cos(ang) * dist}px`, '--dy': `${Math.sin(ang) * dist}px`, '--rot': `${(i * 37) % 360}deg`, animationDelay: `${(i % 5) * .04}s` };
 }
 function resetMindCard() {
+  stopMindSweep();
   mindAct.value = 0;
-  mindPick.value = Math.floor(Math.random() * mindCards.length);
+  mindPick.value = -1;
+  mindCursor.value = 0;
+  mindLocked.value = false;
   mindSecret.value = false;
 }
 function switchTab(k) {
@@ -308,5 +365,4 @@ async function startCast() {
 .mini-card { position:absolute; width:74px; height:104px; border-radius:10px; background:var(--paper-2); border:2px solid var(--accent); color:var(--accent); font-size:38px; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); }
 .mini-card:nth-child(2){ transform:rotate(8deg); } .mini-card:nth-child(3){ transform:rotate(-8deg); }
 .fx-confetti i { z-index:5; }
-.dr-mind-oracle { font-size: 62px; color: var(--gold); line-height: 1.3; }
 </style>
