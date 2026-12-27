@@ -59,7 +59,7 @@ export const NAV_GROUPS = [
     items: [
       { name: '首页概览', path: '/', icon: '⌂', match: ['home'] },
       { name: '历史记录', path: '/records', icon: '▤', match: ['records'] },
-      { name: '后台管理', path: '/admin', icon: '⚙', match: ['admin'] },
+      { name: '后台管理', path: '/admin', icon: '⚙', match: ['admin'], adminOnly: true },
       { name: '隐私政策', path: '/privacy', icon: '◈', match: ['privacy'] },
     ],
   },
@@ -73,6 +73,13 @@ export const MOBILE_TABS = [
 ];
 
 export const ALL_NAV_ITEMS = NAV_GROUPS.flatMap(g => g.items);
+
+/** 按当前账号角色过滤导航：后台入口只在 C 端管理员视图出现，普通访客看不到 B 端入口 */
+export function visibleNavGroups({ isAdmin = false } = {}) {
+  return NAV_GROUPS
+    .map(g => ({ ...g, items: g.items.filter(i => !i.adminOnly || isAdmin) }))
+    .filter(g => g.items.length);
+}
 
 // 测算页面切换动效分组：与 NAV_GROUPS 同源，避免新增页面时漏配
 // rite=玄门启卷（排盘/仪式） · seal=朱印落页（姓名/相术/星象） · scroll=卷轴展页（典籍/首页） · plain=素页淡入（系统）

@@ -37,7 +37,7 @@
           <button class="btn sm ghost" @click="drawerOpen = false">关闭</button>
         </div>
         <div class="drawer-body">
-          <div v-for="group in NAV_GROUPS" :key="group.title" class="drawer-group">
+          <div v-for="group in drawerGroups" :key="group.title" class="drawer-group">
             <div class="drawer-group-title">{{ group.title }}</div>
             <router-link
               v-for="item in group.items" :key="item.path" :to="item.path"
@@ -72,20 +72,21 @@
   </div>
 </template>
 <script setup>
-import { ref, watch, onUnmounted } from 'vue';
+import { ref, computed, watch, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DesktopShell from './components/DesktopShell.vue';
 import MysticGate from './components/MysticGate.vue';
 import RouteBoundary from './components/RouteBoundary.vue';
 import { useDevice } from './utils/device.js';
 import { auth, isAdmin, logout } from './utils/auth.js';
-import { NAV_GROUPS, MOBILE_TABS, isActive, transitionOf } from './config/nav.js';
+import { visibleNavGroups, MOBILE_TABS, isActive, transitionOf } from './config/nav.js';
 import { site } from './utils/site.js';
 
 const route = useRoute();
 const router = useRouter();
 const { isPC } = useDevice();
 const drawerOpen = ref(false);
+const drawerGroups = computed(() => visibleNavGroups({ isAdmin: isAdmin() }));
 const sweeping = ref(false);
 let sweepTimer = null;
 let firstRoute = true;

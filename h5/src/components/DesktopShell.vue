@@ -10,7 +10,7 @@
       </router-link>
 
       <nav class="side-nav">
-        <div v-for="group in NAV_GROUPS" :key="group.title" class="nav-group">
+        <div v-for="group in navGroups" :key="group.title" class="nav-group">
           <div class="nav-group-title" v-if="!collapsed">{{ group.title }}</div>
           <router-link
             v-for="item in group.items" :key="item.path"
@@ -55,14 +55,15 @@
   </div>
 </template>
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { NAV_GROUPS, isActive, pageTitleOf } from '../config/nav.js';
-import { auth, logout } from '../utils/auth.js';
+import { visibleNavGroups, isActive, pageTitleOf } from '../config/nav.js';
+import { auth, isAdmin, logout } from '../utils/auth.js';
 import { site } from '../utils/site.js';
 const route = useRoute();
 const router = useRouter();
 const collapsed = ref(false);
+const navGroups = computed(() => visibleNavGroups({ isAdmin: isAdmin() }));
 async function signOut() {
   await logout();
   if (route.meta?.requiresAdmin) router.replace('/login');
