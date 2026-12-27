@@ -21,6 +21,7 @@
           </defs>
           <circle cx="55" cy="14" r="9" fill="none" stroke="url(#alGold)" stroke-width="3" />
           <rect x="28" y="24" width="54" height="140" rx="9" fill="url(#alGold)" stroke="#f9e8bd" stroke-width="1.5" />
+          <rect x="28" y="24" width="54" height="140" rx="9" fill="none" stroke="#a97b3f" stroke-width="1.5" />
           <rect x="34" y="30" width="42" height="128" rx="6" fill="none" stroke="#a97b3f" stroke-width="1" opacity=".7" />
           <path d="M48 62 L62 78 L48 94 L62 110" fill="none" stroke="#a97b3f" stroke-width="2" stroke-linecap="round" opacity=".55" />
           <text x="55" y="140" text-anchor="middle" font-size="19" font-family="Songti SC, STSong, SimSun, serif" fill="#8b5e26" font-weight="700">开运</text>
@@ -44,7 +45,7 @@
       <article class="al-card fx-awaken" :key="data.no + '-' + count">
         <div class="al-card-top">
           <svg class="al-mini-pendant" viewBox="0 0 60 128" aria-hidden="true">
-            <rect x="10" y="10" width="40" height="82" rx="6" fill="url(#alGold)" stroke="#f9e8bd" stroke-width="1" />
+            <rect x="10" y="10" width="40" height="82" rx="6" fill="url(#alGold)" stroke="#a97b3f" stroke-width="1.2" />
             <path d="M24 35 L36 48 L24 61 L36 74" fill="none" stroke="#a97b3f" stroke-width="1.5" opacity=".6" />
             <rect x="27" y="92" width="6" height="7" fill="#a83226" />
             <path d="M20 99 L40 99 L43 124 Q30 129 17 124 Z" fill="#a83226" />
@@ -211,7 +212,24 @@ async function copyBlessing() {
 }
 </script>
 <style scoped>
-.al-hero { position: relative; overflow: hidden; border-radius: 14px; padding: 26px 18px 22px; text-align: center; margin-bottom: 18px; background: radial-gradient(circle at 50% 12%, rgba(247,226,176,.18), transparent 55%), linear-gradient(180deg, #1c130d, #120c09); border: 1px solid rgba(232,200,136,.32); }
+/* 开运幕恒为黑金氛围，签卡与操作区跟随全局呈现配色（浅色主题用朱砂+古铜金，深色主题用鎏金） */
+.page-annual {
+  --al-title: var(--accent);
+  --al-gold: var(--gold);
+  --al-chip-bg: var(--accent-soft);
+  --al-chip-border: rgba(154, 123, 79, .28);
+  --al-chip-text: var(--accent);
+  --al-rule: rgba(154, 123, 79, .28);
+}
+html[data-color-theme="zhiming-dark"] .page-annual,
+html[data-color-theme="gold-festive"] .page-annual {
+  --al-title: var(--gold-bright, #f7e2b0);
+  --al-chip-bg: rgba(232, 200, 136, .08);
+  --al-chip-border: rgba(232, 200, 136, .28);
+  --al-chip-text: var(--gold-bright, #f7e2b0);
+  --al-rule: rgba(232, 200, 136, .28);
+}
+.al-hero { --gold: #e8c888; --ink-2: #cbb99a; position: relative; overflow: hidden; border-radius: 14px; padding: 26px 18px 22px; text-align: center; margin-bottom: 18px; background: radial-gradient(circle at 50% 12%, rgba(247,226,176,.18), transparent 55%), linear-gradient(180deg, #1c130d, #120c09); border: 1px solid rgba(232,200,136,.32); }
 .al-fireworks { position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none; }
 .al-fw { position:absolute; width:130px; height:130px; border-radius:50%; opacity:.34; background: radial-gradient(circle, rgba(247,226,176,.55) 0 2px, transparent 3px), radial-gradient(circle, rgba(232,200,136,.28) 0 1px, transparent 2px); }
 .fw1 { top:-20px; left:-10px; } .fw2 { top:8px; right:-16px; transform:scale(1.25); } .fw3 { top:80px; right:10px; transform:scale(.7); }
@@ -225,27 +243,27 @@ async function copyBlessing() {
 .al-cta { position:relative; min-height:50px; border-radius:999px; font-size:16px; letter-spacing:1px; margin-top:6px; }
 .al-cta-tip { position:relative; margin-top:10px; font-size:12px; color:var(--ink-2); }
 .al-section-hd { display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px; font-size:16px; }
-.al-card { padding:18px 16px; border-top:3px solid var(--gold); }
+.al-card { padding:18px 16px; border-top:3px solid var(--al-gold); }
 .al-card-top { display:flex; gap:14px; align-items:flex-start; }
 .al-mini-pendant { width:52px; flex:none; filter:drop-shadow(0 6px 12px rgba(0,0,0,.4)); }
 .al-card-main { flex:1; min-width:0; }
 .al-card-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .al-no { font-size:12px; color:var(--ink-2); }
 .al-grade { background:linear-gradient(135deg,#c04734,#9d2f22); color:#fff6e9; border-radius:6px; padding:4px 12px; font-size:13px; font-weight:700; letter-spacing:1px; }
-.al-name { font-size:24px; font-weight:800; color:var(--gold-bright, #f7e2b0); font-family:var(--font-gu); margin:6px 0 4px; }
+.al-name { font-size:24px; font-weight:800; color:var(--al-title); font-family:var(--font-gu); margin:6px 0 4px; }
 .al-line { font-size:14px; line-height:1.7; color:var(--ink); }
-.al-keyword { font-size:12px; color:var(--gold); margin-top:8px; }
+.al-keyword { font-size:12px; color:var(--al-gold); margin-top:8px; }
 .al-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-.al-tag { font-size:11px; padding:3px 10px; border-radius:999px; background:rgba(232,200,136,.10); border:1px solid rgba(232,200,136,.28); color:var(--gold-bright, #f7e2b0); }
+.al-tag { font-size:11px; padding:3px 10px; border-radius:999px; background:var(--al-chip-bg); border:1px solid var(--al-chip-border); color:var(--al-chip-text); }
 .al-lucky { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
-.al-lucky-cell { padding:10px 6px; border-radius:8px; background:rgba(232,200,136,.07); border:1px solid rgba(232,200,136,.20); text-align:center; }
+.al-lucky-cell { padding:10px 6px; border-radius:8px; background:var(--al-chip-bg); border:1px solid var(--al-chip-border); text-align:center; }
 .al-lucky-cell span { display:block; font-size:11px; color:var(--ink-2); }
-.al-lucky-cell b { display:inline-flex; align-items:center; gap:5px; font-size:14px; margin-top:4px; color:var(--gold-bright, #f7e2b0); }
-.al-dot { width:10px; height:10px; border-radius:50%; display:inline-block; border:1px solid rgba(255,255,255,.35); }
-.al-poem { margin:14px 0 0; padding:12px 10px; border-top:1px dashed rgba(232,200,136,.28); border-bottom:1px dashed rgba(232,200,136,.28); text-align:center; font-size:16px; font-family:var(--font-gu); letter-spacing:2px; line-height:1.9; color:var(--ink); }
+.al-lucky-cell b { display:inline-flex; align-items:center; gap:5px; font-size:14px; margin-top:4px; color:var(--al-chip-text); }
+.al-dot { width:10px; height:10px; border-radius:50%; display:inline-block; border:1px solid rgba(154,123,79,.35); }
+.al-poem { margin:14px 0 0; padding:12px 10px; border-top:1px dashed var(--al-rule); border-bottom:1px dashed var(--al-rule); text-align:center; font-size:16px; font-family:var(--font-gu); letter-spacing:2px; line-height:1.9; color:var(--ink); }
 .al-note { margin-top:12px; font-size:13px; color:var(--ink-2); line-height:1.7; }
-.al-note b { color:var(--gold); }
-.al-task { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(232,200,136,.16); font-size:13px; line-height:1.65; }
+.al-note b { color:var(--al-gold); }
+.al-task { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px dashed var(--al-rule); font-size:13px; line-height:1.65; }
 .al-task:last-child { border-bottom:0; padding-bottom:0; }
 .al-task-no { flex:none; width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,#f7e2b0,#d4a65e); color:#2b1a0c; font-size:12px; font-weight:800; text-align:center; line-height:22px; }
 .al-actions { margin-top:12px; }
