@@ -25,10 +25,10 @@
       </div>
       <div class="field">
         <label>出生日期</label>
-        <TraditionalTimePicker mode="date" v-model="form[side].date" :calendar="form[side].calendar" :hour="form[side].hour" :label="side + '方出生日期'" placeholder="请选择出生日期" @pick-shichen="p => form[side].hour = p.startHour" />
+        <TraditionalTimePicker mode="date" v-model="form[side].date" :calendar="form[side].calendar" :with-hour-field="true" :label="side + '方出生日期'" placeholder="请选择出生日期" />
       </div>
       <div class="field">
-        <label>出生时辰 · 子午丑酉十二时辰（含「时辰不详」）</label>
+        <label>出生时辰 · 十二时辰（含「时辰不详」）</label>
         <TraditionalTimePicker mode="hour" v-model="form[side].hour" :date="form[side].date" :calendar="form[side].calendar" :allow-unknown="true" :label="side + '方出生时辰'" placeholder="请选择出生时辰" />
       </div>
       <div class="field">

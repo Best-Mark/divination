@@ -42,7 +42,7 @@
           <div v-if="calendar === 'lunar'" class="ttp-hint">格内为农历日与节气；点选即按该日农历年月日取值</div>
         </template>
 
-        <template v-if="mode === 'date'">
+        <template v-if="mode === 'date' && !withHourField">
           <div class="ttp-sub-title">当日十二时辰 · 子午卯酉为四正</div>
           <div class="ttp-shichen">
             <button
@@ -57,7 +57,7 @@
           </div>
         </template>
 
-        <template v-else>
+        <template v-else-if="mode !== 'date'">
           <div class="ttp-sub-title">时辰 · 子午卯酉为四正</div>
           <div class="ttp-shichen">
             <button
@@ -102,6 +102,8 @@ const props = defineProps({
   // mode=date 时当日十二时辰对应小时（0–23），用于高亮与回显
   hour: { type: [String, Number], default: null },
   allowUnknown: { type: Boolean, default: false },
+  // 页面已有独立的 mode="hour" 时辰选择器：日期只管日期，不重复回显/选择时辰
+  withHourField: { type: Boolean, default: false },
   placeholder: { type: String, default: '请选择日期与时辰' },
 });
 const emit = defineEmits(['update:modelValue', 'pick-lunar', 'pick-shichen']);
@@ -197,20 +199,22 @@ const triggerLine1 = computed(() => {
   return `${lunarLabelOf.value}${h}`;
 });
 const triggerLine2 = computed(() => {
-  if (!hasDate.value) return '农历 · 干支 · 子午丑酉时辰';
+  if (props.mode === 'hour') {
+    if (cur.value?.h == null) return '';
+    return `精确 ${pad(cur.value.h)}:${pad(cur.value.mi || 0)}`;
+  }
+  if (!hasDate.value) return '农历 · 干支 · 十二时辰';
   const dayGz = dayInfo.value?.ganzhi?.day ? ' · ' + dayInfo.value.ganzhi.day + '日' : '';
-  if (props.mode === 'hour') return `${solarText.value}${dayGz}`;
   if (calendar.value === 'lunar') return `${solarText.value}${dayGz}`;
   const label = dayInfo.value?.lunar?.label || '';
   if (props.mode === 'date') {
-    const dayGz = dayInfo.value?.ganzhi?.day ? ' · ' + dayInfo.value.ganzhi.day + '日' : '';
-    const sc = dateShichenIndex.value == null ? '' : ' · ' + SHICHEN[dateShichenIndex.value].branch + '时';
+    const sc = props.withHourField || dateShichenIndex.value == null ? '' : ' · ' + SHICHEN[dateShichenIndex.value].branch + '时';
     return `${label}${dayGz}${sc}`;
   }
   return `${label ? label + ' · ' : ''}${shichenText.value}`;
 });
 const confirmText = computed(() => props.mode === 'date'
-  ? (dateShichenIndex.value == null ? '确定日期' : '确定日期与时辰')
+  ? (props.withHourField || dateShichenIndex.value == null ? '确定日期' : '确定日期与时辰')
   : (props.mode === 'hour' ? '确定时辰' : '确定起卦时间'));
 const cells = computed(() => {
   const md = monthData.value;
@@ -336,7 +340,7 @@ function pickNow() {
   const n = new Date();
   const next = { y: n.getFullYear(), mo: n.getMonth() + 1, d: n.getDate(), h: n.getHours(), mi: n.getMinutes() };
   viewYear.value = next.y; viewMonth.value = next.mo;
-  if (props.mode === 'date') pickDateShichen(shichenIndexOf(next.h));
+  if (props.mode === 'date' && !props.withHourField) pickDateShichen(shichenIndexOf(next.h));
   emitVal(next);
   loadMonth(next.y, next.mo);
   loadSolarDay(next.y, next.mo, next.d);

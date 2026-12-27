@@ -52,8 +52,8 @@
     <template v-else>
       <div class="card">
         <div class="section-title" style="margin-top:0">干支纪年 / 月 / 日 / 时查询</div>
-        <div class="field"><label>选择日期</label><TraditionalTimePicker mode="date" v-model="calDate" :hour="calHour" @pick-shichen="p => calHour = p.startHour" label="选择日期" placeholder="请选择日期" /></div>
-        <div class="field"><label>选择时辰 · 子午丑酉十二时辰</label><TraditionalTimePicker mode="hour" v-model="calHour" :date="calDate" label="选择时辰" placeholder="请选择时辰" /></div>
+        <div class="field"><label>选择日期</label><TraditionalTimePicker mode="date" v-model="calDate" :with-hour-field="true" label="选择日期" placeholder="请选择日期" /></div>
+        <div class="field"><label>选择时辰 · 十二时辰</label><TraditionalTimePicker mode="hour" v-model="calHour" :date="calDate" label="选择时辰" placeholder="请选择时辰" /></div>
         <div v-if="cal" class="row" style="justify-content:space-between">
           <div v-for="p in cal.pillars" :key="p.key" class="card" style="flex:1;min-width:68px;margin:0;padding:8px;text-align:center">
             <div class="muted" style="font-size:11px">{{ { year:'年',month:'月',day:'日',hour:'时' }[p.key] }}</div>
