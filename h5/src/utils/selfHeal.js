@@ -175,6 +175,26 @@ export function installSelfHeal(app, router) {
   runSelfHeal();
 
   if (typeof window !== 'undefined') {
+    // 微信 iOS 壳层偶发「下载: (null)」无效确认框（文件名参数为空），只拦截这一类空下载提示，
+    // 其余业务弹窗照常透传，避免打断用户操作
+    const bogusDownload = /下载[:：]\s*(\(null\)|null|undefined)/i;
+    const nativeAlert = window.alert;
+    const nativeConfirm = window.confirm;
+    window.alert = function (msg) {
+      if (bogusDownload.test(String(msg ?? ''))) {
+        reportHeal('runtime', '已拦截微信壳层无效下载提示', '页面继续正常运行', true, 'wechat');
+        return;
+      }
+      return nativeAlert.apply(this, arguments);
+    };
+    window.confirm = function (msg) {
+      if (bogusDownload.test(String(msg ?? ''))) {
+        reportHeal('runtime', '已拦截微信壳层无效下载确认', '页面继续正常运行', true, 'wechat');
+        return true;
+      }
+      return nativeConfirm.apply(this, arguments);
+    };
+
     window.addEventListener('error', (e) => {
       const target = e.target;
       if (target && target !== window && target.nodeType === 1) {

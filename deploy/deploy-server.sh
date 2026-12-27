@@ -120,6 +120,14 @@ if ! git reset --hard "origin/$BRANCH" >> "$LOG" 2>&1; then
 fi
 git clean -fd -- h5/dist >> "$LOG" 2>&1 || log "⚠ 清理 h5/dist 残留失败"
 
+# ── 静态产物同步：install.sh 把 h5/dist 拷到站点根目录供 nginx 直接服务，
+#    cron 自动上线也必须同步，否则服务端已更新而页面一直停在旧构建 ──
+if printf '%s\n' "$CHANGED" | grep -qE '^h5/(dist/|index\.html)'; then
+  log "静态产物变化 → 同步 h5/dist 到站点根目录"
+  rm -rf "$SITE_DIR/assets" 2>/dev/null || log "⚠ 清理旧 assets 失败"
+  cp -a "$SITE_DIR/h5/dist/." "$SITE_DIR/" >> "$LOG" 2>&1 || log "✖ 静态产物同步失败"
+fi
+
 # ── 依赖指纹变化 → npm ci（先备份 node_modules，失败回滚）──
 NM_DIR="$SITE_DIR/h5/node_modules"
 NM_BAK="$LOG_DIR/node_modules.bak"
