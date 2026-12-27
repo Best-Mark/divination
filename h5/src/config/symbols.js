@@ -115,6 +115,25 @@ export const YUE_XIANG = ['朔', '蛾眉', '上弦', '盈凸', '望', '亏凸', 
 /** 黄道十二宫符号 */
 export const XING_ZUO = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
+/** 六十四卦选牌：六牌问心两组迷惑性卦牌，符号家族一致、具体牌面零重合 */
+export const HEXA_CARDS = {
+  first: [
+    { sym: '䷀', name: '乾为天' },
+    { sym: '䷹', name: '兑为泽' },
+    { sym: '䷝', name: '离为火' },
+    { sym: '䷲', name: '震为雷' },
+    { sym: '䷸', name: '巽为风' },
+    { sym: '䷜', name: '坎为水' },
+  ],
+  second: [
+    { sym: '䷡', name: '雷天大壮' },
+    { sym: '䷢', name: '火地晋' },
+    { sym: '䷤', name: '风火家人' },
+    { sym: '䷦', name: '水山蹇' },
+    { sym: '䷪', name: '泽天夬' },
+  ],
+};
+
 /** 心法弹层「符号一览」分组：按门类列出，不铺到测算页 */
 export const SYMBOL_GROUPS = [
   { key: 'taiji', title: '太极 · 两仪', note: '一阴一阳，易之根', desc: '阴阳相抱，消长有序。', items: [{ glyph: TAIJI, label: '太极', desc: '阴阳相抱，消长有序' }] },
