@@ -9,7 +9,7 @@
       <button v-for="t in tabs" :key="t.k" class="chip" :class="{ active: tab === t.k }" @click="switchTab(t.k)">{{ t.ico }} {{ t.name }}</button>
     </div>
 
-    <!-- 六牌问心：第一组六张默想一张，取牌后亮出同家族 J/Q/K 的五张牌（具体牌面零重合） -->
+    <!-- 六牌问心：六牌列阵 → 读心阵盘自动照见 → 取牌亮五张，同屏收束「你的那一张，已不在局中」 -->
     <template v-if="tab === 'mindcard'">
       <DramaRitual
         :acts="mindActs"
@@ -21,8 +21,8 @@
         @next="mindAct += 1"
         @done="mindAct = mindActs.length - 1"
       >
-        <template #stage="{ act, index }">
-          <template v-if="index === 1">
+        <template #stage="{ index }">
+          <template v-if="index === 0">
             <div class="dr-cards">
               <div v-for="(c, i) in mindFirst" :key="c.no" class="dr-card" :class="{ red: c.red }" :style="{ '--d': (i * .06) + 's' }">
                 <span class="dr-card-no">第 {{ c.no }} 张</span>
@@ -34,11 +34,6 @@
           </template>
 
           <template v-else-if="index === 2">
-            <div class="fx-breathe dr-mind-oracle">{{ TAIJI }}</div>
-            <p class="dr-notice">{{ act.sub }}</p>
-          </template>
-
-          <template v-else-if="index === 3">
             <div class="dr-cards dr-cards-five">
               <div v-for="(c, i) in mindSecond" :key="c.no" class="dr-card fx-pop" :class="{ red: c.red }" :style="{ '--d': (i * .08) + 's' }">
                 <span class="dr-card-no">第 {{ c.no }} 张</span>
@@ -46,10 +41,6 @@
                 <span class="dr-card-suit">{{ c.suit }}</span>
               </div>
             </div>
-            <p class="dr-notice">这五张里，已没有你默想的那一张</p>
-          </template>
-
-          <template v-else-if="index === 5">
             <div class="dr-reveal-box fx-pop">
               <div style="font-size:30px;line-height:1.4;color:var(--accent)">{{ TAIJI }}</div>
               <b>你的那一张，已不在局中</b>
@@ -59,7 +50,7 @@
         </template>
 
         <template #after="{ index }">
-          <template v-if="index === 5">
+          <template v-if="index === 2">
             <div class="row" style="margin-top:12px">
               <button class="btn fx-tap" style="flex:1" @click="resetMindCard">再演一次</button>
               <button class="btn primary fx-tap" style="flex:1" @click="switchTab('force')">换个玩法：一念强迫</button>
@@ -87,12 +78,9 @@ const CN_NO = ['一', '二', '三', '四', '五', '六'];
 const mindFirst = POKER_CARDS.first.map((c, i) => ({ no: CN_NO[i], ...c }));
 const mindSecond = POKER_CARDS.second.map((c, i) => ({ no: CN_NO[i], ...c }));
 const mindActs = [
-  { title: '入场 · 起幕', line: '稍候，我将引你入一场心念之局……', curtain: '起幕' },
   { title: '六牌列阵', line: '眼前六牌，默想其中一张', sub: '默默的想，不要用手指点它，但要记住它', curtain: '列阵' },
-  { title: '凝神 · 不问', line: '看着我的眼睛……默想你的那一张……', sub: '我不认识你，也看不见你；但我能了解你的心念', curtain: '凝神', glyph: TAIJI },
-  { title: '取牌 · 看！', line: '看！我取走了——你的那一张！', sub: '落子皆无悔，此刻牌已离阵', curtain: '取牌' },
   { title: '读心 · 照念', line: '心念入阵，层层照见……', curtain: '照念', reading: true },
-  { title: '揭晓 · 问心', line: '问道先问心，心诚方为正', sub: '此局只留一刻戏趣，不为预测', curtain: '揭晓' },
+  { title: '取牌 · 看！', line: '看！我取走了——你的那一张！', sub: '落子皆无悔，此刻牌已离阵', curtain: '揭晓' },
 ];
 const tab = ref('mindcard');
 const mindAct = ref(0);
@@ -105,6 +93,3 @@ function switchTab(k) {
   if (k === 'mindcard') resetMindCard();
 }
 </script>
-<style scoped>
-.dr-mind-oracle { font-size: 62px; color: var(--gold); line-height: 1.3; }
-</style>
