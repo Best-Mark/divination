@@ -269,6 +269,7 @@
             <button class="btn primary" :disabled="checkingUpd || updating" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '🔍 检测更新' }}</button>
             <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '升级中…' : '立即自动更新' }}</button>
             <span v-if="updateCheck.hasUpdate && !updating" style="font-size:12px;color:#b46a12">发现新版本——重新点「检测更新」可再次核对</span>
+            <span v-else-if="!updateCheck.checkedAt && !checkingUpd" class="muted" style="font-size:12px">点「检测更新」手动核对远端提交</span>
           </div>
           <div class="muted" style="font-size:12px;margin-top:8px">
             更新源：Git 仓库{{ updateCheck.repo || versionInfo.repo ? '（' + (updateCheck.repo || versionInfo.repo) + '）' : '' }} · 分支 {{ updateCheck.branch || 'main' }} · 进程 {{ versionInfo.runtime?.pm2Name || 'divination-api' }}:{{ versionInfo.runtime?.apiPort || 3000 }}
@@ -309,10 +310,6 @@
         </div></div>
         <div class="field"><label>检查间隔（分钟，1–1440）</label><input v-model.number="deploySync.intervalMinutes" class="input" type="number" min="1" max="1440" :disabled="!deploySync.enabled" /></div>
         <template v-if="!isGitDeploy">
-          <div class="field"><label>自动检测更新</label><div class="row">
-            <button class="chip" :class="{ active: versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = true">开启</button>
-            <button class="chip" :class="{ active: !versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = false">关闭</button>
-          </div></div>
           <div class="field"><label>远程版本清单 URL（留空使用本地 updates/）</label><input v-model="versionInfo.updateSourceUrl" class="input" placeholder="https://…/manifest.json" /></div>
         </template>
         <button class="btn primary block" :disabled="savingUpd" @click="saveUpdateConfig">{{ savingUpd ? '保存中…' : '💾 保存同步设置' }}</button>
@@ -365,7 +362,7 @@ const tabs = [{k:'overview',l:'数据看板'},{k:'site',l:'站点管理'},{k:'co
 const tab = ref('overview'), msg = ref(''), healing = ref(false);
 const overview = ref({}), contentData = ref({}), banwords = ref({}), checkResult = ref('');
 const serverHeal = ref({}), clientHeal = ref({});
-const versionInfo = ref({ version: '1.0.0', history: [], autoCheckUpdate: true, updateSourceUrl: '', mode: 'git' });
+const versionInfo = ref({ version: '1.0.0', history: [], updateSourceUrl: '', mode: 'git' });
 const deploySync = reactive({ enabled: true, intervalMinutes: 1 });
 const updateCheck = ref({}), updateState = ref({ status: 'idle', percent: 0, message: '' });
 const checkingUpd = ref(false), updating = ref(false), savingUpd = ref(false);
@@ -546,7 +543,6 @@ async function loadUpdateInfo() {
   deploySync.enabled = sync.enabled !== false;
   deploySync.intervalMinutes = Math.min(1440, Math.max(1, Number(sync.intervalMinutes) || 1));
   updateState.value = await apiGet('/api/admin/update/status');
-  if (versionInfo.value.autoCheckUpdate) await detectUpdate();
 }
 async function detectUpdate() {
   if (checkingUpd.value) return;
@@ -595,14 +591,10 @@ async function saveUpdateConfig() {
     await apiPost('/api/admin/config', {
       deploySyncEnabled: !!deploySync.enabled,
       deploySyncIntervalMinutes: Math.min(1440, Math.max(1, Number(deploySync.intervalMinutes) || 1)),
-      ...(isGitDeploy.value ? {} : {
-        updateSourceUrl: versionInfo.value.updateSourceUrl || '',
-        autoCheckUpdate: !!versionInfo.value.autoCheckUpdate,
-      }),
+      ...(isGitDeploy.value ? {} : { updateSourceUrl: versionInfo.value.updateSourceUrl || '' }),
     });
     versionInfo.value = await apiGet('/api/meta/version');
     msg.value = '同步设置已保存，服务器计划任务即时生效';
-    if (versionInfo.value.autoCheckUpdate) await detectUpdate();
   } catch (e) { msg.value = e.message; }
   finally { savingUpd.value = false; }
 }
