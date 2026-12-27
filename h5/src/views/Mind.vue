@@ -9,7 +9,7 @@
       <button v-for="t in tabs" :key="t.k" class="chip" :class="{ active: tab === t.k }" @click="switchTab(t.k)">{{ t.ico }} {{ t.name }}</button>
     </div>
 
-    <!-- 六牌问心：第一组六张默想一张，取牌后亮出同属六爻卦牌、意象呼应的五张迷惑性卦牌 -->
+    <!-- 六牌问心：第一组六张默想一张，取牌后亮出同家族 J/Q/K 的五张牌（具体牌面零重合） -->
     <template v-if="tab === 'mindcard'">
       <DramaRitual
         :acts="mindActs"
@@ -24,10 +24,10 @@
         <template #stage="{ act, index }">
           <template v-if="index === 1">
             <div class="dr-cards">
-              <div v-for="(c, i) in mindFirst" :key="c.no" class="dr-card" :style="{ '--d': (i * .06) + 's' }">
+              <div v-for="(c, i) in mindFirst" :key="c.no" class="dr-card" :class="{ red: c.red }" :style="{ '--d': (i * .06) + 's' }">
                 <span class="dr-card-no">第 {{ c.no }} 张</span>
-                <span class="dr-card-glyph">{{ c.sym }}</span>
-                <span class="dr-card-name">{{ c.name }}</span>
+                <span class="dr-card-rank">{{ c.rank }}</span>
+                <span class="dr-card-suit">{{ c.suit }}</span>
               </div>
             </div>
             <p class="dr-notice">不要用鼠标点击它 · 只需在心里记住它</p>
@@ -40,10 +40,10 @@
 
           <template v-else-if="index === 3">
             <div class="dr-cards dr-cards-five">
-              <div v-for="(c, i) in mindSecond" :key="c.no" class="dr-card fx-pop" :style="{ '--d': (i * .08) + 's' }">
+              <div v-for="(c, i) in mindSecond" :key="c.no" class="dr-card fx-pop" :class="{ red: c.red }" :style="{ '--d': (i * .08) + 's' }">
                 <span class="dr-card-no">第 {{ c.no }} 张</span>
-                <span class="dr-card-glyph">{{ c.sym }}</span>
-                <span class="dr-card-name">{{ c.name }}</span>
+                <span class="dr-card-rank">{{ c.rank }}</span>
+                <span class="dr-card-suit">{{ c.suit }}</span>
               </div>
             </div>
             <p class="dr-notice">这五张里，已没有你默想的那一张</p>
@@ -76,16 +76,16 @@
 import { ref } from 'vue';
 import DramaRitual from '../components/DramaRitual.vue';
 import ForceChoose from '../components/mind/ForceChoose.vue';
-import { TAIJI, HEXA_CARDS } from '../config/symbols.js';
+import { TAIJI, POKER_CARDS } from '../config/symbols.js';
 
 const tabs = [
   { k: 'mindcard', name: '六牌问心', ico: '🎭' },
   { k: 'force', name: '一念强迫', ico: '🎯' },
 ];
 const CN_NO = ['一', '二', '三', '四', '五', '六'];
-// 两组同属六爻卦牌、意象呼应且具体牌面零重合，默想任意一张都不会出现在第二组
-const mindFirst = HEXA_CARDS.first.map((c, i) => ({ no: CN_NO[i], ...c }));
-const mindSecond = HEXA_CARDS.second.map((c, i) => ({ no: CN_NO[i], ...c }));
+// 两组同为 J/Q/K 且花色交错，具体牌面零重合，默想任意一张都不会出现在第二组
+const mindFirst = POKER_CARDS.first.map((c, i) => ({ no: CN_NO[i], ...c }));
+const mindSecond = POKER_CARDS.second.map((c, i) => ({ no: CN_NO[i], ...c }));
 const mindActs = [
   { title: '入场 · 起幕', line: '稍候，我将引你入一场心念之局……', curtain: '起幕' },
   { title: '六牌列阵', line: '眼前六牌，默想其中一张', sub: '默默的想，不要用手指点它，但要记住它', curtain: '列阵' },

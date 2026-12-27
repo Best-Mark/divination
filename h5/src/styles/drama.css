@@ -172,7 +172,7 @@
 .dr-next { min-width: 172px; letter-spacing: 1px; }
 .dr-hint { font-size: 11px; color: var(--ink-2); margin-top: 6px; letter-spacing: .5px; }
 
-/* 六牌问心：两组六爻卦牌，牌面样式一致以留迷惑性 */
+/* 六牌问心：两组扑克牌，牌面样式一致以留迷惑性 */
 .dr-cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -181,13 +181,14 @@
 }
 .dr-card {
   position: relative;
-  min-height: 96px;
-  border-radius: 9px;
-  border: 1px solid rgba(154, 123, 79, .5);
-  background: linear-gradient(165deg, var(--paper), var(--paper-2));
-  box-shadow: var(--shadow), inset 0 0 0 2px rgba(154, 123, 79, .12);
+  min-height: 110px;
+  border-radius: 8px;
+  border: 1px solid rgba(154, 123, 79, .55);
+  background: linear-gradient(160deg, #fffdf8, var(--paper-2));
+  box-shadow: var(--shadow), inset 0 0 0 3px rgba(255, 255, 255, .8), inset 0 0 0 4px rgba(154, 123, 79, .16);
+  color: var(--ink);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 3px;
+  gap: 1px;
   animation: drRise .5s both;
   animation-delay: var(--d, 0s);
 }
@@ -195,17 +196,18 @@
   content: '';
   position: absolute;
   top: 4px; left: 4px; right: 4px; bottom: 4px;
-  border: 1px solid rgba(154, 123, 79, .28);
-  border-radius: 5px;
+  border: 1px solid rgba(154, 123, 79, .22);
+  border-radius: 4px;
   pointer-events: none;
 }
-.dr-card-glyph { font-size: 28px; color: var(--accent); line-height: 1.2; }
-.dr-card-name { font-family: var(--font-gu); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
-.dr-card-no { font-size: 10px; color: var(--gold); letter-spacing: 1px; }
+.dr-card-rank { font-family: var(--font-gu); font-size: 32px; font-weight: 700; line-height: 1.1; }
+.dr-card-suit { font-size: 22px; line-height: 1.15; }
+.dr-card.red { color: var(--accent); }
+.dr-card-no { position: absolute; top: 7px; left: 8px; font-size: 10px; color: var(--gold); letter-spacing: 1px; }
 .dr-cards-five { display: flex; flex-wrap: wrap; justify-content: center; }
 .dr-cards-five .dr-card { flex: 0 0 calc((100% - 18px) / 3); }
 html[data-color-theme="zhiming-dark"] .dr-card {
-  background: linear-gradient(165deg, #2c1c17, #241612);
+  background: linear-gradient(160deg, #2c1c17, #241612);
 }
 
 /* 揭晓框与提示 */
@@ -341,8 +343,9 @@ html[data-color-theme="zhiming-dark"] .drama-rite {
 }
 @media (max-width: 420px) {
   .dr-title { font-size: 18px; letter-spacing: 2px; }
-  .dr-card { min-height: 84px; }
-  .dr-card-glyph { font-size: 24px; }
+  .dr-card { min-height: 98px; }
+  .dr-card-rank { font-size: 27px; }
+  .dr-card-suit { font-size: 19px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

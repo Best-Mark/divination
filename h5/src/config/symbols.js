@@ -115,24 +115,35 @@ export const YUE_XIANG = ['朔', '蛾眉', '上弦', '盈凸', '望', '亏凸', 
 /** 黄道十二宫符号 */
 export const XING_ZUO = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
 
-/** 六十四卦选牌：六牌问心两组迷惑性卦牌，符号家族一致、具体牌面零重合 */
-export const HEXA_CARDS = {
+/** 六牌问心牌面真相源：沿用魔术.PPs 原稿两组扑克牌，点数花色同家族、具体牌面零重合 */
+export const POKER_CARDS = {
   first: [
-    { sym: '䷀', name: '乾为天' },
-    { sym: '䷹', name: '兑为泽' },
-    { sym: '䷝', name: '离为火' },
-    { sym: '䷲', name: '震为雷' },
-    { sym: '䷸', name: '巽为风' },
-    { sym: '䷜', name: '坎为水' },
+    { rank: 'K', suit: '♥', red: true },
+    { rank: 'J', suit: '♣', red: false },
+    { rank: 'K', suit: '♠', red: false },
+    { rank: 'Q', suit: '♦', red: true },
+    { rank: 'Q', suit: '♣', red: false },
+    { rank: 'J', suit: '♦', red: true },
   ],
   second: [
-    { sym: '䷡', name: '雷天大壮' },
-    { sym: '䷢', name: '火地晋' },
-    { sym: '䷤', name: '风火家人' },
-    { sym: '䷦', name: '水山蹇' },
-    { sym: '䷪', name: '泽天夬' },
+    { rank: 'Q', suit: '♥', red: true },
+    { rank: 'K', suit: '♣', red: false },
+    { rank: 'J', suit: '♥', red: true },
+    { rank: 'Q', suit: '♠', red: false },
+    { rank: 'K', suit: '♦', red: true },
   ],
 };
+
+/** 一念强迫牌面：六张正面各异，背面统一为「红桃 A · 归心」 */
+export const FORCE_CARDS = [
+  { rank: 'A', suit: '♠', red: false },
+  { rank: 'K', suit: '♥', red: true },
+  { rank: 'Q', suit: '♣', red: false },
+  { rank: 'J', suit: '♦', red: true },
+  { rank: '10', suit: '♠', red: false },
+  { rank: '9', suit: '♥', red: true },
+];
+export const FORCE_SEAL = { rank: 'A', suit: '♥', red: true, label: '归心' };
 
 /** 心法弹层「符号一览」分组：按门类列出，不铺到测算页 */
 export const SYMBOL_GROUPS = [
