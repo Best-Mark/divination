@@ -39,12 +39,6 @@
       <template v-if="index === 3">
         <div class="row" style="margin-top:12px">
           <button class="btn fx-tap" style="flex:1" @click="act = 0">再来一局</button>
-          <button class="btn ghost sm" style="width:100%;margin-top:8px" @click="secret = !secret">
-            {{ secret ? '收起数理说明' : '机关在哪里？' }}
-          </button>
-        </div>
-        <div v-if="secret" class="dr-secret">
-          数学锁定：设两位数为 10a + b，减去十位与个位之和 (a + b)，得 9a，必定是 9 的倍数。阵中凡是 9 的倍数都配同一枚「☯ 归心」，且每行错列排布，让这些格子分散在各方而不显于行列，于是看似随手一指，其实早已被算术锁死。
         </div>
       </template>
     </template>
@@ -76,7 +70,6 @@ for (let row = 0; row < 11; row++) {
   }
 }
 const act = ref(0);
-const secret = ref(false);
 </script>
 <style scoped>
 .ml-formula { font-size: 62px; color: var(--gold); line-height: 1.3; }

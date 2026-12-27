@@ -53,7 +53,6 @@
             <div class="dr-reveal-box fx-pop">
               <div style="font-size:30px;line-height:1.4;color:var(--accent)">{{ TAIJI }}</div>
               <b>你的那一张，已不在局中</b>
-              <div class="muted" style="margin-top:6px">不管你默想的是先前六张里的哪一张，它都不会出现在这五张里。</div>
             </div>
             <p class="dr-notice" style="margin-top:10px">问道先问心，心诚方为正 · 此局只留一刻「被看穿」的戏趣</p>
           </template>
@@ -64,12 +63,6 @@
             <div class="row" style="margin-top:12px">
               <button class="btn fx-tap" style="flex:1" @click="resetMindCard">再演一次</button>
               <button class="btn primary fx-tap" style="flex:1" @click="switchTab('force')">换个玩法：一念强迫</button>
-            </div>
-            <button class="btn ghost sm" style="width:100%;margin-top:8px" @click="mindSecret = !mindSecret">
-              {{ mindSecret ? '收起机关说明' : '戏法是怎么变的？' }}
-            </button>
-            <div v-if="mindSecret" class="dr-secret">
-              第一次展示的六张，与「取走一张」后剩下的五张，本是两组完全不重合的牌。你全程只盯着自己默想的那一张，不会去逐一比对其余五张是否已换；一旦发现剩下的牌里没有它，便像是心事被看穿了。此为趣味心理互动，并非读心或预测。
             </div>
           </template>
         </template>
@@ -189,7 +182,6 @@ const mindActs = [
 ];
 const tab = ref('mindcard');
 const mindAct = ref(0);
-const mindSecret = ref(false);
 const castStep = ref(0);
 const veilPlaying = ref(false);
 const revealCast = ref(null);
@@ -207,7 +199,6 @@ function confettiStyle(i) {
 }
 function resetMindCard() {
   mindAct.value = 0;
-  mindSecret.value = false;
 }
 function switchTab(k) {
   tab.value = k; castStep.value = 0;

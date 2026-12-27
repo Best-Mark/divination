@@ -229,11 +229,6 @@
   animation: drRise .55s both;
 }
 .dr-reveal-box b { font-family: var(--font-gu); font-size: 17px; color: var(--accent); letter-spacing: 2px; }
-.dr-secret {
-  margin-top: 10px; text-align: left;
-  font-size: 12px; line-height: 1.75; color: var(--ink-2);
-  border-top: 1px dashed var(--line); padding-top: 8px;
-}
 
 /* 玄夜鎏金主题适配 */
 html[data-color-theme="zhiming-dark"] .drama-rite {

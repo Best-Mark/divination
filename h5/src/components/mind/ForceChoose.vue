@@ -59,12 +59,6 @@
       <template v-if="index === 3">
         <div class="row" style="margin-top:12px">
           <button class="btn fx-tap" style="flex:1" @click="reset">再来一局</button>
-          <button class="btn ghost sm" style="width:100%;margin-top:8px" @click="secret = !secret">
-            {{ secret ? '收起手法说明' : '这是怎么做到的？' }}
-          </button>
-        </div>
-        <div v-if="secret" class="dr-secret">
-          心理强迫（Force）：筹码正面刻着六样不同卦象，背面却全是同一枚「归心印」。倒计时与「快些、别细想」把选择压进一瞬，让人把「我亲手挑的」误当成「我挑中了唯一」。选择是真的，结果却是被道具与节奏悄悄定死的。
         </div>
       </template>
     </template>
@@ -86,7 +80,6 @@ const act = ref(0);
 const picked = ref(-1);
 const countdown = ref(5);
 const flipReady = ref(false);
-const secret = ref(false);
 const pickedChip = computed(() => chips[Math.max(0, picked.value)]);
 
 let tickTimer = null;
@@ -110,7 +103,6 @@ function reset() {
   picked.value = -1;
   countdown.value = 5;
   flipReady.value = false;
-  secret.value = false;
 }
 watch(act, (a) => {
   stopTimers();
