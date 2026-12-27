@@ -1,0 +1,367 @@
+// 运行态持久化：JSON 文件 + 自愈（缺文件自动建、损坏文件自动回写、脏字段回落默认、写入原子替换）
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { encrypt, decrypt, maskInputSummary } from '../compliance/privacy.js';
+import { DISCLAIMER_LINE } from '../compliance/guard.js';
+
+const DATA_DIR = process.env.DIVINATION_DATA_DIR || path.resolve(process.cwd(), 'data');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+const DEFAULT_CONFIG = {
+  freeQuota: 10,
+  advancedEnabled: true,
+  channel: 'default',
+  disclaimerVersion: 'v1',
+  disclaimer: DISCLAIMER_LINE,
+  banwordsEnabled: true,
+  extraBanwords: [],
+  // 呈现管理（后台配置，网页端生效；小程序沿用自身原生样式）
+  uiLanguage: 'simplified', // simplified | traditional
+  uiFont: 'default',        // default | song | kai | hei | li
+  colorTheme: 'default',    // default | zhiming-dark | zhiming-light
+  retroEnabled: false,      // 复古呈现开关
+  // 自动更新：空=使用项目内 updates/ 发布目录；可配置远程版本清单 URL
+  updateSourceUrl: '',
+  autoCheckUpdate: true,
+  // 微信公众号网页授权登录（AppSecret 只写不读，绝不回传明文）
+  wxLoginEnabled: false,
+  wxAppId: '',
+  wxAppSecret: '',
+  wxAppSecretFingerprint: '',
+  wxCallbackPath: '/api/auth/wechat/callback',
+  wxScope: 'snsapi_userinfo',
+  // 微信内静默自动登录（snsapi_base）+ 普通浏览器公众号扫码登录（OAuth 票据桥）
+  wxAutoLogin: false,
+  wxQrLogin: true,
+  // 本地手机号 / 邮箱验证码快捷登录：local=本地生成验证码并回显（单机自足），gateway=预留真实短信/邮件网关
+  localLoginEnabled: true,
+  localPhoneEnabled: true,
+  localEmailEnabled: true,
+  localCodeMode: 'local',
+};
+const UI_LANGUAGES = new Set(['simplified', 'traditional']);
+const UI_FONTS = new Set(['default', 'song', 'kai', 'hei', 'li']);
+const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light']);
+const FILE_DEFAULTS = {
+  'config.json': () => ({ ...DEFAULT_CONFIG }),
+  'records.json': () => [],
+  'stats.json': () => ({ visits: 0, moduleCounts: {}, banwordHits: [] }),
+  'content.json': () => ({ hexagrams: {}, yaos: {}, templates: {}, versions: [] }),
+  'users.json': () => ({ users: [], sessions: [], codes: [] }),
+  'version.json': () => ({ version: '1.0.0', updatedAt: '', releaseNotes: '', history: [] }),
+  'update-state.json': () => ({ status: 'idle', percent: 0, message: '', from: '', to: '', at: '', error: '' }),
+  'wx-states.json': () => ({ states: [], tickets: [] }),
+};
+const healLogs = [];
+const MAX_HEAL_LOG = 50;
+
+/** 记录一次服务端自愈或异常事件（限频保护，绝不抛错） */
+export function logSelfHeal({ kind = 'storage', file = '', action = '', message = '' } = {}) {
+  try {
+    const last = healLogs[healLogs.length - 1];
+    const sig = `${kind}|${file}|${action}|${message}`;
+    if (last && last.sig === sig && Date.now() - last.ts < 3000) return;
+    healLogs.push({ at: new Date().toISOString(), kind, file, action, message, sig, ts: Date.now() });
+    if (healLogs.length > MAX_HEAL_LOG) healLogs.splice(0, healLogs.length - MAX_HEAL_LOG);
+  } catch {}
+}
+
+function sanitizePresentation(cfg) {
+  return {
+    ...cfg,
+    uiLanguage: UI_LANGUAGES.has(cfg.uiLanguage) ? cfg.uiLanguage : DEFAULT_CONFIG.uiLanguage,
+    uiFont: UI_FONTS.has(cfg.uiFont) ? cfg.uiFont : DEFAULT_CONFIG.uiFont,
+    colorTheme: UI_COLOR_THEMES.has(cfg.colorTheme) ? cfg.colorTheme : DEFAULT_CONFIG.colorTheme,
+    retroEnabled: typeof cfg.retroEnabled === 'boolean'
+      ? cfg.retroEnabled
+      : (cfg.retroEnabled === 1 || cfg.retroEnabled === '1' || cfg.retroEnabled === 'true'),
+  };
+}
+
+/** 按文件类型归一化结构：返回清洗后对象及是否发生变更 */
+function normalizeJson(name, data) {
+  const def = FILE_DEFAULTS[name];
+  if (!def) return { value: data, changed: false };
+  if (name === 'config.json') {
+    const merged = sanitizePresentation({ ...DEFAULT_CONFIG, ...data });
+    const clean = {
+      ...merged,
+      freeQuota: Number.isFinite(Number(merged.freeQuota)) && Number(merged.freeQuota) >= 0 ? Number(merged.freeQuota) : DEFAULT_CONFIG.freeQuota,
+      advancedEnabled: typeof merged.advancedEnabled === 'boolean' ? merged.advancedEnabled : DEFAULT_CONFIG.advancedEnabled,
+      banwordsEnabled: typeof merged.banwordsEnabled === 'boolean' ? merged.banwordsEnabled : DEFAULT_CONFIG.banwordsEnabled,
+      extraBanwords: Array.isArray(merged.extraBanwords) ? merged.extraBanwords.map(String) : [],
+      channel: typeof merged.channel === 'string' ? merged.channel : DEFAULT_CONFIG.channel,
+      disclaimer: typeof merged.disclaimer === 'string' ? merged.disclaimer : DEFAULT_CONFIG.disclaimer,
+      disclaimerVersion: typeof merged.disclaimerVersion === 'string' ? merged.disclaimerVersion : DEFAULT_CONFIG.disclaimerVersion,
+      updateSourceUrl: typeof merged.updateSourceUrl === 'string' ? merged.updateSourceUrl : '',
+      autoCheckUpdate: typeof merged.autoCheckUpdate === 'boolean' ? merged.autoCheckUpdate : DEFAULT_CONFIG.autoCheckUpdate,
+      wxLoginEnabled: typeof merged.wxLoginEnabled === 'boolean' ? merged.wxLoginEnabled : DEFAULT_CONFIG.wxLoginEnabled,
+      wxAppId: typeof merged.wxAppId === 'string' ? merged.wxAppId.trim() : '',
+      wxAppSecret: typeof merged.wxAppSecret === 'string' ? merged.wxAppSecret : '',
+      wxAppSecretFingerprint: typeof merged.wxAppSecretFingerprint === 'string' ? merged.wxAppSecretFingerprint : '',
+      wxCallbackPath: typeof merged.wxCallbackPath === 'string' && merged.wxCallbackPath.startsWith('/')
+        ? merged.wxCallbackPath : DEFAULT_CONFIG.wxCallbackPath,
+      wxScope: merged.wxScope === 'snsapi_base' ? 'snsapi_base' : 'snsapi_userinfo',
+      wxAutoLogin: typeof merged.wxAutoLogin === 'boolean' ? merged.wxAutoLogin : DEFAULT_CONFIG.wxAutoLogin,
+      wxQrLogin: typeof merged.wxQrLogin === 'boolean' ? merged.wxQrLogin : DEFAULT_CONFIG.wxQrLogin,
+      localLoginEnabled: typeof merged.localLoginEnabled === 'boolean' ? merged.localLoginEnabled : DEFAULT_CONFIG.localLoginEnabled,
+      localPhoneEnabled: typeof merged.localPhoneEnabled === 'boolean' ? merged.localPhoneEnabled : DEFAULT_CONFIG.localPhoneEnabled,
+      localEmailEnabled: typeof merged.localEmailEnabled === 'boolean' ? merged.localEmailEnabled : DEFAULT_CONFIG.localEmailEnabled,
+      localCodeMode: merged.localCodeMode === 'gateway' ? 'gateway' : 'local',
+    };
+    return { value: clean, changed: JSON.stringify(clean) !== JSON.stringify(data) };
+  }
+  if (name === 'records.json') {
+    const clean = Array.isArray(data) ? data.filter(r => r && typeof r === 'object' && r.id) : [];
+    return { value: clean, changed: !Array.isArray(data) || clean.length !== data.length };
+  }
+  if (name === 'stats.json') {
+    const clean = {
+      visits: Number.isFinite(Number(data.visits)) && Number(data.visits) >= 0 ? Math.floor(Number(data.visits)) : 0,
+      moduleCounts: data.moduleCounts && typeof data.moduleCounts === 'object' && !Array.isArray(data.moduleCounts) ? data.moduleCounts : {},
+      banwordHits: Array.isArray(data.banwordHits) ? data.banwordHits : [],
+    };
+    return { value: clean, changed: JSON.stringify(clean) !== JSON.stringify(data) };
+  }
+  if (name === 'content.json') {
+    const clean = {
+      hexagrams: data.hexagrams && typeof data.hexagrams === 'object' && !Array.isArray(data.hexagrams) ? data.hexagrams : {},
+      yaos: data.yaos && typeof data.yaos === 'object' && !Array.isArray(data.yaos) ? data.yaos : {},
+      templates: data.templates && typeof data.templates === 'object' && !Array.isArray(data.templates) ? data.templates : {},
+      versions: Array.isArray(data.versions) ? data.versions : [],
+    };
+    return { value: clean, changed: JSON.stringify(clean) !== JSON.stringify(data) };
+  }
+  if (name === 'users.json') {
+    const clean = {
+      users: Array.isArray(data.users) ? data.users.filter(u => u && typeof u === 'object' && u.id) : [],
+      sessions: Array.isArray(data.sessions) ? data.sessions.filter(s => s && typeof s === 'object' && s.tokenHash) : [],
+      codes: Array.isArray(data.codes) ? data.codes.filter(c => c && typeof c === 'object' && c.target && c.codeHash) : [],
+    };
+    return { value: clean, changed: !Array.isArray(data.users) || !Array.isArray(data.sessions) || !Array.isArray(data.codes)
+      || clean.users.length !== data.users.length || clean.sessions.length !== data.sessions.length || clean.codes.length !== data.codes.length };
+  }
+  if (name === 'version.json') {
+    const clean = {
+      version: typeof data.version === 'string' && data.version ? data.version : '1.0.0',
+      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
+      releaseNotes: typeof data.releaseNotes === 'string' ? data.releaseNotes : '',
+      history: Array.isArray(data.history) ? data.history : [],
+    };
+    return { value: clean, changed: JSON.stringify(clean) !== JSON.stringify(data) };
+  }
+  if (name === 'update-state.json') {
+    const clean = {
+      status: typeof data.status === 'string' ? data.status : 'idle',
+      percent: Number.isFinite(Number(data.percent)) ? Math.max(0, Math.min(100, Number(data.percent))) : 0,
+      message: typeof data.message === 'string' ? data.message : '',
+      from: typeof data.from === 'string' ? data.from : '',
+      to: typeof data.to === 'string' ? data.to : '',
+      at: typeof data.at === 'string' ? data.at : '',
+      error: typeof data.error === 'string' ? data.error : '',
+    };
+    return { value: clean, changed: JSON.stringify(clean) !== JSON.stringify(data) };
+  }
+  if (name === 'wx-states.json') {
+    const clean = {
+      states: Array.isArray(data.states) ? data.states.filter(s => s && typeof s === 'object' && s.state) : [],
+      tickets: Array.isArray(data.tickets) ? data.tickets.filter(t => t && typeof t === 'object' && typeof t.ticket === 'string') : [],
+    };
+    return { value: clean, changed: !Array.isArray(data.states) || !Array.isArray(data.tickets)
+      || clean.states.length !== data.states.length || clean.tickets.length !== data.tickets.length };
+  }
+  return { value: data, changed: false };
+}
+
+function readJson(name, fallback, silent = false) {
+  const file = path.join(DATA_DIR, name);
+  const def = FILE_DEFAULTS[name] ? FILE_DEFAULTS[name]() : fallback;
+  try {
+    if (!fs.existsSync(file)) {
+      writeJson(name, def);
+      if (!silent) logSelfHeal({ kind: 'init', file: name, action: '自动建立缺省数据文件' });
+      return structuredClone(def);
+    }
+    const raw = fs.readFileSync(file, 'utf8');
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') throw new Error('根节点非对象');
+    const { value, changed } = normalizeJson(name, data);
+    if (changed) {
+      writeJson(name, value);
+      if (!silent) logSelfHeal({ kind: 'storage', file: name, action: '结构自愈并回写修复' });
+    }
+    return value;
+  } catch (e) {
+    // 文件损坏：以默认结构重建，绝不让坏文件拖垮服务
+    try {
+      writeJson(name, def);
+      if (!silent) logSelfHeal({ kind: 'storage', file: name, action: '损坏文件已自动重建', message: String(e?.message || e) });
+    } catch (writeErr) {
+      if (!silent) logSelfHeal({ kind: 'storage', file: name, action: '重建失败，运行态回落内存默认', message: String(writeErr?.message || writeErr) });
+    }
+    return structuredClone(def);
+  }
+}
+
+function writeJson(name, data) {
+  const file = path.join(DATA_DIR, name);
+  const tmp = file + '.tmp';
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch {}
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+      fs.renameSync(tmp, file);
+      logSelfHeal({ kind: 'storage', file: name, action: '原子写入重试成功', message: String(e?.message || e) });
+    } catch (retryErr) {
+      logSelfHeal({ kind: 'storage', file: name, action: '持久化失败', message: String(retryErr?.message || retryErr) });
+      throw retryErr;
+    }
+  }
+}
+
+/** 启动即幂等自检修复：逐个校验运行态文件 */
+export function selfHeal() {
+  const before = healLogs.length;
+  for (const name of Object.keys(FILE_DEFAULTS)) readJson(name, FILE_DEFAULTS[name]());
+  const repaired = healLogs.slice(before)
+    .filter(x => x.kind !== 'init')
+    .map(({ at, file, action, message }) => ({ at, file, action, message }));
+  return { ok: true, repaired, status: selfHealStatus() };
+}
+
+export function selfHealStatus() {
+  return {
+    ok: true,
+    files: Object.keys(FILE_DEFAULTS).map(name => ({ name, exists: fs.existsSync(path.join(DATA_DIR, name)) })),
+    repairs: healLogs.filter(x => x.kind !== 'init').length,
+    recent: healLogs.slice(-8).reverse().map(({ at, kind, file, action, message }) => ({ at, kind, file, action, message })),
+  };
+}
+
+export function getRawConfig() {
+  return sanitizePresentation({ ...DEFAULT_CONFIG, ...readJson('config.json', DEFAULT_CONFIG) });
+}
+export function getConfig() {
+  const cfg = getRawConfig();
+  const secret = cfg.wxAppSecret || '';
+  delete cfg.wxAppSecret;
+  return {
+    ...cfg,
+    wxAppSecretSet: !!secret,
+    wxAppSecretFingerprint: secret ? (cfg.wxAppSecretFingerprint || crypto.createHash('sha256').update(secret).digest('hex').slice(0, 10)) : '',
+  };
+}
+/** 敏感配置只写不读：空值/掩码绝不覆盖库中旧值，__CLEAR__ 显式清除 */
+export function updateConfig(patch) {
+  const cfg = getRawConfig();
+  const p = patch && typeof patch === 'object' ? patch : {};
+  const next = sanitizePresentation({ ...cfg, ...p, updatedAt: new Date().toISOString() });
+  delete next.wxAppSecretSet;
+  const incoming = p.wxAppSecret;
+  if (incoming === '__CLEAR__') {
+    next.wxAppSecret = '';
+    next.wxAppSecretFingerprint = '';
+  } else if (typeof incoming === 'string' && incoming.trim() && !/^\*+$/.test(incoming.trim())) {
+    next.wxAppSecret = incoming.trim();
+    next.wxAppSecretFingerprint = crypto.createHash('sha256').update(next.wxAppSecret).digest('hex').slice(0, 10);
+  } else {
+    next.wxAppSecret = cfg.wxAppSecret || '';
+    next.wxAppSecretFingerprint = cfg.wxAppSecretFingerprint || '';
+  }
+  writeJson('config.json', next);
+  return getConfig();
+}
+export function getSecret(key) {
+  return getRawConfig()[key] || '';
+}
+
+export function addRecord({ userId = 'guest', module, input, result, interpretVersion = '' }) {
+  const records = readJson('records.json', []);
+  const rec = {
+    id: crypto.randomUUID(),
+    userId: String(userId),
+    module: String(module),
+    inputSummaryEncrypted: encrypt(maskInputSummary(module, input)),
+    resultSnapshot: result,
+    interpretVersion,
+    createdAt: new Date().toISOString(),
+    synced: userId !== 'guest',
+  };
+  records.unshift(rec);
+  writeJson('records.json', records.slice(0, 5000));
+  return { id: rec.id, module: rec.module, inputSummary: decrypt(rec.inputSummaryEncrypted), createdAt: rec.createdAt, synced: rec.synced };
+}
+
+export function listRecords({ userId = 'guest', module, from, to, limit = 50 } = {}) {
+  let records = readJson('records.json', []);
+  records = records.filter(r => r.userId === String(userId));
+  if (module) records = records.filter(r => r.module === module);
+  if (from) records = records.filter(r => r.createdAt >= from);
+  if (to) records = records.filter(r => r.createdAt <= to);
+  return records.slice(0, Math.min(Number(limit) || 50, 500)).map(r => ({
+    id: r.id, module: r.module,
+    inputSummary: decrypt(r.inputSummaryEncrypted),
+    resultSnapshot: r.resultSnapshot,
+    interpretVersion: r.interpretVersion,
+    createdAt: r.createdAt, synced: r.synced,
+  }));
+}
+
+export function deleteRecord({ userId = 'guest', id }) {
+  const records = readJson('records.json', []);
+  const next = records.filter(r => !(r.id === id && r.userId === String(userId)));
+  const removed = next.length !== records.length;
+  writeJson('records.json', next);
+  return removed;
+}
+
+export function clearRecords({ userId = 'guest' }) {
+  const records = readJson('records.json', []);
+  const next = records.filter(r => r.userId !== String(userId));
+  writeJson('records.json', next);
+  return records.length - next.length;
+}
+
+export function logVisit(module) {
+  const stats = readJson('stats.json', { visits: 0, moduleCounts: {}, banwordHits: [] });
+  stats.visits += 1;
+  stats.moduleCounts[module] = (stats.moduleCounts[module] || 0) + 1;
+  writeJson('stats.json', stats);
+}
+
+export function logBanwordHits(hits) {
+  if (!hits || !hits.length) return;
+  const stats = readJson('stats.json', { visits: 0, moduleCounts: {}, banwordHits: [] });
+  stats.banwordHits.push(...hits.map(h => ({ ...h, at: new Date().toISOString() })));
+  stats.banwordHits = stats.banwordHits.slice(-1000);
+  writeJson('stats.json', stats);
+}
+
+export function getStats() {
+  return readJson('stats.json', { visits: 0, moduleCounts: {}, banwordHits: [] });
+}
+
+// 后台内容覆盖：按卦/按爻/按模板保存文稿与版本留痕
+export function getContentOverrides() {
+  return readJson('content.json', { hexagrams: {}, yaos: {}, templates: {}, versions: [] });
+}
+export function saveContentOverride({ kind, key, text }) {
+  const data = getContentOverrides();
+  if (!['hexagrams', 'yaos', 'templates'].includes(kind)) throw new Error('无效内容类型');
+  data[kind][key] = String(text || '');
+  data.versions.push({ kind, key, at: new Date().toISOString(), length: String(text || '').length });
+  data.versions = data.versions.slice(-500);
+  writeJson('content.json', data);
+  return data;
+}
+
+// 供用户系统与自动更新模块共享的持久化入口（同样享受自愈与原子写入）
+export const readData = readJson;
+export const writeData = writeJson;
+
+// 模块加载时即执行一次幂等自检
+selfHeal();

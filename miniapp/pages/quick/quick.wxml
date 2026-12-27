@@ -1,0 +1,92 @@
+<view class="page">
+  <view class="disclaimer">{{disclaimer}}</view>
+  <view class="page-title">{{title}}</view>
+
+  <block wx:if="{{module==='meihua'}}">
+    <view class="card">
+      <view class="field"><label>起卦方式</label><view class="row">
+        <view wx:for="{{mhMethods}}" wx:key="v" class="chip {{mfMethod===item.v?'active':''}}" data-val="{{item.v}}" data-field="mfMethod" bindtap="setChoice">{{item.l}}</view>
+      </view></view>
+      <view wx:if="{{mfMethod==='number'}}" class="field"><label>数字（逗号分隔）</label><input class="input" value="{{mfNumbers}}" data-field="mfNumbers" bindinput="onInput" /></view>
+      <view wx:elif="{{mfMethod==='strokes'}}" class="field"><label>汉字</label><input class="input" value="{{mfText}}" data-field="mfText" bindinput="onInput" /></view>
+      <view wx:else class="tip">按当前时间起卦（年月日时）。</view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="run">起卦并查看解读</button>
+    </view>
+    <block wx:if="{{data.ben}}">
+      <view class="card"><view>本卦 <text style="font-weight:700">{{data.ben.name}}</text> · 互卦 <text style="font-weight:700">{{data.hu.name}}</text> · 变卦 <text style="font-weight:700">{{data.bian.name}}</text></view>
+        <view class="tip">{{data.tiYongRelation}}</view>
+      </view>
+      <view class="sec">七层解读</view>
+      <view wx:for="{{data.layers}}" wx:key="key" class="layer"><view class="layer-hd">{{item.title}}</view><view class="layer-bd">{{item.content}}</view></view>
+    </block>
+  </block>
+
+  <block wx:elif="{{module==='number'}}">
+    <view class="card">
+      <view class="field"><label>号码类型</label><view class="row">
+        <view wx:for="{{numTypes}}" wx:key="v" class="chip {{numType===item.v?'active':''}}" data-val="{{item.v}}" data-field="numType" bindtap="setChoice">{{item.l}}</view>
+      </view></view>
+      <view class="field"><label>号码</label><input class="input" value="{{number}}" data-field="number" bindinput="onInput" /></view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="run">开始测评</button>
+    </view>
+    <block wx:if="{{data.segments}}">
+      <view class="card" style="text-align:center"><view class="score"><b>{{data.score}}</b><text class="muted">{{data.tier}}</text></view><view class="muted">{{data.scoreNote}} · {{data.display}}</view></view>
+      <view class="card"><view class="sec" style="margin-top:0">分段拆解</view><view class="row"><text wx:for="{{data.segments}}" wx:key="pair" class="tag">{{item.pair}}·{{item.field}}</text></view></view>
+      <view class="tip">{{data.traditionalNote}}</view>
+    </block>
+  </block>
+
+  <block wx:elif="{{module==='zodiac'}}">
+    <view class="card">
+      <view class="field"><label>关系类型</label><view class="row">
+        <view wx:for="{{relations}}" wx:key="v" class="chip {{relation===item.v?'active':''}}" data-val="{{item.v}}" data-field="relation" bindtap="setChoice">{{item.l}}</view>
+      </view></view>
+      <view class="field"><label>甲方出生月 / 日</label><view class="row"><input class="input" style="width:45%" type="number" value="{{aMonth}}" data-field="aMonth" bindinput="onInput" placeholder="月" /><input class="input" style="width:45%" type="number" value="{{aDay}}" data-field="aDay" bindinput="onInput" placeholder="日" /></view></view>
+      <view class="field"><label>乙方出生月 / 日</label><view class="row"><input class="input" style="width:45%" type="number" value="{{bMonth}}" data-field="bMonth" bindinput="onInput" placeholder="月" /><input class="input" style="width:45%" type="number" value="{{bDay}}" data-field="bDay" bindinput="onInput" placeholder="日" /></view></view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="run">查看配对参考</button>
+    </view>
+    <block wx:if="{{data.signA}}">
+      <view class="card" style="text-align:center"><view class="score"><b>{{data.score}}</b><text class="muted">{{data.tier}}</text></view><view class="muted">{{data.signA.name}} × {{data.signB.name}} · {{data.scoreNote}}</view></view>
+      <view class="card"><view class="sec" style="margin-top:0">契合点</view><view>{{data.fit}}</view><view class="sec">易摩擦点</view><view>{{data.friction}}</view><view class="sec">相处建议</view><view>{{data.advice}}</view></view>
+      <view class="tip warn">{{data.tail}}</view>
+    </block>
+  </block>
+
+  <block wx:elif="{{module==='shengxiao'}}">
+    <view class="card">
+      <view class="field"><label>出生年份</label><input class="input" type="number" value="{{birthYear}}" data-field="birthYear" bindinput="onInput" /></view>
+      <picker mode="selector" range="{{animals}}" value="{{animalIndex}}" bindchange="pickAnimal">
+        <view class="field"><label>或直接选属相</label><view class="input">{{animal || '选择属相'}} ▾</view></view>
+      </picker>
+      <view class="field"><label>查看年份</label><input class="input" type="number" value="{{year}}" data-field="year" bindinput="onInput" /></view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="run">查看流年提示</button>
+    </view>
+    <block wx:if="{{data.tips}}">
+      <view class="card"><view class="sec" style="margin-top:0">{{data.zodiac}} · {{data.year}}（{{data.yearGanzhi}}）</view>
+        <view wx:for="{{data.relations}}" wx:key="type" class="tip">{{item.type}}：{{item.detail}}</view>
+      </view>
+      <view class="card"><view class="sec" style="margin-top:0">四维行为建议</view>
+        <view class="yao-row"><text style="min-width:80rpx">事业</text><text>{{data.tips.career}}</text></view>
+        <view class="yao-row"><text style="min-width:80rpx">财运</text><text>{{data.tips.wealth}}</text></view>
+        <view class="yao-row"><text style="min-width:80rpx">感情</text><text>{{data.tips.love}}</text></view>
+        <view class="yao-row"><text style="min-width:80rpx">健康</text><text>{{data.tips.health}}</text></view>
+      </view>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view class="card">
+      <view class="field"><label>脸部九宫分区</label><view class="row">
+        <view wx:for="{{face}}" wx:key="*this" class="chip {{area===item?'active':''}}" data-val="{{item}}" data-field="area" bindtap="setChoice">{{item}}</view>
+      </view></view>
+      <view class="field"><label>身体部位</label><view class="row">
+        <view wx:for="{{body}}" wx:key="*this" class="chip {{part===item?'active':''}}" data-val="{{item}}" data-field="part" bindtap="setChoice">{{item}}</view>
+      </view></view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="run">查看民间说法</button>
+    </view>
+    <block wx:if="{{data.text}}">
+      <view class="card"><text class="tag">{{data.attribute}}</text><view style="margin-top:12rpx">{{data.text}}</view><view class="muted" style="margin-top:10rpx">出处：{{data.source}}</view></view>
+      <view class="tip warn">{{data.healthTail}}</view>
+    </block>
+  </block>
+</view>

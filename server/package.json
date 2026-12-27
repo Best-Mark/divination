@@ -1,0 +1,14 @@
+{
+  "name": "divination-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "周易易学线上工具 - 纯函数排盘引擎与内容库",
+  "scripts": {
+    "start": "node src/app.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

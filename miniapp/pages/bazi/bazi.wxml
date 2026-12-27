@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="disclaimer">{{disclaimer}}</view>
+  <view class="page-title">生辰八字排盘</view>
+  <view class="card">
+    <picker mode="selector" range="{{calendars}}" value="{{calendarIndex}}" bindchange="onCalendar">
+      <view class="field"><label>历法</label><view class="input">{{calendars[calendarIndex]}} ▾</view></view>
+    </picker>
+    <view class="field"><label>出生日期</label><picker mode="date" value="{{date}}" bindchange="onDate"><view class="input">{{date}} ▾</view></picker></view>
+    <view class="field"><label>出生小时（0–23）</label><input class="input" type="number" value="{{hour}}" disabled="{{hourUnknown}}" bindinput="onHour" /></view>
+    <view class="row" style="margin-bottom:20rpx"><view class="chip {{hourUnknown?'active':''}}" bindtap="toggleUnknown">时辰不详</view></view>
+    <picker mode="selector" range="{{genders}}" value="{{genderIndex}}" bindchange="onGender">
+      <view class="field"><label>性别</label><view class="input">{{genders[genderIndex]}} ▾</view></view>
+    </picker>
+    <view class="field"><label>出生地经度（选填，真太阳时校正）</label><input class="input" type="digit" value="{{longitude}}" bindinput="onLong" placeholder="如 116.4" /></view>
+    <button class="btn primary block" disabled="{{loading}}" bindtap="run">{{loading?'排盘中…':'开始排盘'}}</button>
+  </view>
+
+  <block wx:if="{{data}}">
+    <view wx:if="{{data.note}}" class="tip warn">{{data.note}}</view>
+    <view class="card">
+      <view class="muted">四柱：{{pillarsText}}</view>
+      <view class="muted">{{data.shichen}} · {{data.solar.adjusted?'已按经度校正（真太阳时 '+data.solar.shiftMinutes+' 分）':'未做经度校正'}}</view>
+      <view wx:for="{{data.pillars}}" wx:key="key" class="yao-row">
+        <text style="min-width:80rpx;font-weight:700">{{item.gan}}{{item.zhi}}</text>
+        <text class="muted">{{item.shishen}} · {{item.nayin}}</text>
+      </view>
+    </view>
+    <view class="card">
+      <view class="sec" style="margin-top:0">五行分布</view>
+      <view wx:for="{{wuxingRows}}" wx:key="wx" class="yao-row">
+        <text style="min-width:60rpx">{{item.wx}}</text><text>{{item.count}} · {{item.pct}}%</text>
+      </view>
+    </view>
+    <view class="card">
+      <view class="sec" style="margin-top:0">大运（{{data.dayun.direction}} · {{data.dayun.startAge}} 岁起运）</view>
+      <view wx:for="{{data.dayun.steps}}" wx:key="order" class="yao-row">
+        <text>{{item.startAge}}–{{item.endAge}}岁</text><text style="font-weight:700">{{item.gan}}{{item.zhi}}</text><text class="muted">{{item.shishen}}</text>
+      </view>
+    </view>
+    <view class="card">
+      <view class="sec" style="margin-top:0">传统注解栏</view>
+      <view>{{data.traditionalNote}}</view>
+    </view>
+  </block>
+</view>

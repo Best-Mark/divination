@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/liuyao/liuyao",
+    "pages/bazi/bazi",
+    "pages/naming/naming",
+    "pages/quick/quick",
+    "pages/hexagrams/hexagrams",
+    "pages/records/records"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f6f1e7",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "周易易学工具",
+    "backgroundColor": "#f6f1e7",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#6b6257",
+    "selectedColor": "#a63a2a",
+    "backgroundColor": "#fbf8f1",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/hexagrams/hexagrams", "text": "文库" },
+      { "pagePath": "pages/records/records", "text": "历史" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

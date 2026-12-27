@@ -1,0 +1,204 @@
+/* 知命玄金配色方案（借鉴 ZhiMing 双态配色，独立实现，不复制其源码）
+ * 玄夜鎏金：深棕黑 / 暗紫黑 + 鎏金 + 朱漆 + 象牙字
+ * 素卷描金：宣纸米白 + 古铜金 + 朱砂
+ * 兼容约束：不用 inset 简写、不用 color-mix，老 WebView 安全降级
+ */
+
+/* ---------- 玄夜鎏金 ---------- */
+html[data-color-theme="zhiming-dark"] {
+  --paper: #160f0d;
+  --paper-2: #241612;
+  --ink: #f2e4c8;
+  --ink-2: #c7b393;
+  --line: #5a402c;
+  --accent: #c04734;
+  --accent-soft: #3d1c16;
+  --gold: #d9b86e;
+  --ok: #7fc398;
+  --warn: #e0b466;
+  --weak: #e07d68;
+  --ok-bg: #1c2e24;
+  --mid-bg: #332616;
+  --weak-bg: #3a1d18;
+  --shadow: 0 4px 18px rgba(0, 0, 0, .36);
+  --zm-paper: #160f0d;
+  --zm-bronze: #d9b86e;
+  --zm-vermilion: #c04734;
+  --zm-gold: #d9b86e;
+  --zm-purple: #211628;
+  --ma-line: #d9b86e;
+  --ma-red: #c04734;
+  background-color: #160f0d;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(217, 184, 110, .10), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(217, 184, 110, .025) 0px, rgba(217, 184, 110, .025) 1px, transparent 1px, transparent 28px);
+}
+html[data-color-theme="zhiming-dark"] body {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-color-theme="zhiming-dark"] .card {
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(217, 184, 110, .10);
+}
+html[data-color-theme="zhiming-dark"] .card::before,
+html[data-color-theme="zhiming-dark"] .card::after {
+  border-color: rgba(217, 184, 110, .45);
+}
+html[data-color-theme="zhiming-dark"] .input,
+html[data-color-theme="zhiming-dark"] .textarea,
+html[data-color-theme="zhiming-dark"] .select,
+html[data-color-theme="zhiming-dark"] .chip,
+html[data-color-theme="zhiming-dark"] .dual-gua .gua-col {
+  background: #2c1c17;
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-color-theme="zhiming-dark"] .btn.primary,
+html[data-color-theme="zhiming-dark"] .chip.active {
+  background: var(--accent);
+  color: #fff4e2;
+  border-color: var(--gold);
+}
+html[data-color-theme="zhiming-dark"] .brand-seal {
+  color: #fff4e2;
+  box-shadow: inset 0 0 0 2px rgba(255, 244, 226, .28), 0 0 0 1px var(--gold);
+}
+html[data-color-theme="zhiming-dark"] .tip.warn {
+  background: #332313;
+  border-color: #7d5c2e;
+  color: #e8c78a;
+}
+html[data-color-theme="zhiming-dark"] .tip.avoid,
+html[data-color-theme="zhiming-dark"] .error-box {
+  background: #3a1a16;
+  border-color: #8e3d30;
+  color: #f0b3a4;
+}
+html[data-color-theme="zhiming-dark"] .commend-top .commend-tag {
+  background: #3d1c16;
+  color: #f0b3a4;
+  border-color: #8e3d30;
+}
+html[data-color-theme="zhiming-dark"] .commend-mid .commend-tag {
+  border-color: #7d5c2e;
+}
+html[data-color-theme="zhiming-dark"] .desktop-side {
+  background: #1b110e;
+  border-right: 1px solid var(--line);
+}
+html[data-color-theme="zhiming-dark"] .desktop-top {
+  background: #241612;
+}
+html[data-color-theme="zhiming-dark"] .zm-scroll-rule { color: var(--gold); }
+html[data-color-theme="zhiming-dark"] .zm-scroll-rule::before,
+html[data-color-theme="zhiming-dark"] .zm-scroll-rule::after { background: rgba(217, 184, 110, .38); }
+html[data-color-theme="zhiming-dark"] .zm-scroll-head::before { border-color: rgba(217, 184, 110, .28); }
+html[data-color-theme="zhiming-dark"] .zm-scroll-head::after { border-color: rgba(192, 71, 52, .28); }
+html[data-color-theme="zhiming-dark"] .zm-bead { color: var(--ink); }
+html[data-color-theme="zhiming-dark"] .zm-node em { background: var(--paper-2); border-color: var(--gold); }
+html[data-color-theme="zhiming-dark"] .zm-arch {
+  background: linear-gradient(180deg, #33203a 0%, #211628 45%, #170d0b 100%);
+  border-color: var(--gold);
+  color: #f3e3c4;
+  box-shadow: inset 0 0 0 3px rgba(217, 184, 110, .18), 0 4px 14px rgba(0, 0, 0, .28);
+}
+html[data-color-theme="zhiming-dark"] .zm-arch .fx-badge {
+  background: rgba(217, 184, 110, .16);
+  border-color: rgba(217, 184, 110, .45);
+  color: #f3e3c4;
+}
+html[data-color-theme="zhiming-dark"] .fx-stage {
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(217, 184, 110, .05) 0px, rgba(217, 184, 110, .05) 1px, transparent 1px, transparent 30px),
+    radial-gradient(circle 110px at 50% 50%, rgba(192, 71, 52, .14), transparent 70%),
+    radial-gradient(circle at 50% 35%, #2b1a15 0%, #1f1310 62%, #160f0d 100%);
+}
+html[data-color-theme="zhiming-dark"] .deck {
+  background: radial-gradient(circle at 50% 50%, rgba(217, 184, 110, .09), transparent 70%);
+}
+
+/* ---------- 素卷描金 ---------- */
+html[data-color-theme="zhiming-light"] {
+  --paper: #f6f2e8;
+  --paper-2: #fbf7ee;
+  --ink: #211c18;
+  --ink-2: #736654;
+  --line: #ddd0b6;
+  --accent: #a83226;
+  --accent-soft: #f4e5db;
+  --gold: #a88446;
+  --ok: #3f7a56;
+  --warn: #a87628;
+  --weak: #a83226;
+  --ok-bg: #e8f0e7;
+  --mid-bg: #f8eed8;
+  --weak-bg: #f6e6e1;
+  --radius: 9px;
+  --shadow: 0 3px 14px rgba(63, 44, 24, .07);
+  --zm-paper: #f6f2e8;
+  --zm-ink: #211c18;
+  --zm-bronze: #a88446;
+  --zm-vermilion: #a83226;
+  --zm-gold: #cfa55b;
+  --zm-purple: #25182c;
+  --ma-line: #a88446;
+  --ma-red: #a83226;
+  background-color: #f6f2e8;
+  background-image:
+    radial-gradient(circle at 18% 10%, rgba(168, 132, 70, .10), transparent 45%),
+    radial-gradient(circle at 86% 74%, rgba(168, 50, 38, .05), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(168, 132, 70, .03) 0px, rgba(168, 132, 70, .03) 1px, transparent 1px, transparent 28px);
+}
+html[data-color-theme="zhiming-light"] body {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-color-theme="zhiming-light"] .card {
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(168, 132, 70, .12);
+}
+html[data-color-theme="zhiming-light"] .card::before,
+html[data-color-theme="zhiming-light"] .card::after {
+  border-color: rgba(168, 132, 70, .55);
+}
+html[data-color-theme="zhiming-light"] .desktop-side {
+  background: #efe8d8;
+}
+/* 素卷下的塔罗拱门牌：象牙米白 + 双金线，贴近知命牌面 */
+html[data-color-theme="zhiming-light"] .zm-arch {
+  background: linear-gradient(180deg, #fbf5e6 0%, #f3e7ce 100%);
+  border-color: var(--gold);
+  color: #2c211a;
+  box-shadow: inset 0 0 0 3px rgba(168, 132, 70, .22), 0 4px 14px rgba(63, 44, 24, .12);
+}
+html[data-color-theme="zhiming-light"] .zm-arch .fx-badge {
+  background: rgba(168, 132, 70, .14);
+  border-color: rgba(168, 132, 70, .45);
+  color: #6b4d24;
+}
+html[data-color-theme="zhiming-light"] .zm-arch .muted {
+  color: #6d5c46;
+}
+
+/* 后台呈现预览：与全站同一组配色变量 */
+.pres-preview[data-color-theme="zhiming-dark"] {
+  --paper: #160f0d;
+  --paper-2: #241612;
+  --ink: #f2e4c8;
+  --ink-2: #c7b393;
+  --line: #5a402c;
+  --accent: #c04734;
+  --accent-soft: #3d1c16;
+  --gold: #d9b86e;
+  background: #160f0d;
+}
+.pres-preview[data-color-theme="zhiming-light"] {
+  --paper: #f6f2e8;
+  --paper-2: #fbf7ee;
+  --ink: #211c18;
+  --ink-2: #736654;
+  --line: #ddd0b6;
+  --accent: #a83226;
+  --accent-soft: #f4e5db;
+  --gold: #a88446;
+  background: #f6f2e8;
+}

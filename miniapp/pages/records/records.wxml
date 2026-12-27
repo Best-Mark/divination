@@ -1,0 +1,11 @@
+<view class="page">
+  <view class="disclaimer">{{disclaimer}}</view>
+  <view class="page-title">历史记录</view>
+  <view class="row" style="margin-bottom:16rpx"><button class="btn" bindtap="load">刷新</button><button class="btn" bindtap="clearAll">一键清空</button></view>
+  <view wx:for="{{records}}" wx:key="id" class="card">
+    <view style="display:flex;justify-content:space-between"><text style="font-weight:700">{{item.module}}</text><text class="muted">{{item.createdAt}}</text></view>
+    <view class="muted" style="margin:8rpx 0">输入摘要：{{item.inputSummary}}</view>
+    <button class="btn sm" data-id="{{item.id}}" bindtap="remove">删除</button>
+  </view>
+  <view wx:if="{{!records.length && loaded}}" class="muted" style="text-align:center;padding:40rpx">暂无记录</view>
+</view>

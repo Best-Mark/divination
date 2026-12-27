@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="disclaimer">{{disclaimer}}</view>
+  <view class="page-title">六十四卦文库</view>
+  <view class="card"><input class="input" value="{{q}}" bindinput="onInput" bindconfirm="loadList" placeholder="按卦名、卦辞或关键词检索" /><button class="btn block" style="margin-top:12rpx" bindtap="loadList">检索</button></view>
+  <view class="card">
+    <view wx:for="{{list}}" wx:key="order" class="yao-row" data-order="{{item.order}}" bindtap="open">
+      <text style="min-width:40rpx;font-weight:700">{{item.order}}</text>
+      <text style="font-size:32rpx">{{item.symbol}}</text>
+      <text style="font-weight:700">{{item.fullName}}</text>
+      <text class="muted">{{item.baihua}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{detail}}" class="card" style="position:fixed;left:0;right:0;bottom:0;top:80rpx;z-index:100;overflow-y:auto;border-radius:0">
+    <view style="display:flex;justify-content:space-between;align-items:center"><text style="font-weight:700;font-size:32rpx">{{detail.order}}. {{detail.fullName}}</text><button class="btn sm" bindtap="close">关闭</button></view>
+    <view style="font-size:44rpx;text-align:center;margin:16rpx 0">{{detail.symbol}}</view>
+    <view class="sec">卦辞</view><view>{{detail.ci}}</view>
+    <view class="sec">彖传</view><view>{{detail.tuan}}</view>
+    <view class="sec">象传</view><view>{{detail.xiang}}</view>
+    <view class="sec">白话参考</view><view>{{detail.baihua}}</view>
+    <view class="sec">六爻原文</view>
+    <view wx:for="{{detail.yaos}}" wx:key="yaoIndex" class="yao-row"><text style="font-weight:700">{{item.yaoIndex}}爻</text><text>{{item.text}}</text></view>
+  </view>
+</view>

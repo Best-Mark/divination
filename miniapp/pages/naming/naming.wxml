@@ -1,0 +1,55 @@
+<view class="page">
+  <view class="disclaimer">{{disclaimer}}</view>
+  <view class="page-title">{{tab==='generate'?'起名':'姓名分析'}}</view>
+  <view class="row" style="margin-bottom:20rpx">
+    <view class="chip {{tab==='generate'?'active':''}}" data-tab="generate" bindtap="setTab">起名候选</view>
+    <view class="chip {{tab==='analyze'?'active':''}}" data-tab="analyze" bindtap="setTab">姓名分析</view>
+  </view>
+
+  <block wx:if="{{tab==='generate'}}">
+    <view class="card">
+      <view class="field"><label>姓氏</label><input class="input" value="{{surname}}" data-field="surname" bindinput="onInput" /></view>
+      <view class="field"><label>性别</label><view class="row">
+        <view wx:for="{{['男','女','中性']}}" wx:key="*this" class="chip {{gender===item?'active':''}}" data-val="{{item}}" bindtap="setGender">{{item}}</view>
+      </view></view>
+      <view class="field"><label>字数</label><view class="row">
+        <view class="chip {{charCount===1?'active':''}}" data-val="1" bindtap="setCharCount">单字名</view>
+        <view class="chip {{charCount===2?'active':''}}" data-val="2" bindtap="setCharCount">双字名</view>
+      </view></view>
+      <picker mode="selector" range="{{styles}}" value="{{styleIndex}}" bindchange="onStyle">
+        <view class="field"><label>风格偏好</label><view class="input">{{styles[styleIndex]}} ▾</view></view>
+      </picker>
+      <view class="field"><label>避讳不用字</label><input class="input" value="{{avoidChars}}" data-field="avoidChars" bindinput="onInput" placeholder="逗号分隔" /></view>
+      <view class="field"><label>期望寓意</label><input class="input" value="{{keywords}}" data-field="keywords" bindinput="onInput" placeholder="如 智慧,清雅" /></view>
+      <view class="field"><label>生辰（选填）</label><picker mode="date" value="{{date}}" bindchange="onInput" data-field="date"><view class="input">{{date || '选择日期'}} ▾</view></picker></view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="gen">{{loading?'生成中…':'生成候选名'}}</button>
+    </view>
+    <view wx:if="{{genData}}" class="sec">候选名（{{genData.count}} 个）</view>
+    <view wx:for="{{genData.candidates}}" wx:key="name" class="card">
+      <view style="display:flex;justify-content:space-between"><text style="font-size:36rpx;font-weight:700">{{item.name}}</text><text class="tag {{item.tier==='偏吉'?'ok':(item.tier==='偏弱'?'weak':'mid')}}">{{item.tier}}</text></view>
+      <view class="muted">{{item.pinyin}} · {{item.scoreNote}} · 重名率 {{item.duplicateRateEstimate}}</view>
+      <view style="margin-top:10rpx;font-size:25rpx">{{item.basis}}</view>
+      <view class="muted" style="margin-top:8rpx">音韵：{{item.phonetic.note}}</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="card">
+      <view class="field"><label>姓名</label><input class="input" value="{{name}}" data-field="name" bindinput="onInput" /></view>
+      <view class="field"><label>出生日期（选填）</label><picker mode="date" value="{{birthDate}}" bindchange="onInput" data-field="birthDate"><view class="input">{{birthDate || '选择日期'}} ▾</view></picker></view>
+      <button class="btn primary block" disabled="{{loading}}" bindtap="analyze">{{loading?'分析中…':'开始分析'}}</button>
+    </view>
+    <block wx:if="{{anData}}">
+      <view class="card" style="text-align:center"><view class="score"><b>{{anData.totalScore}}</b><text class="muted">{{anData.totalTier}}</text></view><view class="muted">{{anData.scoreNote}}</view></view>
+      <view class="card"><view class="sec" style="margin-top:0">五项维度</view>
+        <view wx:for="{{anData.dimensions}}" wx:key="key" class="yao-row"><text style="min-width:160rpx;font-weight:700">{{item.title}}</text><text>{{item.score===null?'未提供':item.score+' 分'}} {{item.tier||''}}</text></view>
+      </view>
+      <view class="card"><view class="sec" style="margin-top:0">优化建议（可替换字）</view>
+        <view class="muted">{{anData.optimization.reason}}</view>
+        <view class="row" style="margin-top:12rpx">
+          <view wx:for="{{anData.optimization.replacements}}" wx:key="char" class="chip" data-ch="{{item.char}}" bindtap="applyReplace">{{item.char}} · {{item.wuxing}} · {{item.strokes}}画</view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,440 @@
+<template>
+  <div class="page page-admin">
+    <div class="page-title">后台管理</div>
+    <div class="row" style="margin-bottom:12px">
+      <button v-for="t in tabs" :key="t.k" class="chip" :class="{ active: tab === t.k }" @click="tab = t.k; loadTab(t.k)">{{ t.l }}</button>
+    </div>
+
+    <!-- 数据看板 -->
+    <template v-if="tab === 'overview'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">核心指标</div>
+        <div class="grid-menu" style="grid-template-columns:repeat(2,1fr)">
+          <div class="menu-item"><span class="nm">{{ overview.visits || 0 }}</span><span class="ds">累计访问量</span></div>
+          <div class="menu-item"><span class="nm">{{ overview.shareRate || 0 }}%</span><span class="ds">海报/分享率</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">各模块使用频次</div>
+        <div v-for="(v, k) in overview.moduleCounts || {}" :key="k" class="yao-row"><b style="flex:1">{{ k }}</b><span>{{ v }}</span></div>
+        <div v-if="!Object.keys(overview.moduleCounts || {}).length" class="muted">暂无数据</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">禁用语命中记录</div>
+        <div class="muted">命中总数：{{ overview.banwordHitCount || 0 }}（发布前抽检命中数须为 0）</div>
+        <div v-for="(h, i) in overview.recentBanwordHits || []" :key="i" class="muted" style="font-size:12px">{{ h.at }} {{ h.word || '命中 ' + h.count + ' 次' }}</div>
+      </div>
+    </template>
+
+    <!-- 内容编辑器 -->
+    <template v-else-if="tab === 'content'">
+      <div class="card">
+        <div class="field"><label>内容类型</label><BottomSelect v-model="contentForm.kind" label="内容类型" :options="[{value:'hexagrams',label:'卦辞文稿'},{value:'yaos',label:'爻辞文稿'},{value:'templates',label:'措辞模板'}]" /></div>
+        <div class="field"><label>条目键（如卦序 1、爻 1-1、L2）</label><input v-model="contentForm.key" class="input" placeholder="如 1 / 1-1 / L2" /></div>
+        <div class="field"><label>文稿内容</label><textarea v-model="contentForm.text" class="textarea" style="min-height:100px"></textarea></div>
+        <button class="btn primary block" @click="saveContent">保存草稿并留痕</button>
+        <div class="tip">支持按卦、按爻逐条录入与校对，保存即记录版本留痕。</div>
+      </div>
+      <div class="card"><div class="section-title" style="margin-top:0">版本留痕（最近 {{ contentData.versions?.length || 0 }} 条）</div>
+        <div v-for="(v, i) in (contentData.versions || []).slice().reverse().slice(0,10)" :key="i" class="muted" style="font-size:12px">{{ v.at.slice(0,19).replace('T',' ') }} · {{ v.kind }} · {{ v.key }} · {{ v.length }}字</div>
+      </div>
+    </template>
+
+    <!-- 禁用语审核 -->
+    <template v-else-if="tab === 'banwords'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">内置禁用语表（{{ banwords.builtin?.length || 0 }} 条）</div>
+        <div class="row"><span v-for="b in banwords.builtin || []" :key="b.word" class="tag weak">{{ b.word }} → {{ b.replacement }}</span></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">自定义追加词表（逗号分隔）</div>
+        <textarea v-model="extraBanwords" class="textarea"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" @click="saveBanwords">保存词表</button>
+          <button class="btn" @click="checkSample">抽检示例文案</button>
+        </div>
+        <div v-if="checkResult" class="tip">{{ checkResult }}</div>
+      </div>
+    </template>
+
+    <!-- 配置管理 -->
+    <template v-else-if="tab === 'config'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">呈现管理</div>
+        <div class="field"><label>语言管理（简繁）</label><div class="row">
+          <button v-for="o in LANG_OPTIONS" :key="o.value" class="chip" :class="{ active: cfg.uiLanguage === o.value }" @click="cfg.uiLanguage = o.value">{{ o.label }}</button>
+        </div></div>
+        <div class="field"><label>字体管理</label>
+          <BottomSelect v-model="cfg.uiFont" label="字体管理" :options="FONT_OPTIONS" />
+        </div>
+        <div class="field"><label>配色方案</label><div class="row">
+          <button v-for="o in COLOR_THEME_OPTIONS" :key="o.value" class="chip" :class="{ active: cfg.colorTheme === o.value }" @click="cfg.colorTheme = o.value">{{ o.label }}</button>
+        </div></div>
+        <div class="field"><label>复古呈现</label><div class="row">
+          <button class="chip" :class="{ active: cfg.retroEnabled }" @click="cfg.retroEnabled = true">开启</button>
+          <button class="chip" :class="{ active: !cfg.retroEnabled }" @click="cfg.retroEnabled = false">关闭</button>
+        </div></div>
+        <div class="pres-preview" data-notrad :data-font="cfg.uiFont" :data-color-theme="cfg.colorTheme" :class="{ 'retro-preview': cfg.retroEnabled }">
+          <div class="pres-preview-title">{{ previewTitle }}</div>
+          <div class="card" style="margin:0;padding:10px">
+            <div class="page-title" style="margin:0 0 6px;font-size:16px">六爻算尽天下事</div>
+            <div class="muted" style="font-size:12px">{{ previewText }}</div>
+          </div>
+        </div>
+        <div class="tip">保存后立即生效，作用于网页端；小程序沿用原生呈现。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">基础配置</div>
+        <div class="field"><label>免费额度</label><input v-model.number="cfg.freeQuota" type="number" class="input" /></div>
+        <div class="field"><label>渠道标识</label><input v-model="cfg.channel" class="input" /></div>
+        <div class="field"><label>免责文案版本</label><input v-model="cfg.disclaimerVersion" class="input" /></div>
+        <div class="field"><label>免责文案</label><textarea v-model="cfg.disclaimer" class="textarea"></textarea></div>
+        <div class="field"><label>进阶内容开关</label><div class="row">
+          <button class="chip" :class="{ active: cfg.advancedEnabled }" @click="cfg.advancedEnabled = true">开启</button>
+          <button class="chip" :class="{ active: !cfg.advancedEnabled }" @click="cfg.advancedEnabled = false">关闭</button>
+        </div></div>
+        <button class="btn primary block" @click="saveConfig">保存配置</button>
+      </div>
+    </template>
+    <!-- 微信公众号 -->
+    <template v-else-if="tab === 'wechat'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">微信公众号参数</div>
+        <div class="field"><label>启用微信登录</label><div class="row">
+          <button class="chip" :class="{ active: wxForm.wxLoginEnabled }" @click="wxForm.wxLoginEnabled = true">开启</button>
+          <button class="chip" :class="{ active: !wxForm.wxLoginEnabled }" @click="wxForm.wxLoginEnabled = false">关闭</button>
+        </div></div>
+        <div class="field"><label>AppID</label><input v-model="wxForm.wxAppId" class="input" placeholder="wx 开头的公众号 AppID" /></div>
+        <div class="field"><label>AppSecret</label><input v-model="wxForm.wxAppSecret" class="input" type="password" autocomplete="new-password" :placeholder="wxSecretPlaceholder" /></div>
+        <div class="field"><label>授权回调路径</label><input v-model="wxForm.wxCallbackPath" class="input" placeholder="/api/auth/wechat/callback" /></div>
+        <div class="field"><label>授权作用域</label><div class="row">
+          <button class="chip" :class="{ active: wxForm.wxScope === 'snsapi_userinfo' }" @click="wxForm.wxScope = 'snsapi_userinfo'">获取昵称（snsapi_userinfo）</button>
+          <button class="chip" :class="{ active: wxForm.wxScope === 'snsapi_base' }" @click="wxForm.wxScope = 'snsapi_base'">静默授权（snsapi_base）</button>
+        </div></div>
+        <div class="field"><label>微信内自动登录</label><div class="row">
+          <button class="chip" :class="{ active: wxForm.wxAutoLogin }" @click="wxForm.wxAutoLogin = true">开启</button>
+          <button class="chip" :class="{ active: !wxForm.wxAutoLogin }" @click="wxForm.wxAutoLogin = false">关闭</button>
+        </div></div>
+        <div class="field"><label>浏览器扫码登录</label><div class="row">
+          <button class="chip" :class="{ active: wxForm.wxQrLogin }" @click="wxForm.wxQrLogin = true">开启</button>
+          <button class="chip" :class="{ active: !wxForm.wxQrLogin }" @click="wxForm.wxQrLogin = false">关闭</button>
+        </div></div>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <button class="btn primary" :disabled="savingWx" @click="saveWxConfig">{{ savingWx ? '保存中…' : '保存公众号配置' }}</button>
+          <button v-if="wxStatus.appSecretSet" class="btn ghost" :disabled="savingWx" @click="clearWxSecret">清除 AppSecret</button>
+        </div>
+        <div class="tip">回调地址由当前站点域名自动推导：{{ wxStatus.callbackUrl || '—' }}。请在微信公众平台配置网页授权域名为当前站点域名，并将服务器 IP 加入白名单；AppSecret 仅写入保存，不回显明文。微信内自动登录使用 snsapi_base 静默授权，不弹确认页，主动退出后不再自动登录；浏览器扫码登录通过公众号 OAuth 一次性票据完成，无需微信开放平台网站应用。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">当前状态</div>
+        <div class="muted">登录开关：{{ wxStatus.enabled ? '已开启' : '未开启' }} · 参数就绪：{{ wxStatus.ready ? '是' : '否' }}</div>
+        <div class="muted">AppID：{{ wxStatus.appId || '未配置' }} · AppSecret：{{ wxStatus.appSecretSet ? '已配置（指纹 ' + wxStatus.appSecretFingerprint + '）' : '未配置' }}</div>
+        <div class="muted">回调路径：{{ wxStatus.callbackPath }} · 授权作用域：{{ wxStatus.scope }} · 微信内自动登录：{{ wxStatus.autoLoginEnabled ? '已开启' : '未开启' }} · 浏览器扫码登录：{{ wxStatus.qrLoginEnabled ? '已开启' : '未开启' }}</div>
+      </div>
+    </template>
+    <!-- 本地快捷登录 -->
+    <template v-else-if="tab === 'login'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">本地手机号 / 邮箱验证码登录</div>
+        <div class="field"><label>启用本地验证码登录</label><div class="row">
+          <button class="chip" :class="{ active: loginForm.localLoginEnabled }" @click="loginForm.localLoginEnabled = true">开启</button>
+          <button class="chip" :class="{ active: !loginForm.localLoginEnabled }" @click="loginForm.localLoginEnabled = false">关闭</button>
+        </div></div>
+        <div class="field"><label>手机号登录</label><div class="row">
+          <button class="chip" :class="{ active: loginForm.localPhoneEnabled }" @click="loginForm.localPhoneEnabled = true">开启</button>
+          <button class="chip" :class="{ active: !loginForm.localPhoneEnabled }" @click="loginForm.localPhoneEnabled = false">关闭</button>
+        </div></div>
+        <div class="field"><label>邮箱登录</label><div class="row">
+          <button class="chip" :class="{ active: loginForm.localEmailEnabled }" @click="loginForm.localEmailEnabled = true">开启</button>
+          <button class="chip" :class="{ active: !loginForm.localEmailEnabled }" @click="loginForm.localEmailEnabled = false">关闭</button>
+        </div></div>
+        <div class="field"><label>验证码下发方式</label><div class="row">
+          <button class="chip" :class="{ active: loginForm.localCodeMode === 'local' }" @click="loginForm.localCodeMode = 'local'">本地验证码（页面回显）</button>
+          <button class="chip" :class="{ active: loginForm.localCodeMode === 'gateway' }" @click="loginForm.localCodeMode = 'gateway'">短信 / 邮件网关</button>
+        </div></div>
+        <button class="btn primary block" :disabled="savingLogin" @click="saveLoginConfig">{{ savingLogin ? '保存中…' : '保存快捷登录设置' }}</button>
+        <div class="tip">本地验证码模式无需短信或邮件服务，验证码在登录页回显，适合本地与个人部署；选择网关模式须先接入对应发送通道，否则发送时会明确提示。验证码 5 分钟内有效、一次一用，账号与会话与其他登录方式共用。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">当前登录方式</div>
+        <div class="muted">账号密码：始终可用 · 微信公众号：{{ wxStatus.enabled ? '已开启' : '未开启' }} · 手机号：{{ loginStatus.localLoginEnabled && loginStatus.localPhoneEnabled ? '已开启' : '未开启' }} · 邮箱：{{ loginStatus.localLoginEnabled && loginStatus.localEmailEnabled ? '已开启' : '未开启' }}</div>
+        <div class="muted">验证码下发：{{ loginStatus.localCodeMode === 'gateway' ? '短信 / 邮件网关' : '本地验证码（页面回显）' }}</div>
+      </div>
+    </template>
+    <!-- 自动更新 -->
+    <template v-else-if="tab === 'update'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">版本与检测</div>
+        <div class="upd-versions">
+          <div><span class="muted">当前版本</span><b>V{{ versionInfo.version || '1.0.0' }}</b></div>
+          <div><span class="muted">最新版本</span><b :class="{ newer: updateCheck.hasUpdate }">{{ updateCheck.latest ? 'V' + updateCheck.latest : '待检测' }}</b></div>
+        </div>
+        <div class="muted" style="font-size:12px">更新源：{{ updateCheck.source === 'remote' ? '远程版本清单' : '本地 updates/ 发布目录' }} · 更新文件 {{ updateCheck.files?.length || 0 }} 个</div>
+        <div v-if="updateCheck.releaseNotes" class="tip" style="margin-top:8px">更新说明：{{ updateCheck.releaseNotes }}</div>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <button class="btn primary" :disabled="checkingUpd" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '检测版本号' }}</button>
+          <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '执行中…' : '立即自动更新' }}</button>
+        </div>
+        <div class="tip">更新前自动备份现有文件，逐文件校验指纹，失败自动回滚；完成后刷新页面即可加载新版本。</div>
+      </div>
+      <div class="card" v-if="updateState.status !== 'idle'">
+        <div class="section-title" style="margin-top:0">更新进度</div>
+        <div class="upd-bar"><div class="upd-bar-in" :style="{ width: updateState.percent + '%' }"></div></div>
+        <div class="row" style="justify-content:space-between;font-size:12px;margin-top:6px">
+          <span>{{ updateState.message }}</span><b>{{ updateState.percent }}%</b>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">更新设置</div>
+        <div class="field"><label>自动检测更新</label><div class="row">
+          <button class="chip" :class="{ active: versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = true">开启</button>
+          <button class="chip" :class="{ active: !versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = false">关闭</button>
+        </div></div>
+        <div class="field"><label>远程版本清单 URL（留空使用本地 updates/）</label><input v-model="versionInfo.updateSourceUrl" class="input" placeholder="https://…/manifest.json" /></div>
+        <button class="btn primary block" :disabled="savingUpd" @click="saveUpdateConfig">{{ savingUpd ? '保存中…' : '保存更新设置' }}</button>
+      </div>
+      <div class="card" v-if="versionInfo.history?.length">
+        <div class="section-title" style="margin-top:0">更新历史</div>
+        <div v-for="(h, i) in versionInfo.history" :key="i" class="muted" style="font-size:12px">{{ h.at.slice(0,19).replace('T',' ') }} · V{{ h.from }} → V{{ h.to }} · {{ h.files?.length || 0 }} 个文件</div>
+      </div>
+    </template>
+    <!-- 自愈状态 -->
+    <template v-else-if="tab === 'selfheal'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">运行态自愈</div>
+        <div class="muted">累计修复 {{ serverHeal.repairs || 0 }} 次 · 数据文件 {{ (serverHeal.files || []).filter(f => f.exists).length }}/{{ (serverHeal.files || []).length }} 就绪</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" :disabled="healing" @click="runHealAll">{{ healing ? '正在自检…' : '立即自检修复' }}</button>
+        </div>
+        <div v-if="serverHeal.recent?.length" class="heal-log">
+          <div v-for="(h, i) in serverHeal.recent" :key="i" class="heal-row">{{ h.at.slice(0,19).replace('T',' ') }} · {{ h.file || 'process' }} · {{ h.action }}<span v-if="h.message" class="muted">（{{ h.message }}）</span></div>
+        </div>
+        <div v-else class="tip" style="margin-top:10px">配置文件结构正常，暂无待修复项。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">网页端自愈</div>
+        <div class="muted">捕获 {{ clientHeal.total || 0 }} 次 · 已恢复 {{ clientHeal.recovered || 0 }} 次 · 状态：{{ clientHeal.healthy ? '正常' : '存在待关注异常' }}</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" @click="refreshHeal">刷新状态</button>
+          <button class="btn ghost" @click="clearHeal">清空日志</button>
+        </div>
+        <div v-if="clientHeal.recent?.length" class="heal-log">
+          <div v-for="(h, i) in clientHeal.recent" :key="i" class="heal-row">{{ h.at.slice(0,19).replace('T',' ') }} · {{ h.kind }} · {{ h.action }}<span class="muted">（{{ h.message }}）</span></div>
+        </div>
+      </div>
+    </template>
+    <div v-if="msg" class="tip ok" style="color:var(--ok)">{{ msg }}</div>
+  </div>
+</template>
+<script setup>
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
+import { apiGet, apiPost } from '../utils/api.js';
+import BottomSelect from '../components/BottomSelect.vue';
+import { LANG_OPTIONS, FONT_OPTIONS, COLOR_THEME_OPTIONS, sanitizePresentation } from '../config/presentation.js';
+import { applyPresentation } from '../utils/presentation.js';
+import { toTraditional } from '../utils/trad.js';
+import { runSelfHeal, selfHealStatus, clearHealLog } from '../utils/selfHeal.js';
+import { healStorage } from '../utils/storage.js';
+const tabs = [{k:'overview',l:'数据看板'},{k:'content',l:'内容编辑器'},{k:'banwords',l:'禁用语审核'},{k:'config',l:'配置管理'},{k:'wechat',l:'微信公众号'},{k:'login',l:'快捷登录'},{k:'update',l:'自动更新'},{k:'selfheal',l:'自愈状态'}];
+const tab = ref('overview'), msg = ref(''), healing = ref(false);
+const overview = ref({}), contentData = ref({}), banwords = ref({}), checkResult = ref('');
+const serverHeal = ref({}), clientHeal = ref({});
+const versionInfo = ref({ version: '1.0.0', history: [], autoCheckUpdate: true, updateSourceUrl: '' });
+const updateCheck = ref({}), updateState = ref({ status: 'idle', percent: 0, message: '' });
+const checkingUpd = ref(false), updating = ref(false), savingUpd = ref(false);
+const wxStatus = ref({}), savingWx = ref(false);
+const wxForm = reactive({ wxLoginEnabled: false, wxAppId: '', wxAppSecret: '', wxCallbackPath: '/api/auth/wechat/callback', wxScope: 'snsapi_userinfo', wxAutoLogin: false, wxQrLogin: true });
+const loginStatus = ref({});
+const savingLogin = ref(false);
+const loginForm = reactive({ localLoginEnabled: true, localPhoneEnabled: true, localEmailEnabled: true, localCodeMode: 'local' });
+let pollTimer = null;
+const contentForm = reactive({ kind: 'hexagrams', key: '', text: '' });
+const extraBanwords = ref('');
+const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'default', retroEnabled: false });
+const previewTitle = computed(() => cfg.uiLanguage === 'traditional' ? toTraditional('呈现预览') : '呈现预览');
+const previewText = computed(() => {
+  const sample = '六爻算尽天下事，梅花化解天下苦 · 问道先问心，心诚方为正';
+  return cfg.uiLanguage === 'traditional' ? toTraditional(sample) : sample;
+});
+const wxSecretPlaceholder = computed(() => wxStatus.value.appSecretSet
+  ? `已保存（指纹 ${wxStatus.value.appSecretFingerprint || ''}），留空保持原值，填入新值即覆盖`
+  : '首次填写 AppSecret，保存后不回显明文');
+async function loadTab(k) {
+  try {
+    if (k === 'overview') overview.value = await apiGet('/api/admin/overview');
+    if (k === 'content') contentData.value = await apiGet('/api/admin/content');
+    if (k === 'banwords') { banwords.value = await apiGet('/api/admin/banwords'); extraBanwords.value = (banwords.value.extra || []).join(','); }
+    if (k === 'config') Object.assign(cfg, sanitizePresentation(await apiGet('/api/meta/config')));
+    if (k === 'wechat') await loadWxConfig();
+    if (k === 'login') await loadLoginConfig();
+    if (k === 'update') await loadUpdateInfo();
+    if (k === 'selfheal') await refreshHeal();
+  } catch (e) { msg.value = e.message; }
+}
+async function refreshHeal() {
+  clientHeal.value = selfHealStatus();
+  try { serverHeal.value = await apiGet('/api/meta/self-heal'); }
+  catch (e) { msg.value = e.message; }
+}
+async function runHealAll() {
+  if (healing.value) return;
+  healing.value = true;
+  try {
+    const local = runSelfHeal();
+    const cleaned = healStorage();
+    const remote = await apiPost('/api/meta/self-heal');
+    serverHeal.value = remote.status || remote;
+    clientHeal.value = local.status;
+    msg.value = `自检完成：网页端修复 ${local.repaired.length + cleaned.length} 项，服务端修复 ${remote.repaired?.length || 0} 项`;
+  } catch (e) { msg.value = e.message; }
+  finally { healing.value = false; }
+}
+function clearHeal() {
+  clientHeal.value = clearHealLog();
+  msg.value = '网页端自愈日志已清空';
+}
+async function loadWxConfig() {
+  wxStatus.value = await apiGet('/api/meta/wechat');
+  Object.assign(wxForm, {
+    wxLoginEnabled: !!wxStatus.value.enabled,
+    wxAppId: wxStatus.value.appId || '',
+    wxAppSecret: '',
+    wxCallbackPath: wxStatus.value.callbackPath || '/api/auth/wechat/callback',
+    wxScope: wxStatus.value.scope || 'snsapi_userinfo',
+    wxAutoLogin: !!wxStatus.value.autoLoginEnabled,
+    wxQrLogin: wxStatus.value.qrLoginEnabled !== false,
+  });
+}
+async function saveWxConfig() {
+  if (savingWx.value) return;
+  savingWx.value = true;
+  try {
+    await apiPost('/api/admin/config', { ...wxForm });
+    await loadWxConfig();
+    msg.value = '公众号配置已保存，微信内自动登录与浏览器扫码登录按开关生效';
+  } catch (e) { msg.value = e.message; }
+  finally { savingWx.value = false; }
+}
+async function loadLoginConfig() {
+  const r = await apiGet('/api/meta/login');
+  loginStatus.value = r;
+  Object.assign(loginForm, {
+    localLoginEnabled: !!r.localLoginEnabled,
+    localPhoneEnabled: !!r.localPhoneEnabled,
+    localEmailEnabled: !!r.localEmailEnabled,
+    localCodeMode: r.localCodeMode === 'gateway' ? 'gateway' : 'local',
+  });
+}
+async function saveLoginConfig() {
+  if (savingLogin.value) return;
+  savingLogin.value = true;
+  try {
+    await apiPost('/api/admin/config', { ...loginForm });
+    await loadLoginConfig();
+    msg.value = '快捷登录设置已保存，登录页即时生效';
+  } catch (e) { msg.value = e.message; }
+  finally { savingLogin.value = false; }
+}
+async function clearWxSecret() {
+  if (savingWx.value) return;
+  savingWx.value = true;
+  try {
+    await apiPost('/api/admin/config', { wxAppSecret: '__CLEAR__', wxAppSecretFingerprint: '' });
+    await loadWxConfig();
+    msg.value = 'AppSecret 已清除';
+  } catch (e) { msg.value = e.message; }
+  finally { savingWx.value = false; }
+}
+async function loadUpdateInfo() {
+  versionInfo.value = await apiGet('/api/meta/version');
+  updateState.value = await apiGet('/api/admin/update/status');
+  if (versionInfo.value.autoCheckUpdate) await detectUpdate();
+}
+async function detectUpdate() {
+  if (checkingUpd.value) return;
+  checkingUpd.value = true;
+  try { updateCheck.value = await apiPost('/api/admin/update/check'); }
+  catch (e) { msg.value = e.message; }
+  finally { checkingUpd.value = false; }
+}
+async function applyUpdate() {
+  if (updating.value || !updateCheck.value.hasUpdate) return;
+  updating.value = true;
+  try {
+    const r = await apiPost('/api/admin/update/apply');
+    if (r.started) startPoll();
+    else msg.value = '已启动更新';
+  } catch (e) { updating.value = false; msg.value = e.message; }
+}
+function startPoll() {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const s = await apiGet('/api/admin/update/status');
+      updateState.value = s;
+      if (s.status === 'done' || s.status === 'error') {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        updating.value = false;
+        versionInfo.value = await apiGet('/api/meta/version');
+        await detectUpdate();
+        msg.value = s.status === 'done'
+          ? `更新完成：V${s.from || ''} → V${s.to || ''}，刷新页面加载新版本`
+          : `更新失败：${s.error || '请稍后重试'}`;
+      }
+    } catch (e) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+      updating.value = false;
+      msg.value = e.message;
+    }
+  }, 250);
+}
+async function saveUpdateConfig() {
+  if (savingUpd.value) return;
+  savingUpd.value = true;
+  try {
+    const saved = await apiPost('/api/admin/config', {
+      updateSourceUrl: versionInfo.value.updateSourceUrl || '',
+      autoCheckUpdate: !!versionInfo.value.autoCheckUpdate,
+    });
+    versionInfo.value = await apiGet('/api/meta/version');
+    msg.value = '更新设置已保存' + (saved?.updatedAt ? '' : '');
+    if (versionInfo.value.autoCheckUpdate) await detectUpdate();
+  } catch (e) { msg.value = e.message; }
+  finally { savingUpd.value = false; }
+}
+onUnmounted(() => clearInterval(pollTimer));
+onMounted(() => loadTab('overview'));
+async function saveContent() {
+  contentData.value = await apiPost('/api/admin/content', { ...contentForm });
+  msg.value = '已保存并留痕';
+}
+async function saveBanwords() {
+  await apiPost('/api/admin/banwords', { extraBanwords: extraBanwords.value.split(/[,，]/).map(s => s.trim()).filter(Boolean) });
+  msg.value = '词表已保存';
+}
+async function checkSample() {
+  const r = await apiPost('/api/liuyao/interpret', { lines: [1,1,1,1,1,1], moving: Array(6).fill(false), save: false });
+  checkResult.value = `抽检七层解读：${r.banwordHits} 处禁用语命中，${r.wordCount} 字。`;
+}
+async function saveConfig() {
+  const saved = await apiPost('/api/admin/config', { ...cfg });
+  Object.assign(cfg, sanitizePresentation(saved));
+  applyPresentation(saved);
+  msg.value = '配置已保存，呈现已即时生效';
+}
+</script>
+<style scoped>
+.pres-preview { border: 1px dashed var(--line); border-radius: var(--radius); padding: 10px; margin: 4px 0 10px; background: var(--paper); }
+.pres-preview-title { font-size: 11px; color: var(--ink-2); margin-bottom: 6px; letter-spacing: 1px; }
+.pres-preview .card { box-shadow: none; }
+.heal-log { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; max-height: 220px; overflow: auto; }
+.heal-row { font-size: 12px; line-height: 1.7; padding: 2px 0; word-break: break-word; }
+.upd-versions { display: flex; gap: 24px; margin-bottom: 8px; }
+.upd-versions > div { display: flex; flex-direction: column; gap: 2px; }
+.upd-versions b { font-size: 20px; letter-spacing: .5px; }
+.upd-versions b.newer { color: var(--accent); }
+.upd-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.upd-bar-in { height: 100%; background: linear-gradient(90deg, var(--accent), #d9a441); transition: width .25s ease; }
+</style>

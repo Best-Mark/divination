@@ -1,0 +1,253 @@
+/* 趣味互动动效层：入场 / 洗牌 / 翻牌 / 摇签 / 掐指 / 凝神 / 揭晓 / 撒花
+   仅作用于带 .fx-* 类的元素，尊重 prefers-reduced-motion */
+
+@keyframes fxRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fxPopIn {
+  0% { opacity: 0; transform: scale(.82) translateY(10px); }
+  65% { opacity: 1; transform: scale(1.04) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes fxPulseRing {
+  0% { transform: scale(.85); opacity: .75; }
+  70% { transform: scale(1.18); opacity: .12; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@keyframes fxShuffle {
+  0% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-26px) rotate(-7deg); }
+  50% { transform: translateX(26px) rotate(7deg); }
+  75% { transform: translateX(-14px) rotate(-4deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+@keyframes fxShakeTube {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-11deg) translateY(-3px); }
+  30% { transform: rotate(11deg) translateY(-4px); }
+  45% { transform: rotate(-9deg) translateY(-2px); }
+  60% { transform: rotate(9deg) translateY(-4px); }
+  75% { transform: rotate(-6deg) translateY(-1px); }
+  90% { transform: rotate(5deg) translateY(-2px); }
+}
+@keyframes fxStickOut {
+  0% { transform: translateY(40px) scale(.7); opacity: 0; }
+  60% { transform: translateY(-10px) scale(1.06); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes fxFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes fxGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166,58,42,.28); }
+  50% { box-shadow: 0 0 0 12px rgba(166,58,42,0); }
+}
+@keyframes fxConfetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes fxSpinCoin {
+  0% { transform: rotateY(0) rotateX(0) translateY(0); }
+  50% { transform: rotateY(540deg) rotateX(180deg) translateY(-18px); }
+  100% { transform: rotateY(1080deg) rotateX(360deg) translateY(0); }
+}
+/* 神秘力量 · 呼吸与苏醒：缓慢起伏的光晕，像内息在聚拢 */
+@keyframes fxBreathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(154,123,79,.16), 0 0 14px 0 rgba(166,58,42,.06); }
+  50% { transform: scale(1.035); box-shadow: 0 0 0 3px rgba(154,123,79,.1), 0 0 26px 5px rgba(166,58,42,.14); }
+}
+@keyframes fxBreatheRing {
+  0%, 100% { transform: scale(.96); opacity: .35; }
+  50% { transform: scale(1.06); opacity: .7; }
+}
+@keyframes fxTaijiSpin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+@keyframes fxAwaken {
+  0% { opacity: 0; transform: scale(.55) rotate(-30deg); }
+  60% { opacity: .85; transform: scale(1.12) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+.fx-rise { animation: fxRise .45s both; }
+.fx-pop { animation: fxPopIn .5s cubic-bezier(.22,1.2,.36,1) both; }
+.fx-float { animation: fxFloat 3.2s ease-in-out infinite; }
+.fx-shuffle { animation: fxShuffle .55s ease-in-out infinite; }
+.fx-shake { animation: fxShakeTube .7s ease-in-out infinite; }
+.fx-stick-out { animation: fxStickOut .55s cubic-bezier(.22,1.2,.36,1) both; }
+.fx-spin-coin { animation: fxSpinCoin .5s ease-in-out; }
+.fx-glow { animation: fxGlow 1.8s ease-in-out infinite; }
+
+/* 神秘氛围：呼吸光晕 / 苏醒显形 / 太极缓旋 / 呼吸光环
+   仅用于罗盘、仪式、揭晓等少数焦点，避免全站滥用 */
+.fx-breathe { animation: fxBreathe 4.2s ease-in-out infinite; }
+.fx-breathe-ring { animation: fxBreatheRing 4.2s ease-in-out infinite; pointer-events: none; }
+.fx-taiji-spin { animation: fxTaijiSpin 18s linear infinite; }
+.fx-awaken { animation: fxAwaken .9s cubic-bezier(.22,1.2,.36,1) both; }
+
+/* 凝神聚焦环 */
+.fx-focus {
+  position: relative;
+  isolation: isolate;
+}
+.fx-focus::before,
+.fx-focus::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  animation: fxPulseRing 1.8s ease-out infinite;
+}
+.fx-focus::after { animation-delay: .9s; }
+
+/* 3D 翻转卡 */
+.fx-card {
+  perspective: 900px;
+}
+.fx-card-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform .72s cubic-bezier(.2,.8,.25,1);
+}
+.fx-card.flipped .fx-card-inner { transform: rotateY(180deg); }
+.fx-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 12px;
+}
+.fx-face.back { position: absolute; inset: 0; transform: rotateY(180deg); }
+
+/* 舞台容器：带纸纹光晕，突出仪式感
+   光晕直接做进背景（居中固定半径圆），不占用 ::after，
+   避免与 .fx-focus::after 的脉冲环在同一元素上属性串台 */
+.fx-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 18px;
+  border-radius: var(--radius);
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(154,123,79,.05) 0px, rgba(154,123,79,.05) 1px, transparent 1px, transparent 30px),
+    radial-gradient(circle 110px at 50% 50%, rgba(166,58,42,.09), transparent 70%),
+    radial-gradient(circle at 50% 35%, #fbf3e3 0%, #f2e9d5 62%, #e9ddc5 100%);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+/* 按钮按压反馈与悬浮微抬 */
+.fx-tap { transition: transform .12s ease, box-shadow .18s ease; }
+.fx-tap:active { transform: scale(.96); }
+.fx-lift { transition: transform .2s ease, box-shadow .2s ease; }
+.fx-lift:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(43,38,32,.12); }
+
+/* 交错入场（列表项设置 --d 延迟） */
+.fx-stagger > * { animation: fxRise .42s both; animation-delay: var(--d, 0s); }
+
+/* 撒花粒子 */
+.fx-confetti { position: relative; pointer-events: none; }
+.fx-confetti i {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 8px; height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: fxConfetti .9s ease-out forwards;
+}
+.fx-confetti i:nth-child(3n) { background: var(--gold); }
+.fx-confetti i:nth-child(3n+2) { background: var(--ok); }
+
+/* 结果标题的强调徽标 */
+.fx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-rise, .fx-pop, .fx-float, .fx-shuffle, .fx-shake, .fx-stick-out, .fx-spin-coin,
+  .fx-glow, .fx-focus::before, .fx-focus::after, .fx-stagger > *, .fx-confetti i,
+  .fx-breathe, .fx-breathe-ring, .fx-taiji-spin, .fx-awaken {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fx-card-inner { transition: none !important; }
+}
+
+/* 测算页面切换动效：与玄门门扉 / 揭匾同语汇，按门类分四档
+   out-in 模式保证新旧页面不叠层，不干扰固定顶栏与底部 tabbar */
+.route-rite-leave-active,
+.route-seal-leave-active,
+.route-scroll-leave-active,
+.route-plain-leave-active {
+  transition: opacity .16s ease, transform .16s ease;
+}
+.route-rite-leave-to,
+.route-seal-leave-to,
+.route-scroll-leave-to,
+.route-plain-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.route-rite-enter-active { animation: routeRiteIn .34s cubic-bezier(.22,.9,.3,1) both; }
+.route-seal-enter-active { animation: routeSealIn .3s cubic-bezier(.22,.9,.3,1) both; }
+.route-scroll-enter-active { animation: routeScrollIn .32s cubic-bezier(.22,.9,.3,1) both; }
+.route-plain-enter-active { animation: routePlainIn .2s ease both; }
+
+@keyframes routeRiteIn {
+  0% { opacity: 0; transform: translateY(18px) scale(.988); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes routeSealIn {
+  0% { opacity: 0; transform: scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes routeScrollIn {
+  0% { opacity: 0; transform: translateY(-14px) scale(.992); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes routePlainIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 门缝鎏金掠线：切换瞬间沿门楣一掠而过，呼应玄门开合 */
+.route-sweep {
+  position: fixed;
+  top: 48px; left: 0; right: 0;
+  height: 2px;
+  z-index: 130;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--gold) 26%, var(--accent) 50%, var(--gold) 74%, transparent);
+}
+.route-sweep.active { animation: routeSweep .48s ease-out both; }
+@keyframes routeSweep {
+  0% { opacity: 0; transform: translateX(-55%) scaleX(.18); }
+  35% { opacity: .85; }
+  100% { opacity: 0; transform: translateX(55%) scaleX(1.1); }
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .route-sweep { top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-rite-enter-active, .route-seal-enter-active,
+  .route-scroll-enter-active, .route-plain-enter-active,
+  .route-sweep.active { animation: none !important; }
+  .route-rite-leave-active, .route-seal-leave-active,
+  .route-scroll-leave-active, .route-plain-leave-active { transition: none !important; }
+}

@@ -1,0 +1,102 @@
+/* 呈现管理样式层：字体管理 + 复古呈现（纯 CSS 变量覆盖，零外链、老 WebView 安全） */
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+html, body { font-family: var(--font-ui); }
+button, input, textarea { font-family: var(--font-ui); }
+
+html[data-font="song"], [data-font="song"] {
+  --font-ui: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  --font-gu: var(--font-ui);
+}
+html[data-font="kai"], [data-font="kai"] {
+  --font-ui: "Kaiti SC", "STKaiti", "KaiTi", "楷体", "Songti SC", serif;
+  --font-gu: var(--font-ui);
+}
+html[data-font="hei"], [data-font="hei"] {
+  --font-ui: "PingFang SC", "Microsoft YaHei", "Heiti SC", "SimHei", sans-serif;
+  --font-gu: var(--font-ui);
+}
+html[data-font="li"], [data-font="li"] {
+  --font-ui: "LiSu", "STLiti", "隶书", "Songti SC", serif;
+  --font-gu: var(--font-ui);
+}
+
+/* 复古呈现：旧宣纸、朱砂、古铜线装书版式；仅换色与边框，不改布局尺寸 */
+html[data-retro="1"], .retro-preview {
+  --paper: #ece1c9;
+  --paper-2: #f6edd9;
+  --ink: #251d15;
+  --ink-2: #665746;
+  --line: #c7b28c;
+  --accent: #932a1e;
+  --accent-soft: #eed9d0;
+  --gold: #87653a;
+  --radius: 5px;
+  --shadow: 0 2px 10px rgba(58, 40, 20, 0.12);
+}
+html[data-retro="1"] {
+  background-color: #e7dabf;
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(135, 101, 58, 0.09), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(120, 90, 50, 0.055) 0px, rgba(120, 90, 50, 0.055) 1px, transparent 1px, transparent 22px),
+    repeating-linear-gradient(90deg, rgba(120, 90, 50, 0.025) 0px, rgba(120, 90, 50, 0.025) 1px, transparent 1px, transparent 22px);
+}
+html[data-retro="1"] body {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-retro="1"] .card,
+.retro-preview .card {
+  border-radius: 4px;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(135, 101, 58, 0.28);
+}
+html[data-retro="1"] .card::before,
+html[data-retro="1"] .card::after,
+.retro-preview .card::before,
+.retro-preview .card::after {
+  width: 14px;
+  height: 14px;
+  border-color: rgba(135, 101, 58, 0.7);
+}
+html[data-retro="1"] .page-title,
+html[data-retro="1"] .section-title,
+.retro-preview .page-title {
+  letter-spacing: 2px;
+}
+html[data-retro="1"] .page-title::after {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+html[data-retro="1"] .top-bar,
+html[data-retro="1"] .desktop-top,
+html[data-retro="1"] .drawer-foot,
+html[data-retro="1"] .side-foot {
+  border-bottom: 1px double var(--gold);
+}
+html[data-retro="1"] .desktop-side,
+html[data-retro="1"] .side-foot {
+  background-color: #e4d6ba;
+}
+html[data-retro="1"] .desktop-side {
+  border-right: 1px double var(--gold);
+}
+html[data-retro="1"] .btn,
+html[data-retro="1"] .chip,
+html[data-retro="1"] .input,
+html[data-retro="1"] .textarea,
+html[data-retro="1"] .layer,
+html[data-retro="1"] .menu-item,
+html[data-retro="1"] .dual-gua .gua-col {
+  border-radius: 4px;
+}
+html[data-retro="1"] .layer,
+html[data-retro="1"] .menu-item {
+  box-shadow: inset 0 0 0 1px rgba(135, 101, 58, 0.14);
+}
+html[data-retro="1"] .tabbar {
+  border-top: 1px double var(--gold);
+}
+html[data-retro="1"] .brand-seal,
+.retro-preview .brand-seal {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28), 0 0 0 1px rgba(147, 42, 30, 0.35);
+}

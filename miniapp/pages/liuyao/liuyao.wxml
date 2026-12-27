@@ -1,0 +1,134 @@
+<view class="page">
+  <view class="disclaimer">{{disclaimer}}</view>
+  <view class="page-title">六爻排盘</view>
+
+  <view wx:if="{{resumeShow}}" class="card">
+    <view style="font-weight:700;margin-bottom:12rpx">继续上次摇卦</view>
+    <view class="muted">检测到上次未完成摇卦（已摇 {{draftCount}}/6 爻），是否继续？</view>
+    <view class="row" style="margin-top:16rpx">
+      <button class="btn primary" bindtap="resumeDraft">继续上次摇卦</button>
+      <button class="btn" bindtap="resetDraft">重新开始</button>
+    </view>
+  </view>
+
+  <view wx:if="{{!result}}">
+    <view class="card">
+      <view class="field">
+        <label>所问之事（限 60 字，可跳过；跳过后显示「默问」）</label>
+        <textarea class="textarea" maxlength="60" value="{{question}}" bindinput="onQuestion" placeholder="一事一卦，同一件事不重复起卦" />
+      </view>
+      <view wx:for="{{sensitiveHints}}" wx:key="*this" class="tip warn">{{item}}</view>
+      <view class="field">
+        <label>起卦方式</label>
+        <view class="row">
+          <view wx:for="{{methods}}" wx:key="value" class="chip {{method===item.value?'active':''}}" data-value="{{item.value}}" bindtap="setMethod">{{item.label}}</view>
+        </view>
+      </view>
+
+      <block wx:if="{{method==='coins'}}">
+        <view class="tip">以字为阳面、背为阴面：1背2字=少阳（—）、2背1字=少阴（--）、3背=老阳（○，动）、3字=老阴（×，动）。自下而上，初爻先摇。</view>
+        <view style="text-align:center;padding:16rpx 0">
+          <view class="muted">进度 {{coins.length}}/6 · {{yaoLabel}}</view>
+          <view style="display:flex;justify-content:center;gap:24rpx;margin:24rpx 0;font-size:56rpx">
+            <text wx:for="{{rollingCoins}}" wx:key="*this">{{rolling?'◌':(item==='字'?'●':'○')}}</text>
+          </view>
+          <view wx:if="{{coins.length<6}}" class="muted">还差 {{6-coins.length}} 爻</view>
+        </view>
+        <view class="row">
+          <button class="btn primary" disabled="{{rolling||coins.length>=6||casting}}" bindtap="shakeCoin">{{rolling?'摇卦中…':(coins.length?'摇下一爻':'开始摇卦')}}</button>
+          <button class="btn" disabled="{{rolling||!coins.length}}" bindtap="undoCoin">撤销上一爻</button>
+          <button class="btn" disabled="{{rolling||!coins.length}}" bindtap="resetDraft">重新摇卦</button>
+        </view>
+        <button wx:if="{{coins.length===6}}" class="btn primary block" style="margin-top:16rpx" disabled="{{casting}}" bindtap="submitCast">{{casting?'装卦中…':'装卦并查看七层解读'}}</button>
+      </block>
+
+      <block wx:elif="{{method==='time'}}">
+        <view class="tip">按当前时间起卦（年月日时），不额外输入。</view>
+        <button class="btn primary block" disabled="{{casting}}" bindtap="submitCast">时间起卦并查看结果</button>
+      </block>
+
+      <block wx:elif="{{method==='number'}}">
+        <view class="field">
+          <label>输入 1–3 个数字（逗号分隔）</label>
+          <input class="input" value="{{numbersStr}}" bindinput="onNumbers" placeholder="如 3,5,2" />
+        </view>
+        <view class="row">
+          <button class="btn" bindtap="randomNumbers">随机生成</button>
+          <button class="btn primary" disabled="{{casting}}" bindtap="submitCast">数字起卦</button>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="tip">自下而上逐爻点选阴阳，可勾选动爻。</view>
+        <view wx:for="{{manual}}" wx:for-index="i" wx:key="i" class="yao-row">
+          <text style="min-width:70rpx">{{item.label}}爻</text>
+          <view class="chip {{item.yao===1?'active':''}}" data-idx="{{i}}" data-val="1" bindtap="toggleManualYao">阳 —</view>
+          <view class="chip {{item.yao===0?'active':''}}" data-idx="{{i}}" data-val="0" bindtap="toggleManualYao">阴 --</view>
+          <switch checked="{{item.moving}}" data-idx="{{i}}" bindchange="toggleManualMoving" color="#a63a2a" />
+        </view>
+        <button class="btn primary block" style="margin-top:16rpx" disabled="{{casting}}" bindtap="submitCast">手动排卦并查看结果</button>
+      </block>
+    </view>
+  </view>
+
+  <block wx:if="{{result}}">
+    <view class="card" style="border-top:6rpx solid #a63a2a">
+      <view class="muted">所问：{{cast.question}} · 本卦：{{cast.ben.name}} · 变卦：{{cast.bian.name}}</view>
+      <view class="muted" style="color:#a63a2a;margin-top:8rpx">{{disclaimer}}</view>
+      <view wx:for="{{cast.sensitiveHints}}" wx:key="*this" class="tip warn">{{item}}</view>
+    </view>
+    <view class="card">
+      <view class="sec" style="margin-top:0">本卦 · {{cast.ben.name}}（{{cast.ben.fullName}}）</view>
+      <view wx:for="{{cast.ben.yaos}}" wx:key="pos" class="yao-row">
+        <text class="gua-line {{item.moving?'dong':''}}">{{item.symbol}}</text>
+        <text>{{item.liuqin}}·{{item.branch}}{{item.wuxing}}{{item.shiying?'·'+item.shiying:''}}{{item.kongwang?'·空':''}}</text>
+      </view>
+      <view class="sec">变卦 · {{cast.bian.name}}</view>
+      <view wx:for="{{cast.bian.yaos}}" wx:key="pos" class="yao-row">
+        <text class="gua-line">{{item.symbol}}</text>
+        <text>{{item.liuqin}}·{{item.branch}}{{item.wuxing}}</text>
+      </view>
+      <view class="tip">{{movingText}} · {{cast.wangshuaiRef}}</view>
+      <view class="muted">卦辞：{{cast.ben.ci}}</view>
+    </view>
+    <view class="sec">七层解读（默认展开前三层）</view>
+    <view wx:for="{{interpret.layers}}" wx:for-index="i" wx:key="key" class="layer">
+      <view class="layer-hd" data-idx="{{i}}" bindtap="toggleLayer"><text>{{item.title}}</text><text class="muted">{{opened[i]?'收起 ▴':'展开 ▾'}}</text></view>
+      <view wx:if="{{opened[i]}}" class="layer-bd">{{item.content}}</view>
+    </view>
+    <view class="tip">{{interpret.tail}}</view>
+
+    <view class="sec">进阶注解包 <text class="muted" style="font-size:24rpx;font-weight:400">古籍原文与白话对照</text></view>
+    <view wx:if="{{!annotationUnlocked}}" class="card ad-unlock">
+      <view class="muted">卦辞、彖传、象传与逐爻原文白话对照，传统文化学习资料</view>
+      <button class="btn primary block" style="margin-top:16rpx" disabled="{{annotationBusy}}" bindtap="openAnnotation">{{annotationBusy?'准备中…':'观看激励视频，免费解锁'}}</button>
+      <view class="muted ad-note">解锁的是传统文化注解内容，排盘结果、参考分与签等始终免费</view>
+    </view>
+    <view wx:elif="{{annotation}}">
+      <view class="card">
+        <view wx:for="{{annotation.classic}}" wx:key="title" class="annotation-row">
+          <text class="ann-tag">{{item.title}}</text>
+          <view class="ann-text">{{item.text}}</view>
+          <view class="muted">{{item.note}}</view>
+        </view>
+        <view class="sec">逐爻原文与白话</view>
+        <view wx:for="{{annotation.yaos}}" wx:key="pos" class="annotation-row">
+          <text class="ann-tag">第{{item.name}}爻</text>
+          <view class="ann-text">{{item.text}}</view>
+          <view class="muted">白话：{{item.baihua}}</view>
+          <view class="muted">要点：{{item.point}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="card">
+      <button class="btn block" bindtap="loadAnnotation">查看进阶注解</button>
+    </view>
+
+    <view class="row">
+      <button class="btn primary" bindtap="copyText">复制文字结果</button>
+      <button class="btn" bindtap="resetDraft">重摇一卦</button>
+    </view>
+    <ad wx:if="{{adUnits.banner}}" unit-id="{{adUnits.banner}}" ad-intervals="30" class="ad-slot" />
+    <ad-custom wx:if="{{adUnits.feed}}" unit-id="{{adUnits.feed}}" class="ad-slot" />
+  </block>
+</view>

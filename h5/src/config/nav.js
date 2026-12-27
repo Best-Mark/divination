@@ -1,0 +1,100 @@
+// 导航唯一真相源：桌面侧栏 / 移动底部 tabbar / 移动抽屉 共用同一份配置
+// 分类按「同一门类的测算放在一起」归组：
+// 易学排盘（起卦与命盘） · 姓名数字 · 相术民俗（点选不传照片） · 星象生肖 · 趣味互动 · 典籍工具 · 系统
+export const NAV_GROUPS = [
+  {
+    title: '易学排盘',
+    items: [
+      { name: '六爻排盘', path: '/liuyao', icon: '☯', match: ['liuyao'] },
+      { name: '梅花易数', path: '/meihua', icon: '✿', match: ['meihua'] },
+      { name: '生辰八字', path: '/bazi', icon: '◴', match: ['bazi'] },
+    ],
+  },
+  {
+    title: '姓名与数字',
+    items: [
+      { name: '名字测算', path: '/naming', icon: '名', match: ['naming', 'name-analyze'] },
+      { name: '号码测评', path: '/number', icon: '№', match: ['number'] },
+    ],
+  },
+  {
+    title: '相术民俗',
+    items: [
+      { name: '五官面相', path: '/face', icon: '◎', match: ['face'] },
+      { name: '手纹手相', path: '/palm', icon: '✋', match: ['palm'] },
+      { name: '痣相解读', path: '/mole', icon: '◉', match: ['mole'] },
+    ],
+  },
+  {
+    title: '星象生肖',
+    items: [
+      { name: '星座馆', path: '/zodiac', icon: '♈', match: ['zodiac'] },
+      { name: '血型性格', path: '/blood', icon: '🩸', match: ['blood'] },
+      { name: '生肖流年', path: '/shengxiao', icon: '肖', match: ['shengxiao'] },
+    ],
+  },
+  {
+    title: '趣味互动',
+    items: [
+      { name: '心有灵犀', path: '/mind', icon: '🔮', match: ['mind'] },
+      { name: '周公解梦', path: '/dream', icon: '🌙', match: ['dream'] },
+      { name: '塔罗牌', path: '/tarot', icon: '🃏', match: ['tarot'] },
+      { name: '小六壬', path: '/liuren', icon: '☝', match: ['liuren'] },
+      { name: '灵签求签', path: '/lot', icon: '🎋', match: ['lot'] },
+    ],
+  },
+  {
+    title: '典籍与工具',
+    items: [
+      { name: '老黄历 · 宜忌', path: '/huangli', icon: '📜', match: ['huangli'] },
+      { name: '六十四卦文库', path: '/hexagrams', icon: '☰', match: ['hexagrams'] },
+      { name: '干支日历', path: '/ganzhi', icon: '◷', match: ['ganzhi'] },
+    ],
+  },
+  {
+    title: '系统',
+    items: [
+      { name: '首页概览', path: '/', icon: '⌂', match: ['home'] },
+      { name: '历史记录', path: '/records', icon: '▤', match: ['records'] },
+      { name: '后台管理', path: '/admin', icon: '⚙', match: ['admin'] },
+      { name: '隐私政策', path: '/privacy', icon: '◈', match: ['privacy'] },
+    ],
+  },
+];
+
+export const MOBILE_TABS = [
+  { name: '首页', path: '/', icon: '⌂', match: ['home'] },
+  { name: '文库', path: '/hexagrams', icon: '☷', match: ['hexagrams', 'ganzhi'] },
+  { name: '历史', path: '/records', icon: '▤', match: ['records'] },
+  { name: '更多', icon: '☰', action: 'drawer' },
+];
+
+export const ALL_NAV_ITEMS = NAV_GROUPS.flatMap(g => g.items);
+
+// 测算页面切换动效分组：与 NAV_GROUPS 同源，避免新增页面时漏配
+// rite=玄门启卷（排盘/仪式） · seal=朱印落页（姓名/相术/星象） · scroll=卷轴展页（典籍/首页） · plain=素页淡入（系统）
+const TRANSITION_BY_GROUP = {
+  '易学排盘': 'rite',
+  '趣味互动': 'rite',
+  '姓名与数字': 'seal',
+  '相术民俗': 'seal',
+  '星象生肖': 'seal',
+  '典籍与工具': 'scroll',
+  '系统': 'plain',
+};
+
+export function transitionOf(path) {
+  if (path === '/') return 'scroll';
+  const item = ALL_NAV_ITEMS.find(i => i.path === path);
+  if (!item) return 'plain';
+  const group = NAV_GROUPS.find(g => g.items.includes(item));
+  return TRANSITION_BY_GROUP[group?.title] || 'plain';
+}
+
+export function isActive(routeName, item) {
+  return item.match ? item.match.includes(routeName) : false;
+}
+
+export function pageTitleOf(routeName) {
+  return ALL_NAV_ITEMS.find(i => isActive(routeName, i))?.name || '传统文化学习查阅';
+}

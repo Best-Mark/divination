@@ -1,0 +1,15 @@
+{
+  "description": "周易易学线上工具 · 微信小程序",
+  "packOptions": { "ignore": [] },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.0.0",
+  "appid": "touristappid",
+  "projectname": "divination-miniapp",
+  "condition": {}
+}

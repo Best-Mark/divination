@@ -1,0 +1,9 @@
+{
+  "freeQuota": 10,
+  "advancedEnabled": true,
+  "channel": "default",
+  "disclaimerVersion": "v1",
+  "disclaimer": "本工具为传统文化与民俗知识学习用途，无预测效力，请勿迷信",
+  "banwordsEnabled": true,
+  "extraBanwords": []
+}
