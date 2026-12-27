@@ -15,6 +15,7 @@ import { scoreNumber, matchZodiac, shengxiaoYear, interpretMole } from '../engin
 import { interpretFace, interpretPalm, interpretFingerprint, interpretBlood } from '../engine/xiang.js';
 import { dreamCatalog, interpretDream, readTarot, castLiuren, drawLot, lotCatalog, mindCatalog, mindRevealNumber, mindRevealCast } from '../engine/fun.js';
 import { matchShengxiao, matchBazi } from '../engine/compat.js';
+import { annualDraw, annualCatalog } from '../engine/annualLot.js';
 import { TAROT_SPREADS } from '../data/tarot.js';
 import { methodCatalog, findMethod } from '../engine/methodPlain.js';
 import { signCatalog, signProfile, todayHoroscope } from '../engine/horoscope.js';
@@ -105,6 +106,8 @@ function readableInputSummary(module, body) {
     if (b.personB || b.b) bits.push('双方四柱');
   } else if (module === 'lot') {
     add('category', '签类');
+  } else if (module === 'annual') {
+    add('year', '年度'); if (b.question) bits.push('默念心愿');
   } else if (module === 'mole') {
     add('area', '脸部'); add('part', '身体');
   } else if (module === 'face') {
@@ -156,6 +159,7 @@ const calcRoutes = {
   '/api/tarot/cast': (body) => readTarot(body),
   '/api/liuren/cast': (body) => castLiuren(body),
   '/api/lot/draw': (body) => drawLot(body),
+  '/api/annual/lot': (body) => annualDraw(body),
   '/api/mind/reveal-number': (body) => mindRevealNumber(body),
   '/api/mind/reveal-cast': (body) => mindRevealCast(body),
   '/api/horoscope/today': (body) => todayHoroscope(body),
@@ -521,6 +525,9 @@ export async function handleApi(req, res, url) {
   }
   if (pathname === '/api/meta/lot' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => lotCatalog()) } };
+  }
+  if (pathname === '/api/annual/catalog' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => annualCatalog({ year: url.searchParams.get('year') })) } };
   }
   if (pathname === '/api/meta/method-plain' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => methodCatalog()) } };

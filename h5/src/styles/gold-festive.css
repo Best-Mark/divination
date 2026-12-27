@@ -1,0 +1,120 @@
+/* 金粉开运配色：暗棕黑夜幕 + 香槟鎏金 + 朱红签穗 + 象牙字
+ * 用于节庆与年度签氛围；与「知命 · 玄夜鎏金」同源而更暖更亮，后台呈现管理可一键切换
+ * 兼容约束：不用 color-mix、不用 inset 简写，老 WebView 安全降级
+ */
+html[data-color-theme="gold-festive"] {
+  --paper: #140e0b;
+  --paper-2: #211712;
+  --ink: #f6ebd5;
+  --ink-2: #cbb99a;
+  --line: #6b4d2d;
+  --accent: #c04734;
+  --accent-soft: #3b1d16;
+  --gold: #e8c888;
+  --gold-bright: #f7e2b0;
+  --gold-deep: #b88743;
+  --ok: #93cba4;
+  --warn: #ecc37c;
+  --weak: #e88973;
+  --ok-bg: #1d2c22;
+  --mid-bg: #352715;
+  --weak-bg: #3a1d18;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .44);
+  --zm-paper: #140e0b;
+  --zm-bronze: #e8c888;
+  --zm-vermilion: #c04734;
+  --zm-gold: #e8c888;
+  --ma-line: #e8c888;
+  --ma-red: #c04734;
+  background-color: #140e0b;
+  background-image:
+    radial-gradient(circle at 50% -6%, rgba(247, 226, 176, .18), transparent 48%),
+    radial-gradient(circle at 88% 16%, rgba(216, 166, 88, .10), transparent 36%),
+    radial-gradient(circle at 10% 40%, rgba(192, 71, 52, .08), transparent 42%);
+}
+html[data-color-theme="gold-festive"] body {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-color-theme="gold-festive"] .card {
+  background: linear-gradient(160deg, rgba(44, 31, 22, .94), rgba(26, 18, 13, .96));
+  border-color: rgba(232, 200, 136, .30);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(247, 226, 176, .08);
+}
+html[data-color-theme="gold-festive"] .card::before,
+html[data-color-theme="gold-festive"] .card::after {
+  border-color: rgba(232, 200, 136, .45);
+}
+html[data-color-theme="gold-festive"] .input,
+html[data-color-theme="gold-festive"] .textarea,
+html[data-color-theme="gold-festive"] .select,
+html[data-color-theme="gold-festive"] .chip,
+html[data-color-theme="gold-festive"] .dual-gua .gua-col {
+  background: #2a1d15;
+  color: var(--ink);
+  border-color: rgba(232, 200, 136, .34);
+}
+html[data-color-theme="gold-festive"] .chip.active {
+  background: linear-gradient(135deg, #f7e2b0, #d8a95f);
+  color: #2b1a0c;
+  border-color: #f7e2b0;
+  font-weight: 700;
+}
+html[data-color-theme="gold-festive"] .btn.primary {
+  background: linear-gradient(135deg, #f9e6ba 0%, #e3bc78 52%, #c9974e 100%);
+  color: #2b1a0c;
+  border-color: #f7e2b0;
+  font-weight: 700;
+  box-shadow: 0 4px 18px rgba(232, 200, 136, .22);
+}
+html[data-color-theme="gold-festive"] .btn.ghost {
+  background: rgba(232, 200, 136, .08);
+  color: var(--gold-bright);
+  border-color: rgba(232, 200, 136, .38);
+}
+html[data-color-theme="gold-festive"] .brand-seal {
+  color: #2b1a0c;
+  background: linear-gradient(135deg, #f7e2b0, #d4a65e);
+  box-shadow: inset 0 0 0 2px rgba(255, 244, 226, .42), 0 0 0 1px var(--gold-deep);
+}
+html[data-color-theme="gold-festive"] .tag {
+  background: rgba(232, 200, 136, .10);
+  border-color: rgba(232, 200, 136, .32);
+  color: var(--gold-bright);
+}
+html[data-color-theme="gold-festive"] .tip {
+  background: rgba(232, 200, 136, .07);
+  border-color: rgba(232, 200, 136, .28);
+  color: var(--ink-2);
+}
+html[data-color-theme="gold-festive"] .desktop-side,
+html[data-color-theme="gold-festive"] .desktop-top {
+  background: #17100c;
+  border-color: rgba(232, 200, 136, .24);
+}
+html[data-color-theme="gold-festive"] .zm-scroll-rule { color: var(--gold); }
+html[data-color-theme="gold-festive"] .zm-scroll-rule::before,
+html[data-color-theme="gold-festive"] .zm-scroll-rule::after { background: rgba(232, 200, 136, .40); }
+html[data-color-theme="gold-festive"] .zm-seal {
+  border-color: rgba(232, 200, 136, .55);
+  color: var(--gold-bright);
+}
+html[data-color-theme="gold-festive"] .drama-rite {
+  background: rgba(20, 14, 11, .96);
+  border-color: rgba(232, 200, 136, .38);
+}
+
+/* 后台呈现预览同步 */
+.pres-preview[data-color-theme="gold-festive"] {
+  background-color: #140e0b;
+  background-image: radial-gradient(circle at 50% 0%, rgba(247, 226, 176, .22), transparent 60%);
+  color: var(--ink);
+  border-color: rgba(232, 200, 136, .38);
+}
+.pres-preview[data-color-theme="gold-festive"] .card {
+  background: #241911;
+  border-color: rgba(232, 200, 136, .36);
+}
+.pres-preview[data-color-theme="gold-festive"] .pres-preview-title {
+  color: var(--gold-bright);
+}

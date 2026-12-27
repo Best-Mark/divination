@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
   // 呈现管理（后台配置，网页端生效；小程序沿用自身原生样式）
   uiLanguage: 'simplified', // simplified | traditional
   uiFont: 'default',        // default | song | kai | hei | li
-  colorTheme: 'default',    // default | zhiming-dark | zhiming-light
+  colorTheme: 'default',    // default | zhiming-dark | zhiming-light | gold-festive
   retroEnabled: false,      // 复古呈现开关
   // 自动更新：空=使用项目内 updates/ 发布目录；无发布目录时走 GitOps（本地 HEAD vs origin/<分支>）
   updateSourceUrl: '',
@@ -48,7 +48,7 @@ const DEFAULT_CONFIG = {
   siteSeal: '易',
   seoTitle: '周易易学线上工具 · 传统文化学习查阅',
   seoDescription: '周易易学工具，汇集六爻排盘、梅花易数、生辰八字、八字合婚、生肖配对、事业签、姻缘签、财运签、姓名测算、老黄历与六十四卦文库，以传统文化学习查阅为旨，问道先问心，心诚方为正。',
-  seoKeywords: '周易,易学,六爻,梅花易数,生辰八字,八字合婚,生肖配对,事业签,姻缘签,财运签,财富运,姓名测算,号码测评,老黄历,干支日历,六十四卦,传统文化',
+  seoKeywords: '周易,易学,六爻,梅花易数,生辰八字,八字合婚,生肖配对,事业签,姻缘签,财运签,财富运,年度幸运签,专属幸运签,姓名测算,号码测评,老黄历,干支日历,六十四卦,传统文化',
   seoRobots: 'index,follow',
   seoCanonical: '', // 留空自动取当前访问域名，不写死域名
   seoOgImage: '',   // 留空不输出 og:image
@@ -56,7 +56,7 @@ const DEFAULT_CONFIG = {
 };
 const UI_LANGUAGES = new Set(['simplified', 'traditional']);
 const UI_FONTS = new Set(['default', 'song', 'kai', 'hei', 'li']);
-const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light']);
+const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light', 'gold-festive']);
 const SEO_ROBOTS = new Set(['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow']);
 function cleanText(value, fallback, max) {
   return typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : fallback;

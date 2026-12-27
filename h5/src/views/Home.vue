@@ -121,6 +121,7 @@ const groups = [
       { path: '/tarot', ico: '🃏', name: '塔罗牌', desc: '洗牌·六牌阵与牌间关系' },
       { path: '/liuren', ico: '☝', name: '小六壬', desc: '掐指一算·六宫口诀' },
       { path: '/lot', ico: '🎋', name: '灵签求签', desc: '综合·事业·姻缘·财运' },
+      { path: '/annual-lot', ico: '✨', name: '年度幸运签', desc: '新岁祝福·开运小事' },
     ],
   },
 ];

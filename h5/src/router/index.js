@@ -15,6 +15,7 @@ import Dream from '../views/Dream.vue';
 import Tarot from '../views/Tarot.vue';
 import Liuren from '../views/Liuren.vue';
 import Lot from '../views/Lot.vue';
+import AnnualLot from '../views/AnnualLot.vue';
 import Horoscope from '../views/Horoscope.vue';
 import Huangli from '../views/Huangli.vue';
 import Login from '../views/Login.vue';
@@ -51,6 +52,7 @@ const router = createRouter({
     { path: '/tarot', name: 'tarot', component: Tarot },
     { path: '/liuren', name: 'liuren', component: Liuren },
     { path: '/lot', name: 'lot', component: Lot },
+    { path: '/annual-lot', name: 'annual-lot', component: AnnualLot },
     // 未知路径自愈：避免误输入地址导致空白页
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

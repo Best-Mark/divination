@@ -7,6 +7,7 @@ import './styles/desktop.css';
 import './styles/zhiming.css';
 import './styles/retro.css';
 import './styles/zhiming-theme.css';
+import './styles/gold-festive.css';
 import './styles/drama.css';
 import { initPresentation } from './utils/presentation.js';
 import { initSite } from './utils/site.js';

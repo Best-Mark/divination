@@ -43,6 +43,7 @@ export const NAV_GROUPS = [
       { name: '塔罗牌', path: '/tarot', icon: '🃏', match: ['tarot'] },
       { name: '小六壬', path: '/liuren', icon: '☝', match: ['liuren'] },
       { name: '灵签求签', path: '/lot', icon: '🎋', match: ['lot'] },
+      { name: '年度幸运签', path: '/annual-lot', icon: '✨', match: ['annual-lot'] },
     ],
   },
   {
