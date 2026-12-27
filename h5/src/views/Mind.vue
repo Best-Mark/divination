@@ -25,7 +25,7 @@
           <template v-if="index === 0">
             <div class="dr-cards">
               <div v-for="(c, i) in mindFirst" :key="c.no" class="dr-card" :style="{ '--d': (i * .06) + 's' }">
-                <PokerCardFace :rank="c.rank" :suit="c.suit" :red="c.red" :no="c.no" />
+                <PokerCardFace :rank="c.rank" :suit="c.suit" />
               </div>
             </div>
             <p class="dr-notice">不要用鼠标点击它 · 只需在心里记住它</p>
@@ -34,7 +34,7 @@
           <template v-else-if="index === 2">
             <div class="dr-cards dr-cards-five">
               <div v-for="(c, i) in mindSecond" :key="c.no" class="dr-card fx-pop" :style="{ '--d': (i * .08) + 's' }">
-                <PokerCardFace :rank="c.rank" :suit="c.suit" :red="c.red" :no="c.no" />
+                <PokerCardFace :rank="c.rank" :suit="c.suit" />
               </div>
             </div>
             <div class="dr-reveal-box fx-pop">

@@ -17,7 +17,7 @@
             :class="{ picked: picked === i }"
             :disabled="act !== 1"
             @click="pick(i)">
-            <PokerCardFace :rank="c.rank" :suit="c.suit" :red="c.red" />
+            <PokerCardFace :rank="c.rank" :suit="c.suit" />
           </button>
         </div>
         <p class="dr-notice">{{ picked === -1 ? '六张牌正面各异，挑你心里那一张' : '已选中 · 确认后入阵照见' }}</p>
@@ -28,10 +28,10 @@
         <div class="fc-flip fx-card" :class="{ flipped: flipReady }">
           <div class="fx-card-inner">
             <div class="fx-face fc-front">
-              <PokerCardFace :rank="pickedCard.rank" :suit="pickedCard.suit" :red="pickedCard.red" />
+              <PokerCardFace :rank="pickedCard.rank" :suit="pickedCard.suit" />
             </div>
             <div class="fx-face back fc-back">
-              <PokerCardFace :rank="seal.rank" :suit="seal.suit" :red="seal.red" />
+              <PokerCardFace :rank="seal.rank" :suit="seal.suit" />
               <small class="fc-seal-label">{{ seal.label }}</small>
             </div>
           </div>
@@ -132,7 +132,6 @@ onUnmounted(() => clearTimeout(flipTimer));
 }
 .fc-card:disabled { cursor: default; }
 .fc-card.picked { box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(166,58,42,.2); transform: translateY(-3px); }
-.fc-card.picked :deep(.pc-card) { border-color: var(--accent); }
 .fc-flip { width: 140px; height: auto; margin: 4px auto 0; }
 .fc-flip .fx-card-inner { height: 168px; }
 .fc-front, .fc-back {
