@@ -165,21 +165,55 @@
     <template v-else-if="tab === 'update'">
       <div class="card">
         <div class="section-title" style="margin-top:0">版本与检测</div>
-        <div class="upd-versions">
-          <div><span class="muted">当前版本</span><b>V{{ versionInfo.version || '1.0.0' }}</b></div>
-          <div><span class="muted">最新版本</span><b :class="{ newer: updateCheck.hasUpdate }">{{ latestLabel }}</b></div>
-        </div>
-        <div class="muted" style="font-size:12px">更新源：{{ sourceLabel }} · 更新文件 {{ updateCheck.files?.length || 0 }} 个</div>
-        <div v-if="updateCheck.message" class="tip" style="margin-top:8px" :class="{ warn: updateCheck.noSource || updateCheck.reachable === false }">{{ updateCheck.message }}</div>
-        <div v-if="updateCheck.releaseNotes" class="tip" style="margin-top:8px">更新说明：{{ updateCheck.releaseNotes }}</div>
-        <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:6px">最近检测：{{ updateCheck.checkedAt.slice(0,19).replace('T',' ') }}</div>
-        <div class="row" style="margin-top:10px;gap:8px">
-          <button class="btn primary" :disabled="checkingUpd" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '检测版本号' }}</button>
-          <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '执行中…' : '立即自动更新' }}</button>
-        </div>
-        <div class="tip">{{ updateHint }}</div>
+        <template v-if="isGitDeploy">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <b>线上版本状态</b>
+            <span v-if="updateCheck.upToDate === true" style="color:var(--ok);font-size:12px;font-weight:600">✅ 已是最新版本</span>
+            <span v-else-if="updateCheck.upToDate === false" style="color:#b46a12;font-size:12px;font-weight:600">⬆️ 有新版本可升级</span>
+            <span v-else-if="updateCheck.current" class="muted" style="font-size:12px">未能核对远程</span>
+          </div>
+          <div class="muted" style="font-size:12px;line-height:1.9;margin-top:8px">
+            <div>当前：<code>{{ updateCheck.current?.hash || '—' }}</code> {{ updateCheck.current?.subject || '' }} · V{{ versionInfo.version || '1.0.0' }}</div>
+            <div>时间：{{ fmtDeployTime(updateCheck.current?.time) }}</div>
+            <template v-if="updateCheck.remote">
+              <div>最新：<code>{{ updateCheck.remote.hash }}</code> {{ updateCheck.remote.subject }}</div>
+              <div>发布：{{ fmtDeployTime(updateCheck.remote.time) }}</div>
+            </template>
+            <div v-if="updateCheck.fetchErr" style="color:#b43b2c">⚠️ 远程检查失败：{{ updateCheck.fetchErr }}</div>
+          </div>
+          <div v-if="checkingUpd || updating" style="margin-top:10px">
+            <div class="upd-bar"><div class="upd-bar-in" :style="{ width: (checkingUpd ? 20 : updateState.percent) + '%' }"></div></div>
+            <div class="muted" style="font-size:12px;margin-top:4px">{{ checkingUpd ? '正在核对远端提交…' : updateState.message }}</div>
+          </div>
+          <div class="row" style="margin-top:10px;gap:8px;align-items:center">
+            <button class="btn primary" :disabled="checkingUpd || updating" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '🔍 检测更新' }}</button>
+            <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '升级中…' : '立即自动更新' }}</button>
+            <span v-if="updateCheck.hasUpdate && !updating" style="font-size:12px;color:#b46a12">发现新版本——重新点「检测更新」可再次核对</span>
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:8px">
+            更新源：Git 仓库{{ updateCheck.repo || versionInfo.repo ? '（' + (updateCheck.repo || versionInfo.repo) + '）' : '' }} · 分支 {{ updateCheck.branch || 'main' }}
+            <template v-if="deploySync.enabled"> · 自动上线已开启（每 {{ deploySync.intervalMinutes }} 分钟），有新版本通常无需手动点</template>
+          </div>
+          <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:4px">最近检测：{{ updateCheck.checkedAt.slice(0,19).replace('T',' ') }}</div>
+          <div class="tip">{{ updateHint }}</div>
+        </template>
+        <template v-else>
+          <div class="upd-versions">
+            <div><span class="muted">当前版本</span><b>V{{ versionInfo.version || '1.0.0' }}</b></div>
+            <div><span class="muted">最新版本</span><b :class="{ newer: updateCheck.hasUpdate }">{{ latestLabel }}</b></div>
+          </div>
+          <div class="muted" style="font-size:12px">更新源：{{ sourceLabel }} · 更新文件 {{ updateCheck.files?.length || 0 }} 个</div>
+          <div v-if="updateCheck.message" class="tip" style="margin-top:8px" :class="{ warn: updateCheck.noSource || updateCheck.reachable === false }">{{ updateCheck.message }}</div>
+          <div v-if="updateCheck.releaseNotes" class="tip" style="margin-top:8px">更新说明：{{ updateCheck.releaseNotes }}</div>
+          <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:6px">最近检测：{{ updateCheck.checkedAt.slice(0,19).replace('T',' ') }}</div>
+          <div class="row" style="margin-top:10px;gap:8px">
+            <button class="btn primary" :disabled="checkingUpd" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '检测版本号' }}</button>
+            <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '执行中…' : '立即自动更新' }}</button>
+          </div>
+          <div class="tip">{{ updateHint }}</div>
+        </template>
       </div>
-      <div class="card" v-if="updateState.status !== 'idle'">
+      <div class="card" v-if="!isGitDeploy && updateState.status !== 'idle'">
         <div class="section-title" style="margin-top:0">更新进度</div>
         <div class="upd-bar"><div class="upd-bar-in" :style="{ width: updateState.percent + '%' }"></div></div>
         <div class="row" style="justify-content:space-between;font-size:12px;margin-top:6px">
@@ -187,13 +221,21 @@
         </div>
       </div>
       <div class="card">
-        <div class="section-title" style="margin-top:0">更新设置</div>
-        <div class="field"><label>自动检测更新</label><div class="row">
-          <button class="chip" :class="{ active: versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = true">开启</button>
-          <button class="chip" :class="{ active: !versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = false">关闭</button>
+        <div class="section-title" style="margin-top:0">自动上线设置（Git 拉取）</div>
+        <div class="muted" style="font-size:12px;line-height:1.7">推送到发布分支后，服务器计划任务按下面的间隔自动拉取、按需安装依赖并重启；关闭后推送仍会进入仓库，但线上不再自动更新。</div>
+        <div class="field"><label>自动上线</label><div class="row">
+          <button class="chip" :class="{ active: deploySync.enabled }" @click="deploySync.enabled = true">开启</button>
+          <button class="chip" :class="{ active: !deploySync.enabled }" @click="deploySync.enabled = false">关闭</button>
         </div></div>
-        <div class="field"><label>远程版本清单 URL（留空使用本地 updates/）</label><input v-model="versionInfo.updateSourceUrl" class="input" placeholder="https://…/manifest.json" /></div>
-        <button class="btn primary block" :disabled="savingUpd" @click="saveUpdateConfig">{{ savingUpd ? '保存中…' : '保存更新设置' }}</button>
+        <div class="field"><label>检查间隔（分钟，1–1440）</label><input v-model.number="deploySync.intervalMinutes" class="input" type="number" min="1" max="1440" :disabled="!deploySync.enabled" /></div>
+        <template v-if="!isGitDeploy">
+          <div class="field"><label>自动检测更新</label><div class="row">
+            <button class="chip" :class="{ active: versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = true">开启</button>
+            <button class="chip" :class="{ active: !versionInfo.autoCheckUpdate }" @click="versionInfo.autoCheckUpdate = false">关闭</button>
+          </div></div>
+          <div class="field"><label>远程版本清单 URL（留空使用本地 updates/）</label><input v-model="versionInfo.updateSourceUrl" class="input" placeholder="https://…/manifest.json" /></div>
+        </template>
+        <button class="btn primary block" :disabled="savingUpd" @click="saveUpdateConfig">{{ savingUpd ? '保存中…' : '💾 保存同步设置' }}</button>
       </div>
       <div class="card" v-if="versionInfo.history?.length">
         <div class="section-title" style="margin-top:0">更新历史</div>
@@ -241,7 +283,8 @@ const tabs = [{k:'overview',l:'数据看板'},{k:'content',l:'内容编辑器'},
 const tab = ref('overview'), msg = ref(''), healing = ref(false);
 const overview = ref({}), contentData = ref({}), banwords = ref({}), checkResult = ref('');
 const serverHeal = ref({}), clientHeal = ref({});
-const versionInfo = ref({ version: '1.0.0', history: [], autoCheckUpdate: true, updateSourceUrl: '' });
+const versionInfo = ref({ version: '1.0.0', history: [], autoCheckUpdate: true, updateSourceUrl: '', mode: 'git' });
+const deploySync = reactive({ enabled: true, intervalMinutes: 1 });
 const updateCheck = ref({}), updateState = ref({ status: 'idle', percent: 0, message: '' });
 const checkingUpd = ref(false), updating = ref(false), savingUpd = ref(false);
 const wxStatus = ref({}), savingWx = ref(false);
@@ -265,9 +308,11 @@ const sourceLabel = computed(() => {
   if (s === 'local') return '本地 updates/ 发布目录';
   return '未配置发布源';
 });
+const isGitDeploy = computed(() => (updateCheck.value.source || versionInfo.value.mode) === 'git');
+const fmtDeployTime = (t) => t ? new Date(t).toLocaleString('zh-CN', { hour12: false }) : '—';
 const updateHint = computed(() => {
-  if (updateCheck.value.source === 'git') return 'Git 仓库部署：点「立即自动更新」将拉取最新代码、重建前端并重载服务；也可在服务器执行 bash deploy/install.sh；失败自动回滚到更新前提交。';
-  if (updateCheck.value.noSource || updateCheck.value.reachable === false) return '请在下方填写远程版本清单 URL（留空且为 Git 仓库部署时自动检测仓库版本），或将发布包放入 updates/ 目录。';
+  if (isGitDeploy.value) return '版本以线上 HEAD 与远端分支提交对比为准；点「立即自动更新」将拉取最新代码、按需安装依赖并重启服务。拉取失败会保留旧版本，不会中断站点。';
+  if (updateCheck.value.noSource || updateCheck.value.reachable === false) return '请在下方填写远程版本清单 URL，或将发布包放入 updates/ 目录。';
   return '更新前自动备份现有文件，逐文件校验指纹，失败自动回滚；完成后刷新页面即可加载新版本。';
 });
 const previewText = computed(() => {
@@ -365,6 +410,9 @@ async function clearWxSecret() {
 }
 async function loadUpdateInfo() {
   versionInfo.value = await apiGet('/api/meta/version');
+  const sync = versionInfo.value.deploySync || {};
+  deploySync.enabled = sync.enabled !== false;
+  deploySync.intervalMinutes = Math.min(1440, Math.max(1, Number(sync.intervalMinutes) || 1));
   updateState.value = await apiGet('/api/admin/update/status');
   if (versionInfo.value.autoCheckUpdate) await detectUpdate();
 }
@@ -397,7 +445,7 @@ function startPoll() {
         versionInfo.value = await apiGet('/api/meta/version');
         await detectUpdate();
         msg.value = s.status === 'done'
-          ? `更新完成：V${s.from || ''} → V${s.to || ''}，刷新页面加载新版本`
+          ? `更新完成：V${s.from || ''} → V${s.to || ''}，刷新页面加载新版本${s.restartRequired ? '（服务正在重启）' : ''}`
           : `更新失败：${s.error || '请稍后重试'}`;
       }
     } catch (e) {
@@ -412,12 +460,16 @@ async function saveUpdateConfig() {
   if (savingUpd.value) return;
   savingUpd.value = true;
   try {
-    const saved = await apiPost('/api/admin/config', {
-      updateSourceUrl: versionInfo.value.updateSourceUrl || '',
-      autoCheckUpdate: !!versionInfo.value.autoCheckUpdate,
+    await apiPost('/api/admin/config', {
+      deploySyncEnabled: !!deploySync.enabled,
+      deploySyncIntervalMinutes: Math.min(1440, Math.max(1, Number(deploySync.intervalMinutes) || 1)),
+      ...(isGitDeploy.value ? {} : {
+        updateSourceUrl: versionInfo.value.updateSourceUrl || '',
+        autoCheckUpdate: !!versionInfo.value.autoCheckUpdate,
+      }),
     });
     versionInfo.value = await apiGet('/api/meta/version');
-    msg.value = '更新设置已保存' + (saved?.updatedAt ? '' : '');
+    msg.value = '同步设置已保存，服务器计划任务即时生效';
     if (versionInfo.value.autoCheckUpdate) await detectUpdate();
   } catch (e) { msg.value = e.message; }
   finally { savingUpd.value = false; }

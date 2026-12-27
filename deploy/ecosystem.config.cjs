@@ -12,6 +12,8 @@ module.exports = {
     env: {
       NODE_ENV: 'production',
       PORT: String(process.env.API_PORT || 3000),
+      API_PORT: String(process.env.API_PORT || 3000),
+      DIVINATION_PM2_NAME: process.env.DIVINATION_PM2_NAME || 'divination-api',
       DIVINATION_DATA_DIR: process.env.DIVINATION_DATA_DIR || path.join(root, 'data'),
     },
     autorestart: true,

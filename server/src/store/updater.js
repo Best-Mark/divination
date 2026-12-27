@@ -1,5 +1,6 @@
-// 版本管理与自动更新引擎：远程清单 / 本地 updates/ 发布目录 / Git 仓库部署（默认）
-// 分阶段进度、SHA-256 校验、备份、失败回滚、原子替换；绝不写死域名
+// 版本管理与自动更新引擎（MShop GitOps 口径）
+// 版本真相源 = 本地 HEAD vs origin/<发布分支>；服务器 cron 自动拉取，后台仅做状态对比与手动升级
+// 兼容保留：远程清单 / 本地 updates/ 发布目录（无 Git 仓库时回落）
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -16,9 +17,8 @@ const UPDATE_DIR = process.env.DIVINATION_UPDATE_DIR || path.join(ROOT, 'updates
 const VERSION_FILE = 'version.json';
 const STATE_FILE = 'update-state.json';
 const FETCH_TIMEOUT = 8000;
-const GIT_TIMEOUT = 60000;
-const BUILD_TIMEOUT = 300000;
-const GITHUB_API = 'https://api.github.com';
+const GIT_TIMEOUT = 25000;
+const CI_TIMEOUT = 300000;
 const ALLOWED_PREFIXES = ['server/src/', 'h5/src/', 'h5/dist/', 'h5/index.html', 'miniapp/', 'docs/', 'README.md'];
 let running = false;
 let starting = false;
@@ -79,28 +79,6 @@ async function fetchBuffer(url, headers = {}) {
   } finally { if (timer) clearTimeout(timer); }
 }
 
-async function fetchJson(url) {
-  const buf = await fetchBuffer(url, { Accept: 'application/vnd.github+json', 'User-Agent': 'divination-updater' });
-  try { return JSON.parse(buf.toString('utf8')); }
-  catch { throw new Error('版本源返回的内容不是合法 JSON'); }
-}
-
-/** 动态识别 Git 仓库（从 config.updateRepo 或 .git/config 的 origin 推导，绝不写死仓库地址） */
-export function detectRepo() {
-  const cfg = readData('config.json', {});
-  let slug = String(cfg.updateRepo || '').trim();
-  if (!slug) {
-    const gitCfg = path.join(ROOT, '.git', 'config');
-    if (fs.existsSync(gitCfg)) {
-      const m = fs.readFileSync(gitCfg, 'utf8').match(/\[remote\s+"?origin"?\][\s\S]*?url\s*=\s*([^\r\n]+)/i);
-      if (m) slug = m[1].trim();
-    }
-  }
-  slug = slug.replace(/^.*github\.com[:/]/i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
-  if (!/^[\w.-]+\/[\w.-]+$/.test(slug)) return null;
-  return { slug, apiBase: String(cfg.updateApiBase || GITHUB_API).replace(/\/+$/, '') };
-}
-
 function parseVersion(text) {
   const m = String(text || '').match(/(\d+(?:\.\d+){1,3})/);
   return m ? m[1] : '';
@@ -110,43 +88,96 @@ function runCmd(cmd, args, cwd, timeout) {
   return execFileAsync(cmd, args, { cwd, timeout, maxBuffer: 4 * 1024 * 1024 });
 }
 
-/** 从远端 Release / Tag / VERSION 文件与默认分支提交推导版本与代码差异 */
-async function remoteGitInfo(repo) {
-  const base = `${repo.apiBase}/repos/${repo.slug}`;
-  const meta = await fetchJson(base);
-  const branch = meta.default_branch || 'main';
-  const [releaseR, tagsR, versionR, commitR] = await Promise.allSettled([
-    fetchJson(`${base}/releases/latest`),
-    fetchJson(`${base}/tags?per_page=1`),
-    fetchJson(`${base}/contents/VERSION?ref=${encodeURIComponent(branch)}`),
-    fetchJson(`${base}/commits/${encodeURIComponent(branch)}`),
-  ]);
-  const ok = r => r.status === 'fulfilled' ? r.value : null;
-  const release = ok(releaseR);
-  const tags = ok(tagsR);
-  const versionFile = ok(versionR);
-  const commit = ok(commitR);
-  let version = parseVersion(release?.tag_name || release?.name);
-  let releaseNotes = String(release?.body || '').trim();
-  let releaseUrl = String(release?.html_url || '');
-  if (!version && Array.isArray(tags) && tags[0]?.name) version = parseVersion(tags[0].name);
-  if (!version && versionFile?.content) {
-    version = parseVersion(Buffer.from(String(versionFile.content), 'base64').toString('utf8'));
-  }
-  const remoteSha = String(commit?.sha || '');
-  let localSha = '';
-  try { localSha = (await runCmd('git', ['rev-parse', 'HEAD'], ROOT, 8000)).stdout.trim(); } catch {}
+function gitExec(args, timeout = GIT_TIMEOUT) {
+  // 直接以 cwd 定位仓库（不用 -C，Windows Git 下 -C + 显式 refspec 会漏更新跟踪引用）
+  // 同时禁用 MSYS 参数改写，避免 refspec 里的冒号被当作盘符
+  return execFileAsync('git', args, {
+    cwd: ROOT, timeout, maxBuffer: 4 * 1024 * 1024,
+    env: { ...process.env, MSYS_NO_PATHCONV: '1', MSYS2_ARG_CONV_EXCL: '*' },
+  });
+}
+
+function hasGitRepo() { return fs.existsSync(path.join(ROOT, '.git')); }
+
+/** 发布分支：默认 main，可由后台配置 deployBranch 覆盖（MShop 用 release） */
+function deployBranch() {
+  const cfg = readData('config.json', {});
+  return String(cfg.deployBranch || '').trim() || 'main';
+}
+
+/** 服务器自动上线开关与间隔（cron 经仅本机 /api/system/deploy-sync 读取，fail-open） */
+export function deploySyncConfig() {
+  const cfg = readData('config.json', {});
   return {
-    version, releaseNotes, releaseUrl,
-    commitAhead: !!(remoteSha && localSha && remoteSha !== localSha),
-    remoteSha, localSha, branch,
+    enabled: cfg.deploySyncEnabled !== false,
+    intervalMinutes: Math.min(1440, Math.max(1, Math.floor(Number(cfg.deploySyncIntervalMinutes) || 1))),
   };
+}
+
+/** 仓库标识：从 .git/config origin 推导，用于界面展示（绝不写死域名/仓库） */
+export function detectRepo() {
+  const gitCfg = path.join(ROOT, '.git', 'config');
+  if (!fs.existsSync(gitCfg)) return null;
+  const m = fs.readFileSync(gitCfg, 'utf8').match(/\[remote\s+"?origin"?\][\s\S]*?url\s*=\s*([^\r\n]+)/i);
+  if (!m) return null;
+  const url = m[1].trim();
+  const slug = url.replace(/^.*github\.com[:/]/i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+  return { slug, origin: url, branch: deployBranch() };
 }
 
 function repoVersion() {
   const file = path.join(ROOT, 'VERSION');
   if (!fs.existsSync(file)) return '';
   try { return parseVersion(fs.readFileSync(file, 'utf8')); } catch { return ''; }
+}
+
+async function gitHead(ref) {
+  const out = (await gitExec(['log', '-1', '--format=%h|%s|%ct', ref])).stdout.trim();
+  const parts = out.split('|');
+  if (parts.length < 3) throw new Error('git 输出异常');
+  const hash = parts[0];
+  const time = (Number(parts[parts.length - 1]) || 0) * 1000;
+  const subject = parts.slice(1, -1).join('|');
+  if (!hash) throw new Error('git 输出异常');
+  return { hash, subject, time };
+}
+
+/**
+ * 与 MShop /deploy/version 同口径：git fetch 显式 refspec → 对比 HEAD 与 origin/<branch>
+ * fetch 失败不影响当前提交展示，只回填 fetchErr（fail-open，绝不把网络抖动说成「已是最新」）
+ */
+export async function deployVersion() {
+  const repo = detectRepo();
+  if (!hasGitRepo() || !repo) return { available: false, current: null, remote: null, fetchErr: '', upToDate: null };
+  const branch = repo.branch;
+  const current = await gitHead('HEAD');
+  let remote = null;
+  let fetchErr = '';
+  try {
+    await gitExec(['fetch', 'origin', `${branch}:refs/remotes/origin/${branch}`, '--quiet']);
+    remote = await gitHead(`origin/${branch}`);
+  } catch (e) {
+    fetchErr = String(e?.stderr || e?.message || '远程获取失败').trim().split('\n').pop() || '远程获取失败';
+  }
+  return {
+    available: true, repoRoot: ROOT, repo: repo.slug, branch, current, remote, fetchErr,
+    upToDate: remote ? current.hash === remote.hash : null,
+    autoUpdate: deploySyncConfig(),
+  };
+}
+
+/** 健康检查：重启后轮询本机 /api/health（MShop 口径，避免误报上线成功） */
+async function waitHealth() {
+  const port = Number(process.env.API_PORT || 3000);
+  const url = `http://127.0.0.1:${port}/api/health`;
+  for (let i = 0; i < 12; i++) {
+    try {
+      const buf = await fetchBuffer(url);
+      if (buf.length) return true;
+    } catch {}
+    if (i < 11) await new Promise(r => setTimeout(r, 2000));
+  }
+  return false;
 }
 
 async function loadManifest() {
@@ -200,22 +231,23 @@ export async function checkUpdate() {
     if (source === 'remote') {
       return { ...base, source: 'remote', latest: '', noSource: true, message: '远程清单未包含版本号，请在清单中补充 version 字段' };
     }
-    // 仓库部署模式：无本地更新包时，直接向远端仓库检测版本与提交
+    // GitOps 部署模式：以本地 HEAD vs origin/<分支> 为版本真相源（与 MShop 同口径）
     const repo = detectRepo();
     if (repo) {
-      const info = await remoteGitInfo(repo);
-      const versionHigher = info.version ? compareVersion(info.version, cur.version) > 0 : false;
-      const hasUpdate = versionHigher || info.commitAhead;
-      let message;
-      if (versionHigher) message = `发现新版本 V${info.version}，可一键同步仓库更新`;
-      else if (info.commitAhead && info.version) message = `仓库有新的提交（版本 V${info.version}），可一键同步`;
-      else if (info.commitAhead) message = '仓库有新的提交，版本尚未打标，可一键同步';
-      else if (info.version) message = `当前已是最新版本 V${cur.version}`;
-      else message = '仓库暂无版本标签，当前代码与远端一致';
+      const v = await deployVersion();
+      const hasUpdate = v.upToDate === false;
+      const message = v.fetchErr
+        ? `⚠️ 远程检查失败：${v.fetchErr}`
+        : !v.remote ? `未找到远端分支 origin/${v.branch}`
+          : hasUpdate ? `发现新版本 ${v.current.hash} → ${v.remote.hash}（${v.remote.subject}）`
+            : `当前已是最新版本 ${v.current.hash}（${v.current.subject}）`;
       return {
-        ...base, source: 'git', repo: repo.slug, latest: info.version || cur.version,
-        hasUpdate, releaseNotes: info.releaseNotes, releaseUrl: info.releaseUrl,
-        commitAhead: info.commitAhead, message,
+        ...base, source: 'git', repo: repo.slug, branch: v.branch,
+        version: repoVersion() || cur.version,
+        current: v.current, remote: v.remote, fetchErr: v.fetchErr,
+        upToDate: v.upToDate, latest: v.remote?.hash || '', hasUpdate,
+        reachable: !v.fetchErr, autoUpdate: v.autoUpdate,
+        releaseNotes: v.remote?.subject || '', message,
       };
     }
     return {
@@ -243,7 +275,7 @@ export function versionInfo() {
     version: cur.version, updatedAt: cur.updatedAt, releaseNotes: cur.releaseNotes,
     history: (Array.isArray(cur.history) ? cur.history : []).slice(-10).reverse(),
     updateSourceUrl: cfg.updateSourceUrl || '', autoCheckUpdate: cfg.autoCheckUpdate !== false,
-    updateDir: UPDATE_DIR, mode, repo: repo?.slug || '',
+    updateDir: UPDATE_DIR, mode, repo: repo?.slug || '', deploySync: deploySyncConfig(),
   };
 }
 
@@ -260,73 +292,74 @@ export function startUpdate() {
   return { ok: true, started: true };
 }
 
-/** 构建前端并同步静态产物到站点根目录（构建失败时回落仓库自带 dist） */
-async function buildFrontend() {
-  const h5 = path.join(ROOT, 'h5');
-  if (!fs.existsSync(path.join(h5, 'package.json'))) return;
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  try {
-    if (fs.existsSync(path.join(h5, 'package-lock.json'))) {
-      try { await runCmd(npmCmd, ['ci', '--no-audit', '--no-fund'], h5, BUILD_TIMEOUT); }
-      catch { await runCmd(npmCmd, ['install', '--no-audit', '--no-fund'], h5, BUILD_TIMEOUT); }
-    } else {
-      await runCmd(npmCmd, ['install', '--no-audit', '--no-fund'], h5, BUILD_TIMEOUT);
-    }
-    await runCmd(npmCmd, ['run', 'build'], h5, BUILD_TIMEOUT);
-  } catch (e) {
-    if (fs.existsSync(path.join(h5, 'dist', 'index.html'))) return;
-    throw new Error(`前端构建失败：${e?.message || e}`);
-  }
-  if (fs.existsSync(path.join(h5, 'dist', 'index.html'))) {
-    fs.cpSync(path.join(h5, 'dist'), ROOT, { recursive: true, force: true });
-  }
-}
-
-/** Git 仓库部署模式：拉取 → 构建 → 写版本 → PM2 重载；失败回滚到更新前提交 */
-async function applyGitUpdate(repo, from, ctx = {}) {
+/** MShop 同款手动升级：fetch → reset 到 origin/<分支> → 按需 npm ci → 按需 pm2 restart → 健康检查 */
+async function applyGitUpdate(from, ctx = {}) {
+  const repo = detectRepo();
+  if (!repo) throw new Error('当前不是 Git 仓库部署，无法执行仓库更新');
+  const branch = repo.branch;
+  const ref = `origin/${branch}`;
   let beforeHead = '';
-  try { beforeHead = (await runCmd('git', ['rev-parse', 'HEAD'], ROOT, 10000)).stdout.trim(); } catch {}
+  try { beforeHead = (await gitExec(['rev-parse', 'HEAD'])).stdout.trim(); } catch {}
   ctx.beforeHead = beforeHead;
-  setState('checking', 8, `正在检测仓库 ${repo.slug}…`, { from });
+  setState('checking', 10, `正在检测仓库 ${repo.slug}…`, { from });
   await yieldTick();
-  setState('downloading', 22, '正在获取远端提交…', { from });
-  await runCmd('git', ['fetch', '--all', '--prune'], ROOT, GIT_TIMEOUT);
-  await yieldTick();
-  setState('downloading', 45, '正在拉取最新代码…', { from });
-  try {
-    await runCmd('git', ['pull', '--ff-only'], ROOT, GIT_TIMEOUT);
-    ctx.pulled = true;
-  } catch {
-    throw new Error('git pull 失败（本地可能有改动），请先在服务器执行 git status 排查');
-  }
-  const afterHead = (await runCmd('git', ['rev-parse', 'HEAD'], ROOT, 10000)).stdout.trim();
-  if (beforeHead && beforeHead === afterHead) {
-    setState('done', 100, `当前已是最新版本 ${afterHead.slice(0, 8)}`, { from, to: from });
+  await gitExec(['fetch', 'origin', `${branch}:refs/remotes/${ref}`, '--quiet']);
+  const remoteHead = await gitHead(ref);
+  const changed = (await gitExec(['diff', '--name-only', 'HEAD', ref])).stdout.trim().split('\n').filter(Boolean);
+  if (beforeHead === remoteHead.hash) {
+    setState('done', 100, `当前已是最新版本 ${remoteHead.hash}`, { from, to: from });
     return { ok: true, upToDate: true, from, to: from, appliedFiles: [], restartRequired: false, needReload: false };
   }
-  setState('applying', 70, '正在构建前端资源…', { from });
+  setState('downloading', 35, `正在同步 ${beforeHead.slice(0, 8)} → ${remoteHead.hash}…`, { from });
   await yieldTick();
-  await buildFrontend();
-  setState('finalizing', 94, '正在写入版本记录…', { from });
+  // 与 MShop deploy-server.sh 同口径：reset 对齐跟踪文件，再清 dist 残留（data/ 未跟踪，绝不受影响）
+  await gitExec(['reset', '--hard', ref]);
+  await gitExec(['clean', '-fd', '--', 'h5/dist']);
+  ctx.pulled = true;
+  const needCi = changed.includes('h5/package-lock.json') || changed.includes('server/package-lock.json');
+  const needRestart = changed.some(f => f.startsWith('server/src/') || f.endsWith('package-lock.json'));
+  if (needCi) {
+    setState('applying', 65, '依赖指纹变化，正在安装生产依赖…', { from });
+    await yieldTick();
+    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const h5 = path.join(ROOT, 'h5');
+    if (fs.existsSync(path.join(h5, 'package-lock.json'))) {
+      await runCmd(npmCmd, ['ci', '--no-audit', '--no-fund'], h5, CI_TIMEOUT);
+    }
+  }
+  setState('finalizing', 90, '正在写入版本记录…', { from });
   await yieldTick();
   const repoVer = repoVersion();
   const to = repoVer && compareVersion(repoVer, from) > 0 ? repoVer : from;
-  const commit = afterHead ? afterHead.slice(0, 8) : 'unknown';
   const prev = currentVersion();
   writeData(VERSION_FILE, {
-    version: to, updatedAt: new Date().toISOString(), releaseNotes: `仓库更新（${commit}）`,
+    version: to, updatedAt: new Date().toISOString(), releaseNotes: `仓库更新（${remoteHead.hash}）`,
     history: [...(Array.isArray(prev.history) ? prev.history : []), {
-      from, to, at: new Date().toISOString(), files: [commit], source: 'git',
+      from, to, at: new Date().toISOString(), files: changed.slice(0, 20), source: 'git',
     }].slice(-30),
   });
-  setState('done', 100, `已同步至 ${commit}，刷新页面加载新版本`, { from, to });
-  logSelfHeal({ kind: 'update', file: VERSION_FILE, action: `仓库自动更新 ${from} → ${to}`, message: commit });
-  try {
-    await runCmd('pm2', ['startOrReload', path.join(ROOT, 'deploy', 'ecosystem.config.cjs'), '--update-env'], ROOT, 60000);
-  } catch {}
+  setState('done', 100, `已同步至 ${remoteHead.hash}，刷新页面加载新版本`, {
+    from: beforeHead.slice(0, 8), to: remoteHead.hash, restartRequired: needRestart,
+  });
+  logSelfHeal({ kind: 'update', file: VERSION_FILE, action: `仓库自动更新 ${from} → ${to}`, message: remoteHead.hash });
+  // 重启会中断当前 HTTP 响应：先回 200 再延迟重启（MShop 口径），随后轮询健康检查
+  if (needRestart) {
+    setTimeout(async () => {
+      const pm2Name = process.env.DIVINATION_PM2_NAME || 'divination-api';
+      try {
+        await runCmd('pm2', ['restart', pm2Name], ROOT, 30000);
+        logSelfHeal({ kind: 'update', action: `pm2 restart ${pm2Name}`, message: remoteHead.hash });
+      } catch (e) {
+        logSelfHeal({ kind: 'update', action: `pm2 restart ${pm2Name} 失败`, message: String(e?.message || e) });
+      }
+      if (!await waitHealth()) {
+        logSelfHeal({ kind: 'update', action: '健康检查未通过', message: `请查看 pm2 logs ${pm2Name}` });
+      }
+    }, 1500);
+  }
   return {
-    ok: true, upToDate: false, from, to, appliedFiles: [commit],
-    releaseNotes: `仓库更新（${commit}）`, restartRequired: true, needReload: true,
+    ok: true, upToDate: false, from, to, appliedFiles: changed.slice(0, 20),
+    releaseNotes: remoteHead.subject, restartRequired: needRestart, needReload: true,
   };
 }
 
@@ -342,9 +375,8 @@ export async function applyUpdate() {
     await yieldTick();
     const { manifest, source, baseUrl } = await loadManifest();
     if (!manifest || !manifest.version) {
-      const repo = detectRepo();
-      if (!repo) throw new Error('未找到可用更新包（请配置远程清单 URL 或放入 updates/manifest.json）');
-      return await applyGitUpdate(repo, from, gitCtx);
+      if (!hasGitRepo() || !detectRepo()) throw new Error('未找到可用更新包（请配置远程清单 URL 或放入 updates/manifest.json）');
+      return await applyGitUpdate(from, gitCtx);
     }
     const to = String(manifest.version);
     if (compareVersion(to, from) <= 0) {

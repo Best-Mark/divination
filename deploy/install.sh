@@ -248,8 +248,31 @@ if ! nginx -t; then
 fi
 (nginx -s reload || systemctl reload nginx) || die "nginx 重载失败，请执行 nginx -t 排查"
 
+# ---------- 6. GitOps 自动上线脚本与计划任务（参照 MShop，按域名隔离） ----------
+DEPLOY_DIR="$INSTALL_DIR/.deploy"
+mkdir -p "$DEPLOY_DIR"
+if [ -f "$INSTALL_DIR/deploy/deploy-server.sh" ]; then
+  tr -d '\r' < "$INSTALL_DIR/deploy/deploy-server.sh" > "$INSTALL_DIR/deploy-server.sh"
+  chmod +x "$INSTALL_DIR/deploy-server.sh"
+fi
+[ -f "$INSTALL_DIR/deploy/project.json" ] && cp -a "$INSTALL_DIR/deploy/project.json" "$INSTALL_DIR/project.json"
+printf '%s\n' "$API_PORT" > "$DEPLOY_DIR/api.port"
+printf '%s\n' "$PM2_NAME" > "$DEPLOY_DIR/pm2.name"
+if command -v crontab >/dev/null 2>&1; then
+  CRON_MARK="# divination-auto-deploy:$DOMAIN"
+  CRON_TMP="$(mktemp)"
+  crontab -l 2>/dev/null | grep -Fv "$CRON_MARK" > "$CRON_TMP" || true
+  printf '* * * * * cd %s && bash deploy-server.sh >/dev/null 2>&1 %s\n' "$INSTALL_DIR" "$CRON_MARK" >> "$CRON_TMP"
+  crontab "$CRON_TMP" || warn "计划任务注册失败，可手动执行 bash deploy-server.sh"
+  rm -f "$CRON_TMP"
+  log "已注册每分钟自动上线任务（标记：$CRON_MARK）"
+else
+  warn "未检测到 crontab，自动上线需手动执行 bash deploy-server.sh"
+fi
+
 log "安装完成！"
 log "  访问：http://$DOMAIN/"
 log "  健康检查：http://$DOMAIN/api/health"
 log "  首次注册用户自动成为管理员，可进入 #/admin 配置公众号与快捷登录"
-log "  后续更新：cd $INSTALL_DIR && bash deploy/install.sh"
+log "  后续推送后约 1 分钟自动上线（后台可开关与调间隔）；日志：tail -f $DEPLOY_DIR/deploy.log"
+log "  手动更新：cd $INSTALL_DIR && bash deploy/install.sh"

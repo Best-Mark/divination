@@ -393,6 +393,15 @@ export async function handleApi(req, res, url) {
     if (r.error) return { status: r.code === 'UPDATE_RUNNING' ? 409 : 400, body: { ok: false, ...r } };
     return { status: 200, body: { ok: true, data: r } };
   }
+  // 仅供服务器本机 deploy-server.sh 读取自动上线开关与间隔（MShop 口径：fail-open）
+  if (pathname === '/api/system/deploy-sync' && method === 'GET') {
+    const ip = String(req.socket?.remoteAddress || '');
+    if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) {
+      return { status: 403, body: { ok: false, error: '仅限本机访问' } };
+    }
+    try { return { status: 200, body: { ok: true, data: updater.deploySyncConfig() } }; }
+    catch { return { status: 200, body: { ok: true, data: { enabled: true, intervalMinutes: 1 } } }; }
+  }
 
   // 计算类接口：同一套引擎逻辑，按来源上下文输出两套口径
   if (method === 'POST' && calcRoutes[pathname]) {

@@ -1,0 +1,7 @@
+{
+  "project": "divination",
+  "displayName": "周易易学线上工具",
+  "repo": "Best-Mark/divination",
+  "branch": "main",
+  "pm2": "divination-api"
+}
