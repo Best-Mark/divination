@@ -194,7 +194,7 @@
             更新源：Git 仓库{{ updateCheck.repo || versionInfo.repo ? '（' + (updateCheck.repo || versionInfo.repo) + '）' : '' }} · 分支 {{ updateCheck.branch || 'main' }}
             <template v-if="deploySync.enabled"> · 自动上线已开启（每 {{ deploySync.intervalMinutes }} 分钟），有新版本通常无需手动点</template>
           </div>
-          <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:4px">最近检测：{{ updateCheck.checkedAt.slice(0,19).replace('T',' ') }}</div>
+          <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:4px">最近检测：{{ fmtDeployTime(Date.parse(updateCheck.checkedAt)) }}</div>
           <div class="tip">{{ updateHint }}</div>
         </template>
         <template v-else>
@@ -205,7 +205,7 @@
           <div class="muted" style="font-size:12px">更新源：{{ sourceLabel }} · 更新文件 {{ updateCheck.files?.length || 0 }} 个</div>
           <div v-if="updateCheck.message" class="tip" style="margin-top:8px" :class="{ warn: updateCheck.noSource || updateCheck.reachable === false }">{{ updateCheck.message }}</div>
           <div v-if="updateCheck.releaseNotes" class="tip" style="margin-top:8px">更新说明：{{ updateCheck.releaseNotes }}</div>
-          <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:6px">最近检测：{{ updateCheck.checkedAt.slice(0,19).replace('T',' ') }}</div>
+          <div v-if="updateCheck.checkedAt" class="muted" style="font-size:12px;margin-top:6px">最近检测：{{ fmtDeployTime(Date.parse(updateCheck.checkedAt)) }}</div>
           <div class="row" style="margin-top:10px;gap:8px">
             <button class="btn primary" :disabled="checkingUpd" @click="detectUpdate">{{ checkingUpd ? '检测中…' : '检测版本号' }}</button>
             <button class="btn" :disabled="updating || !updateCheck.hasUpdate" @click="applyUpdate">{{ updating ? '执行中…' : '立即自动更新' }}</button>
