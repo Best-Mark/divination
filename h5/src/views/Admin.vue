@@ -96,6 +96,43 @@
         <button class="btn primary block" @click="saveConfig">保存配置</button>
       </div>
     </template>
+    <!-- 站点管理 -->
+    <template v-else-if="tab === 'site'">
+      <div class="card">
+        <div class="section-title" style="margin-top:0">站点品牌</div>
+        <div class="field"><label>站点名称</label><input v-model="siteForm.siteName" class="input" maxlength="40" placeholder="周易易学工具" /></div>
+        <div class="field"><label>站点副标语</label><input v-model="siteForm.siteSubtitle" class="input" maxlength="80" /></div>
+        <div class="field"><label>站点印章字（1 字）</label><input v-model="siteForm.siteSeal" class="input" maxlength="2" /></div>
+        <button class="btn primary block" :disabled="savingSite" @click="saveSite">{{ savingSite ? '保存中…' : '保存站点设置' }}</button>
+        <div class="tip">保存后 H5 顶栏、PC 桌面壳品牌位、站点图标与页面标题即时更新；小程序沿用原生呈现。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">SEO 优化</div>
+        <div class="field"><label>默认标题（首页）</label><input v-model="siteForm.seoTitle" class="input" maxlength="120" /></div>
+        <div class="field"><label>站点描述</label><textarea v-model="siteForm.seoDescription" class="textarea" maxlength="300"></textarea></div>
+        <div class="field"><label>关键词（逗号分隔）</label><input v-model="siteForm.seoKeywords" class="input" maxlength="300" /></div>
+        <div class="field"><label>抓取规则</label><BottomSelect v-model="siteForm.seoRobots" label="抓取规则" :options="ROBOTS_OPTIONS" /></div>
+        <div class="field"><label>自定义规范链接（留空自动取当前访问域名）</label><input v-model="siteForm.seoCanonical" class="input" placeholder="https://…" /></div>
+        <div class="field"><label>分享封面图 URL（选填）</label><input v-model="siteForm.seoOgImage" class="input" placeholder="https://…/og.png" /></div>
+        <div class="field"><label>结构化数据（JSON-LD）</label><div class="row">
+          <button class="chip" :class="{ active: siteForm.seoJsonLd }" @click="siteForm.seoJsonLd = true">开启</button>
+          <button class="chip" :class="{ active: !siteForm.seoJsonLd }" @click="siteForm.seoJsonLd = false">关闭</button>
+        </div></div>
+        <button class="btn primary block" :disabled="savingSite" @click="saveSite">{{ savingSite ? '保存中…' : '保存 SEO 设置' }}</button>
+        <div class="tip">域名绝不写死：未填自定义规范链接时，canonical、og:url 与结构化数据中的网址均按当前访问域名推导；后台与登录页自动 noindex。结构化数据输出 Organization、WebSite、WebPage、BreadcrumbList，并随当前页面更新。</div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0">收录预览</div>
+        <div class="muted" style="font-size:12px;line-height:1.8">
+          <div>标题：{{ seoPreview.title }}</div>
+          <div>描述：{{ seoPreview.description }}</div>
+          <div>规范链接：{{ seoPreview.canonical || '—（按当前访问域名）' }}</div>
+          <div>抓取：{{ seoPreview.robots }} · 结构化数据：{{ siteForm.seoJsonLd ? '已开启' : '已关闭' }}</div>
+        </div>
+        <div class="seo-preview-title">JSON-LD 结构化数据预览</div>
+        <textarea class="textarea" style="min-height:150px;font-size:11px" readonly :value="seoPreview.jsonLd"></textarea>
+      </div>
+    </template>
     <!-- 微信公众号 -->
     <template v-else-if="tab === 'wechat'">
       <div class="card">
@@ -279,7 +316,9 @@ import { applyPresentation } from '../utils/presentation.js';
 import { toTraditional } from '../utils/trad.js';
 import { runSelfHeal, selfHealStatus, clearHealLog } from '../utils/selfHeal.js';
 import { healStorage } from '../utils/storage.js';
-const tabs = [{k:'overview',l:'数据看板'},{k:'content',l:'内容编辑器'},{k:'banwords',l:'禁用语审核'},{k:'config',l:'配置管理'},{k:'wechat',l:'微信公众号'},{k:'login',l:'快捷登录'},{k:'update',l:'自动更新'},{k:'selfheal',l:'自愈状态'}];
+import { applySite } from '../utils/site.js';
+import { DEFAULT_SITE, ROBOTS_OPTIONS, SEO_FIELDS, sanitizeSite, titleOf, descriptionOf, canonicalOf, robotsOf, structuredDataOf } from '../config/site.js';
+const tabs = [{k:'overview',l:'数据看板'},{k:'site',l:'站点管理'},{k:'content',l:'内容编辑器'},{k:'banwords',l:'禁用语审核'},{k:'config',l:'配置管理'},{k:'wechat',l:'微信公众号'},{k:'login',l:'快捷登录'},{k:'update',l:'自动更新'},{k:'selfheal',l:'自愈状态'}];
 const tab = ref('overview'), msg = ref(''), healing = ref(false);
 const overview = ref({}), contentData = ref({}), banwords = ref({}), checkResult = ref('');
 const serverHeal = ref({}), clientHeal = ref({});
@@ -296,6 +335,19 @@ let pollTimer = null;
 const contentForm = reactive({ kind: 'hexagrams', key: '', text: '' });
 const extraBanwords = ref('');
 const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'default', retroEnabled: false });
+const siteForm = reactive({ ...DEFAULT_SITE });
+const savingSite = ref(false);
+const seoPreview = computed(() => {
+  const c = sanitizeSite(siteForm);
+  const origin = typeof location !== 'undefined' ? location.origin : '';
+  return {
+    title: titleOf(c, '/'),
+    description: descriptionOf(c, '/'),
+    canonical: canonicalOf(c, origin, '/'),
+    robots: robotsOf(c, '/'),
+    jsonLd: JSON.stringify(structuredDataOf(c, '/', origin), null, 2),
+  };
+});
 const previewTitle = computed(() => cfg.uiLanguage === 'traditional' ? toTraditional('呈现预览') : '呈现预览');
 const latestLabel = computed(() => {
   if (updateCheck.value.latest) return 'V' + updateCheck.value.latest;
@@ -325,6 +377,7 @@ const wxSecretPlaceholder = computed(() => wxStatus.value.appSecretSet
 async function loadTab(k) {
   try {
     if (k === 'overview') overview.value = await apiGet('/api/admin/overview');
+    if (k === 'site') Object.assign(siteForm, sanitizeSite(await apiGet('/api/meta/config')));
     if (k === 'content') contentData.value = await apiGet('/api/admin/content');
     if (k === 'banwords') { banwords.value = await apiGet('/api/admin/banwords'); extraBanwords.value = (banwords.value.extra || []).join(','); }
     if (k === 'config') Object.assign(cfg, sanitizePresentation(await apiGet('/api/meta/config')));
@@ -494,6 +547,19 @@ async function saveConfig() {
   applyPresentation(saved);
   msg.value = '配置已保存，呈现已即时生效';
 }
+async function saveSite() {
+  if (savingSite.value) return;
+  savingSite.value = true;
+  try {
+    const patch = {};
+    SEO_FIELDS.forEach(k => { patch[k] = siteForm[k]; });
+    const saved = await apiPost('/api/admin/config', patch);
+    Object.assign(siteForm, sanitizeSite(saved));
+    applySite(saved);
+    msg.value = '站点管理与 SEO 设置已保存，页面头部与品牌位即时生效';
+  } catch (e) { msg.value = e.message; }
+  finally { savingSite.value = false; }
+}
 </script>
 <style scoped>
 .pres-preview { border: 1px dashed var(--line); border-radius: var(--radius); padding: 10px; margin: 4px 0 10px; background: var(--paper); }
@@ -507,4 +573,5 @@ async function saveConfig() {
 .upd-versions b.newer { color: var(--accent); }
 .upd-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .upd-bar-in { height: 100%; background: linear-gradient(90deg, var(--accent), #d9a441); transition: width .25s ease; }
+.seo-preview-title { font-size: 11px; color: var(--ink-2); letter-spacing: 1px; margin: 10px 0 6px; }
 </style>

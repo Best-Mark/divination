@@ -2,10 +2,10 @@
   <div class="desktop-shell" :class="{ collapsed }">
     <aside class="desktop-side">
       <router-link to="/" class="side-brand" title="返回首页">
-        <span class="brand-seal">易</span>
+        <span class="brand-seal">{{ site.siteSeal }}</span>
         <div class="side-brand-text" v-if="!collapsed">
-          <b>周易易学工具</b>
-          <span>问道先问心 · 心诚方为正</span>
+          <b>{{ site.siteName }}</b>
+          <span>{{ site.siteSubtitle }}</span>
         </div>
       </router-link>
 
@@ -36,12 +36,12 @@
     <div class="desktop-body">
       <header class="desktop-top">
         <div class="crumb">
-          <span>周易易学 · 问道</span>
+          <span>{{ site.siteName }}</span>
           <span class="crumb-sep">/</span>
           <b>{{ pageTitleOf(route.name) }}</b>
         </div>
         <div class="top-actions">
-          <span class="top-note">问道先问心 · 心诚方为正</span>
+          <span class="top-note">{{ site.siteSubtitle }}</span>
           <router-link v-if="auth.user" to="/records" class="top-link" title="当前账号">{{ auth.user.nickname }}<span v-if="auth.user.role === 'admin'" class="admin-mark">·管理员</span></router-link>
           <router-link v-else to="/login" class="top-link">登录 / 注册</router-link>
           <button v-if="auth.user" class="top-link" @click="signOut">退出</button>
@@ -59,6 +59,7 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { NAV_GROUPS, isActive, pageTitleOf } from '../config/nav.js';
 import { auth, logout } from '../utils/auth.js';
+import { site } from '../utils/site.js';
 const route = useRoute();
 const router = useRouter();
 const collapsed = ref(false);

@@ -144,6 +144,13 @@ function setTraditional(on) {
   else { restoreAll(); }
 }
 
+/** 供 SEO 同步标题：保留繁体转换的原始基准，避免切换语言后标题回退 */
+export function setBaseTitle(title) {
+  if (typeof document === 'undefined') return;
+  origTitle = title;
+  document.title = traditional ? toTraditional(title) : title;
+}
+
 export function applyPresentation(cfg) {
   const c = sanitizePresentation(cfg);
   writeCache(c);

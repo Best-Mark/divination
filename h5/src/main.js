@@ -9,10 +9,12 @@ import './styles/retro.css';
 import './styles/zhiming-theme.css';
 import './styles/drama.css';
 import { initPresentation } from './utils/presentation.js';
+import { initSite } from './utils/site.js';
 import { installSelfHeal } from './utils/selfHeal.js';
 import { initAuth, maybeWechatAutoLogin } from './utils/auth.js';
 
 initPresentation();
+initSite();
 initAuth().then(maybeWechatAutoLogin);
 const app = createApp(App);
 installSelfHeal(app, router);

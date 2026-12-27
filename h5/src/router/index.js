@@ -17,6 +17,7 @@ import Horoscope from '../views/Horoscope.vue';
 import Huangli from '../views/Huangli.vue';
 import Login from '../views/Login.vue';
 import { auth, loadMe } from '../utils/auth.js';
+import { syncSiteRoute } from '../utils/site.js';
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -59,5 +60,7 @@ router.beforeEach(async (to) => {
   if (auth.user.role !== 'admin') return { path: '/login', query: { redirect: to.fullPath, err: 'admin' } };
   return true;
 });
+
+router.afterEach((to) => syncSiteRoute(to));
 
 export default router;

@@ -42,10 +42,30 @@ const DEFAULT_CONFIG = {
   localPhoneEnabled: true,
   localEmailEnabled: true,
   localCodeMode: 'local',
+  // 站点管理（品牌与 SEO / 结构化数据，后台可改；域名绝不写死，canonical 默认按当前访问域名推导）
+  siteName: '周易易学工具',
+  siteSubtitle: '问道先问心 · 心诚方为正',
+  siteSeal: '易',
+  seoTitle: '周易易学线上工具 · 传统文化学习查阅',
+  seoDescription: '周易易学工具，汇集六爻排盘、梅花易数、生辰八字、姓名测算、老黄历、干支日历与六十四卦文库，以传统文化学习查阅为旨，问道先问心，心诚方为正。',
+  seoKeywords: '周易,易学,六爻,梅花易数,生辰八字,姓名测算,号码测评,老黄历,干支日历,六十四卦,传统文化',
+  seoRobots: 'index,follow',
+  seoCanonical: '', // 留空自动取当前访问域名，不写死域名
+  seoOgImage: '',   // 留空不输出 og:image
+  seoJsonLd: true,  // 输出 WebSite / Organization / WebPage / BreadcrumbList 结构化数据
 };
 const UI_LANGUAGES = new Set(['simplified', 'traditional']);
 const UI_FONTS = new Set(['default', 'song', 'kai', 'hei', 'li']);
 const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light']);
+const SEO_ROBOTS = new Set(['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow']);
+function cleanText(value, fallback, max) {
+  return typeof value === 'string' && value.trim() ? value.trim().slice(0, max) : fallback;
+}
+function cleanUrl(value, max) {
+  if (typeof value !== 'string') return '';
+  const s = value.trim().slice(0, max);
+  return /^(https?:\/\/|\/)/i.test(s) ? s : '';
+}
 const FILE_DEFAULTS = {
   'config.json': () => ({ ...DEFAULT_CONFIG }),
   'records.json': () => [],
@@ -116,6 +136,16 @@ function normalizeJson(name, data) {
       localPhoneEnabled: typeof merged.localPhoneEnabled === 'boolean' ? merged.localPhoneEnabled : DEFAULT_CONFIG.localPhoneEnabled,
       localEmailEnabled: typeof merged.localEmailEnabled === 'boolean' ? merged.localEmailEnabled : DEFAULT_CONFIG.localEmailEnabled,
       localCodeMode: merged.localCodeMode === 'gateway' ? 'gateway' : 'local',
+      siteName: cleanText(merged.siteName, DEFAULT_CONFIG.siteName, 40),
+      siteSubtitle: cleanText(merged.siteSubtitle, DEFAULT_CONFIG.siteSubtitle, 80),
+      siteSeal: cleanText(merged.siteSeal, DEFAULT_CONFIG.siteSeal, 2),
+      seoTitle: cleanText(merged.seoTitle, DEFAULT_CONFIG.seoTitle, 120),
+      seoDescription: cleanText(merged.seoDescription, DEFAULT_CONFIG.seoDescription, 300),
+      seoKeywords: cleanText(merged.seoKeywords, DEFAULT_CONFIG.seoKeywords, 300),
+      seoRobots: SEO_ROBOTS.has(merged.seoRobots) ? merged.seoRobots : DEFAULT_CONFIG.seoRobots,
+      seoCanonical: cleanUrl(merged.seoCanonical, 200),
+      seoOgImage: cleanUrl(merged.seoOgImage, 500),
+      seoJsonLd: typeof merged.seoJsonLd === 'boolean' ? merged.seoJsonLd : DEFAULT_CONFIG.seoJsonLd,
     };
     return { value: clean, changed: JSON.stringify(clean) !== JSON.stringify(data) };
   }

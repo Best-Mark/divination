@@ -15,8 +15,8 @@
   <div v-else class="app-shell">
     <header class="top-bar">
       <router-link to="/" class="brand">
-        <span class="brand-seal">易</span>
-        <span>周易易学工具</span>
+        <span class="brand-seal">{{ site.siteSeal }}</span>
+        <span>{{ site.siteName }}</span>
       </router-link>
       <div class="top-right">
         <router-link v-if="auth.user" to="/records" class="top-user">{{ auth.user.nickname }}<span v-if="isAdmin()" class="role-tag">管理员</span></router-link>
@@ -55,7 +55,7 @@
           </template>
           <router-link v-else to="/login" class="drawer-login" @click="drawerOpen = false">登录 / 注册 ›</router-link>
         </div>
-        <div class="drawer-foot">问道先问心 · 反朴方归真 · 心诚方为正</div>
+        <div class="drawer-foot">{{ site.siteSubtitle }}</div>
       </aside>
     </div>
 
@@ -80,6 +80,7 @@ import RouteBoundary from './components/RouteBoundary.vue';
 import { useDevice } from './utils/device.js';
 import { auth, isAdmin, logout } from './utils/auth.js';
 import { NAV_GROUPS, MOBILE_TABS, isActive, transitionOf } from './config/nav.js';
+import { site } from './utils/site.js';
 
 const route = useRoute();
 const router = useRouter();
