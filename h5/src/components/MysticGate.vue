@@ -46,7 +46,7 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import MysticAtlas from './MysticAtlas.vue';
 const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// 减少动态效果时仍展示静态玄门罗盘，不整段跳过，保证首页进入能看到门后神秘
+// 减少动效下仍展示门后玄门罗盘，不整段跳过
 const visible = ref(true);
 const opening = ref(false);
 const fading = ref(false);
@@ -55,11 +55,11 @@ let timers = [];
 function skip() { visible.value = false; }
 onMounted(() => {
   if (reduced) {
-    // 减少动效不做 3D 旋转，但门扇仍缓缓隐退，避免瞬间只剩罗盘
+    // 减少动效不做叩门涟漪与金光骤闪，门扇仍缓缓 3D 内推，保留「徐徐推门」入门仪式
     timers = [
       setTimeout(() => { opening.value = true; }, 260),
-      setTimeout(() => { fading.value = true; }, 1900),
-      setTimeout(() => { visible.value = false; }, 2300),
+      setTimeout(() => { fading.value = true; }, 3400),
+      setTimeout(() => { visible.value = false; }, 3800),
     ];
     return;
   }
@@ -254,12 +254,13 @@ onUnmounted(() => timers.forEach(clearTimeout));
 }
 @media (prefers-reduced-motion: reduce) {
   .gate-knock { animation: none !important; }
-  .gate-door { transition: opacity 1.1s ease, transform 1.1s ease !important; }
-  .opening .gate-left { animation: none !important; transform: translateX(-10%) !important; opacity: 0; }
-  .opening .gate-right { animation: none !important; transform: translateX(10%) !important; opacity: 0; }
-  .gate-seam { transition: opacity 1s ease; }
-  .opening .gate-seam { width: 3px; opacity: 0; }
-  .gate-plaque { transition: opacity .6s ease; }
+  /* 减少动效下仍徐徐推门，只放缓节奏、收敛门缝金光 */
+  .opening .gate-left { animation: gatePushLeft 3.1s cubic-bezier(.42, .04, .2, 1) both !important; }
+  .opening .gate-right { animation: gatePushRight 3.1s cubic-bezier(.42, .04, .2, 1) both !important; }
+  .gate-door::after { transition: opacity 2.6s ease .2s; }
+  .gate-seam { transition: width 2.8s ease, opacity 2.4s ease, box-shadow 2.8s ease; }
+  .opening .gate-seam { width: 12%; opacity: 0; box-shadow: 0 0 24px 6px rgba(229, 185, 120, .25); }
+  .gate-plaque { transition: opacity .8s ease; }
   .mystic-gate { transition: opacity .38s ease; }
 }
 </style>

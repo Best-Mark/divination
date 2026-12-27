@@ -229,7 +229,7 @@ html[data-color-theme="zhiming-dark"] .dr-card {
 }
 .dr-reveal-box b { font-family: var(--font-gu); font-size: 17px; color: var(--accent); letter-spacing: 2px; }
 
-/* 读心过程：三层错转玄门阵盘 + 卦象逐次点亮 + 朱砂指针疾转定念 */
+/* 读心过程：三层错转玄门阵盘 + 扫描光束与符文轮亮 + 朱砂指针十秒扫定 */
 .mr-wrap { padding: 6px 0 2px; }
 .mr-orbit {
   position: relative;
@@ -238,14 +238,28 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(166, 58, 42, .16), rgba(154, 123, 79, .06) 58%, transparent 74%);
 }
+.mr-ticks {
+  position: absolute;
+  top: 8px; right: 8px; bottom: 8px; left: 8px;
+  border: 2px dashed rgba(154, 123, 79, .45);
+  border-radius: 50%;
+  animation: mrCcw 20s linear infinite;
+}
+.mr-beam {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 300deg, rgba(217, 184, 110, .07) 322deg, rgba(217, 184, 110, .38) 352deg, transparent 360deg);
+  animation: mrCw 2.8s linear infinite;
+}
 .mr-ring {
   position: absolute;
   border-radius: 50%;
   border: 1px solid rgba(154, 123, 79, .52);
 }
-.mr-ring-outer { top: 0; left: 0; right: 0; bottom: 0; animation: mrCw 40s linear infinite; }
-.mr-ring-mid { top: 30px; left: 30px; right: 30px; bottom: 30px; border-color: rgba(166, 58, 42, .45); animation: mrCcw 18s linear infinite; }
-.mr-ring-inner { top: 62px; left: 62px; right: 62px; bottom: 62px; border-color: rgba(217, 184, 110, .62); animation: mrCw 14s linear infinite; }
+.mr-ring-outer { top: 0; left: 0; right: 0; bottom: 0; animation: mrCw 12s linear infinite; }
+.mr-ring-mid { top: 30px; left: 30px; right: 30px; bottom: 30px; border-color: rgba(166, 58, 42, .45); animation: mrCcw 7s linear infinite; }
+.mr-ring-inner { top: 62px; left: 62px; right: 62px; bottom: 62px; border-color: rgba(217, 184, 110, .62); animation: mrCw 4.6s linear infinite; }
 .mr-glyph {
   position: absolute;
   top: 50%; left: 50%;
@@ -257,7 +271,7 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   text-shadow: 0 0 6px rgba(217, 184, 110, .32);
 }
 .mr-dizhi { font-family: var(--font-gu); font-size: 13px; opacity: .88; }
-.mr-bagua { font-size: 17px; color: var(--accent); opacity: .35; animation: mrLight 1.8s ease both; }
+.mr-bagua { font-size: 17px; color: var(--accent); opacity: .35; animation: mrLight 2.4s ease-in-out infinite; }
 .mr-yao { font-size: 14px; opacity: .78; }
 .mr-pulse {
   position: absolute;
@@ -266,7 +280,7 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   margin: -61px 0 0 -61px;
   border-radius: 50%;
   border: 1px solid rgba(166, 58, 42, .62);
-  animation: mrPulse 3.4s ease-out infinite;
+  animation: mrPulse 2.4s ease-out infinite;
 }
 .mr-needle {
   position: absolute;
@@ -274,7 +288,7 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   width: 2px; height: 102px;
   margin: -102px 0 0 -1px;
   transform-origin: 50% 100%;
-  transition: transform 8.6s cubic-bezier(.12, .86, .18, 1);
+  animation: mrNeedle 9.8s linear forwards;
 }
 .mr-needle i {
   display: block;
@@ -294,7 +308,7 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   background: radial-gradient(circle, var(--paper), var(--accent-soft));
   border: 1px solid rgba(166, 58, 42, .4);
   box-shadow: 0 0 18px 4px rgba(166, 58, 42, .18);
-  animation: mrCore 2.6s ease-in-out infinite alternate;
+  animation: mrCore 3.2s ease-in-out infinite alternate;
 }
 .mr-stage-word {
   margin-top: 12px;
@@ -303,6 +317,9 @@ html[data-color-theme="zhiming-dark"] .dr-card {
   color: var(--accent);
   animation: mrWordIn .8s ease both;
 }
+.mr-dots { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.mr-dots span { width: 5px; height: 5px; border-radius: 50%; background: rgba(154, 123, 79, .3); }
+.mr-dots span.on { background: var(--accent); box-shadow: 0 0 6px rgba(166, 58, 42, .5); }
 .mr-bar {
   width: 210px; height: 2px;
   margin: 10px auto 0;
@@ -317,18 +334,25 @@ html[data-color-theme="zhiming-dark"] .dr-card {
 }
 @keyframes mrCw { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 @keyframes mrCcw { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+@keyframes mrNeedle {
+  0% { transform: rotate(-720deg); }
+  55% { transform: rotate(720deg); }
+  80% { transform: rotate(calc(1020deg + var(--aim, 0deg))); }
+  100% { transform: rotate(calc(1080deg + var(--aim, 0deg))); }
+}
 @keyframes mrPulse {
   0% { opacity: .62; transform: scale(.45); }
   100% { opacity: 0; transform: scale(1.75); }
 }
 @keyframes mrLight {
-  0% { opacity: .3; text-shadow: none; }
-  45% { opacity: 1; text-shadow: 0 0 10px rgba(166, 58, 42, .65); }
-  100% { opacity: .82; text-shadow: 0 0 4px rgba(166, 58, 42, .25); }
+  0% { opacity: .28; text-shadow: none; }
+  40% { opacity: 1; text-shadow: 0 0 10px rgba(166, 58, 42, .65); }
+  70% { opacity: .82; text-shadow: 0 0 4px rgba(166, 58, 42, .25); }
+  100% { opacity: .28; text-shadow: none; }
 }
 @keyframes mrCore {
-  from { box-shadow: 0 0 12px 2px rgba(166, 58, 42, .16); }
-  to { box-shadow: 0 0 26px 8px rgba(166, 58, 42, .32); }
+  from { transform: rotate(-18deg); box-shadow: 0 0 12px 2px rgba(166, 58, 42, .16); }
+  to { transform: rotate(18deg); box-shadow: 0 0 26px 8px rgba(166, 58, 42, .32); }
 }
 @keyframes mrWordIn { from { opacity: 0; letter-spacing: 14px; } to { opacity: 1; letter-spacing: 8px; } }
 @keyframes mrFill { from { width: 0; } to { width: 100%; } }
@@ -354,12 +378,17 @@ html[data-color-theme="zhiming-dark"] .drama-rite {
   .drama-veil .dr-panel-l, .drama-veil .dr-panel-r,
   .dr-seam, .dr-sweep, .dr-sigil, .dr-curtain-word, .dr-veil-word,
   .dr-sigil-ring, .dr-card, .dr-reveal-box, .dr-glyph,
-  .mr-ring, .mr-bagua, .mr-pulse, .mr-core, .mr-stage-word, .mr-bar i {
+  .mr-beam, .mr-pulse, .mr-core, .mr-stage-word,
+  .fc-fan-card, .fc-seal-mark {
     animation: none !important;
   }
-  .mr-needle { transition: none !important; }
-  .mr-bar i { width: 100%; }
-  .mr-bagua { opacity: .85; }
+  /* 读心阵盘是本法核心动效：减少动效下仍低速平滑错转、指针十秒扫定，不闪不骤停 */
+  .mr-ticks { animation: mrCcw 60s linear infinite !important; }
+  .mr-ring-outer { animation: mrCw 48s linear infinite !important; }
+  .mr-ring-mid { animation: mrCcw 28s linear infinite !important; }
+  .mr-ring-inner { animation: mrCw 18s linear infinite !important; }
+  .mr-bagua { animation: none !important; opacity: .85; }
+  .mr-needle { animation: mrNeedle 9.8s linear forwards !important; }
   .dr-panel { display: none; }
   .dr-seam, .dr-sigil, .dr-curtain-word { opacity: 0; }
 }
