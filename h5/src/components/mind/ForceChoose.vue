@@ -14,11 +14,10 @@
       <template v-if="index === 1">
         <div class="fc-row">
           <button v-for="(c, i) in cards" :key="i" class="fc-card fx-tap"
-            :class="{ picked: picked === i, red: c.red }"
+            :class="{ picked: picked === i }"
             :disabled="act !== 1"
             @click="pick(i)">
-            <span class="fc-corner">{{ c.rank }}{{ c.suit }}</span>
-            <span class="fc-center">{{ c.rank }}<em>{{ c.suit }}</em></span>
+            <PokerCardFace :rank="c.rank" :suit="c.suit" :red="c.red" />
           </button>
         </div>
         <p class="dr-notice">{{ picked === -1 ? '六张牌正面各异，挑你心里那一张' : '已选中 · 确认后入阵照见' }}</p>
@@ -28,13 +27,12 @@
       <template v-else-if="index === 3">
         <div class="fc-flip fx-card" :class="{ flipped: flipReady }">
           <div class="fx-card-inner">
-            <div class="fx-face fc-front" :class="{ red: pickedCard.red }">
-              <span class="fc-big">{{ pickedCard.rank }}<em>{{ pickedCard.suit }}</em></span>
-              <small>{{ pickedCard.rank }}{{ pickedCard.suit }}</small>
+            <div class="fx-face fc-front">
+              <PokerCardFace :rank="pickedCard.rank" :suit="pickedCard.suit" :red="pickedCard.red" />
             </div>
-            <div class="fx-face back fc-back" :class="{ red: seal.red }">
-              <span class="fc-big">{{ seal.rank }}<em>{{ seal.suit }}</em></span>
-              <small>{{ seal.label }}</small>
+            <div class="fx-face back fc-back">
+              <PokerCardFace :rank="seal.rank" :suit="seal.suit" :red="seal.red" />
+              <small class="fc-seal-label">{{ seal.label }}</small>
             </div>
           </div>
         </div>
@@ -53,14 +51,14 @@
         </div>
       </template>
       <template v-if="index === 1">
-        <div class="row" style="margin-top:12px">
+        <div class="fc-actions">
           <button class="btn primary fx-tap" style="flex:1" :disabled="picked === -1" @click="confirm">
             {{ picked === -1 ? '请先选一张' : '确认这一张 · 入阵 →' }}
           </button>
         </div>
       </template>
       <template v-else-if="index === 3">
-        <div class="row" style="margin-top:12px">
+        <div class="fc-actions">
           <button class="btn fx-tap" style="flex:1" @click="reset">再来一局</button>
         </div>
       </template>
@@ -70,6 +68,7 @@
 <script setup>
 import { ref, computed, watch, onUnmounted } from 'vue';
 import DramaRitual from '../DramaRitual.vue';
+import PokerCardFace from './PokerCardFace.vue';
 import { FORCE_CARDS, FORCE_SEALS } from '../../config/symbols.js';
 
 const acts = [
@@ -125,40 +124,32 @@ watch(act, (a) => {
 onUnmounted(() => clearTimeout(flipTimer));
 </script>
 <style scoped>
-.fc-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.fc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; max-width: 340px; margin: 0 auto; }
+.fc-actions { display: flex; gap: 9px; max-width: 340px; margin: 12px auto 0; }
 .fc-card {
-  position: relative;
-  min-height: 112px; border-radius: 8px;
-  border: 1px solid rgba(154, 123, 79, .55);
-  background: linear-gradient(160deg, #fffdf8, var(--paper-2));
-  box-shadow: var(--shadow), inset 0 0 0 3px rgba(255, 255, 255, .8), inset 0 0 0 4px rgba(154, 123, 79, .16);
-  color: var(--ink);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-}
-.fc-card::after {
-  content: '';
-  position: absolute;
-  top: 5px; right: 5px; bottom: 5px; left: 5px;
-  border: 1px solid rgba(154, 123, 79, .2);
-  border-radius: 4px;
-  pointer-events: none;
+  display: block; width: 100%; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; box-shadow: none;
 }
 .fc-card:disabled { cursor: default; }
-.fc-card.picked { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(166,58,42,.2); transform: translateY(-3px); }
-.fc-corner { position: absolute; top: 7px; left: 8px; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
-.fc-center { font-family: var(--font-gu); font-size: 32px; font-weight: 700; line-height: 1.1; }
-.fc-center em, .fc-big em { font-style: normal; font-size: .72em; margin-left: 2px; }
-.fc-card.red, .fc-front.red, .fc-back.red { color: var(--accent); }
-.fc-flip { width: 140px; height: 168px; margin: 4px auto 0; }
+.fc-card.picked { box-shadow: 0 0 0 2px var(--accent), 0 6px 18px rgba(166,58,42,.2); transform: translateY(-3px); }
+.fc-card.picked :deep(.pc-card) { border-color: var(--accent); }
+.fc-flip { width: 140px; height: auto; margin: 4px auto 0; }
+.fc-flip .fx-card-inner { height: 168px; }
 .fc-front, .fc-back {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  border: 2px solid var(--gold);
-  background: linear-gradient(160deg, #fffdf8, var(--paper-2));
-  box-shadow: var(--shadow), inset 0 0 0 5px rgba(255, 255, 255, .8), inset 0 0 0 6px rgba(154, 123, 79, .16);
+  position: relative; overflow: hidden;
+  border: 2px solid var(--gold); border-radius: 8px;
+  box-shadow: var(--shadow);
 }
-.fc-big { font-family: var(--font-gu); font-size: 46px; font-weight: 700; line-height: 1.1; }
-.fc-front small, .fc-back small { font-family: var(--font-gu); font-size: 13px; font-weight: 700; color: var(--ink-2); letter-spacing: 2px; }
-.fc-back { background: linear-gradient(160deg, var(--accent-soft), var(--paper-2)); border-color: var(--accent); }
+.fc-front .pc-card, .fc-back .pc-card { height: 100%; }
+.fc-back { border-color: var(--accent); }
+.fc-seal-label {
+  position: absolute; bottom: 6px; left: 50%; z-index: 3;
+  transform: translateX(-50%);
+  padding: 1px 7px; border-radius: 3px;
+  background: rgba(255, 253, 248, .88);
+  font-family: var(--font-gu); font-size: 11px; font-weight: 700;
+  color: var(--ink-2); letter-spacing: 2px; white-space: nowrap;
+}
 .fc-seal-mark { font-size: 30px; line-height: 1.4; color: var(--ink-2); animation: fxSealIn .7s ease both; }
 .fc-seal-mark.red { color: var(--accent); }
 @keyframes fxSealIn { from { opacity: 0; transform: scale(.4) rotate(-28deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
@@ -174,11 +165,8 @@ onUnmounted(() => clearTimeout(flipTimer));
   from { transform: translateY(0) rotate(-6deg); opacity: .78; }
   to { transform: translateY(-6px) rotate(6deg); opacity: 1; }
 }
-html[data-color-theme="zhiming-dark"] .fc-card,
-html[data-color-theme="zhiming-dark"] .fc-front { background: linear-gradient(160deg, #2c1c17, #241612); }
 @media (max-width: 420px) {
-  .fc-card { min-height: 98px; }
-  .fc-center { font-size: 27px; }
-  .fc-flip { width: 124px; height: 148px; }
+  .fc-flip { width: 124px; }
+  .fc-flip .fx-card-inner { height: 148px; }
 }
 </style>

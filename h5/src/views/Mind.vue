@@ -24,10 +24,8 @@
         <template #stage="{ index }">
           <template v-if="index === 0">
             <div class="dr-cards">
-              <div v-for="(c, i) in mindFirst" :key="c.no" class="dr-card" :class="{ red: c.red }" :style="{ '--d': (i * .06) + 's' }">
-                <span class="dr-card-no">第 {{ c.no }} 张</span>
-                <span class="dr-card-rank">{{ c.rank }}</span>
-                <span class="dr-card-suit">{{ c.suit }}</span>
+              <div v-for="(c, i) in mindFirst" :key="c.no" class="dr-card" :style="{ '--d': (i * .06) + 's' }">
+                <PokerCardFace :rank="c.rank" :suit="c.suit" :red="c.red" :no="c.no" />
               </div>
             </div>
             <p class="dr-notice">不要用鼠标点击它 · 只需在心里记住它</p>
@@ -35,10 +33,8 @@
 
           <template v-else-if="index === 2">
             <div class="dr-cards dr-cards-five">
-              <div v-for="(c, i) in mindSecond" :key="c.no" class="dr-card fx-pop" :class="{ red: c.red }" :style="{ '--d': (i * .08) + 's' }">
-                <span class="dr-card-no">第 {{ c.no }} 张</span>
-                <span class="dr-card-rank">{{ c.rank }}</span>
-                <span class="dr-card-suit">{{ c.suit }}</span>
+              <div v-for="(c, i) in mindSecond" :key="c.no" class="dr-card fx-pop" :style="{ '--d': (i * .08) + 's' }">
+                <PokerCardFace :rank="c.rank" :suit="c.suit" :red="c.red" :no="c.no" />
               </div>
             </div>
             <div class="dr-reveal-box fx-pop">
@@ -67,6 +63,7 @@
 import { ref } from 'vue';
 import DramaRitual from '../components/DramaRitual.vue';
 import ForceChoose from '../components/mind/ForceChoose.vue';
+import PokerCardFace from '../components/mind/PokerCardFace.vue';
 import { TAIJI, POKER_CARDS } from '../config/symbols.js';
 
 const tabs = [
