@@ -30,8 +30,8 @@
           <path d="M48 176 L46 222 M55 176 L55 225 M62 176 L64 222" stroke="#d47a63" stroke-width="1" opacity=".55" />
         </svg>
       </div>
-      <button class="btn primary al-cta fx-glow" :disabled="busy" @click="draw(false)">
-        {{ busy ? '正在接福…' : `点击接收你的 ${year} 年专属祝福` }}
+      <button class="btn primary al-cta fx-glow" :disabled="busy" @click="draw()">
+        {{ busy ? '正在接福…' : (data ? '再接一支新签' : `点击接收你的 ${year} 年专属祝福`) }}
       </button>
       <div class="al-cta-tip">同一份心愿，也值得再换一支签</div>
     </section>
@@ -106,7 +106,7 @@
           <input v-model="question" class="input" placeholder="如：愿新岁从容安稳" />
         </div>
         <div class="row">
-          <button class="btn primary" style="flex:1" :disabled="busy" @click="draw(true)">{{ busy ? '换签中…' : '换一支签' }}</button>
+          <button class="btn primary" style="flex:1" :disabled="busy" @click="draw()">{{ busy ? '换签中…' : '换一支签' }}</button>
           <button class="btn ghost" :disabled="busy" @click="copyBlessing">复制祝福语</button>
         </div>
         <div class="row" style="margin-top:10px;align-items:center;justify-content:space-between">
@@ -174,14 +174,14 @@ onMounted(async () => {
 });
 onUnmounted(() => { if (audioCtx) { try { audioCtx.close(); } catch {} audioCtx = null; } });
 
-async function draw(isSwap) {
+async function draw() {
   if (busy.value) return;
   busy.value = true; err.value = '';
   try {
     const r = await apiPost('/api/annual/lot', {
       year: year.value,
       question: question.value,
-      excludeNo: isSwap && data.value ? data.value.no : undefined,
+      excludeNo: data.value ? data.value.no : undefined,
       save: false,
     });
     data.value = r;

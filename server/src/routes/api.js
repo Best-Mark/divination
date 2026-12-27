@@ -1,4 +1,5 @@
 // HTTP API 路由：需求文档第 8 节全部接口 + 历史 + 内容库 + 后台管理
+import crypto from 'node:crypto';
 import { HEXAGRAMS, HEXAGRAM_BY_ORDER } from '../data/hexagrams.js';
 import { getHexagramYaos, getYao } from '../data/yao.js';
 import { BANWORDS } from '../data/banwords.js';
@@ -160,7 +161,12 @@ const calcRoutes = {
   '/api/tarot/cast': (body) => readTarot(body),
   '/api/liuren/cast': (body) => castLiuren(body),
   '/api/lot/draw': (body) => drawLot(body),
-  '/api/annual/lot': (body) => annualDraw(body),
+  '/api/annual/lot': (body) => annualDraw({
+    ...body,
+    seed: body.seed !== undefined && body.seed !== null && body.seed !== ''
+      ? body.seed
+      : crypto.randomBytes(4).readUInt32BE(0),
+  }),
   '/api/mind/reveal-number': (body) => mindRevealNumber(body),
   '/api/mind/reveal-cast': (body) => mindRevealCast(body),
   '/api/horoscope/today': (body) => todayHoroscope(body),

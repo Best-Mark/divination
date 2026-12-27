@@ -77,6 +77,11 @@ test('年度签 API 与金粉开运配色持久化', async () => {
   const mini = await call('miniapp', 'POST', '/api/annual/lot', { year: 2027, seed: 5, save: false });
   assert.equal(mini.body.data.disclaimer, DISCLAIMER_LINE);
 
+  // 不带 seed 的连续接收：每次随机，且传入 excludeNo 时绝不与当前签重复
+  const first = await call('web', 'POST', '/api/annual/lot', { year: 2027, save: false });
+  const second = await call('web', 'POST', '/api/annual/lot', { year: 2027, excludeNo: first.body.data.no, save: false });
+  assert.notEqual(second.body.data.no, first.body.data.no);
+
   const saved = db.updateConfig({ colorTheme: 'gold-festive' });
   assert.equal(saved.colorTheme, 'gold-festive');
   assert.equal(db.getConfig().colorTheme, 'gold-festive');
