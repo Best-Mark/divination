@@ -1,6 +1,6 @@
 <template>
   <div class="page page-sx-match">
-    <div class="page-title">生肖配对</div>
+    <div class="page-title" v-if="!hideTitle">生肖配对</div>
     <div class="tip" style="margin-top:0">
       以双方属相的地支六合、三合、冲害刑与五行作文化对照，供相处参考；生肖只按农历年份归类，不作关系成败断言。
     </div>
@@ -81,6 +81,8 @@ import BottomSelect from '../components/BottomSelect.vue';
 import EssayBody from '../components/EssayBody.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
 import DramaRitual from '../components/DramaRitual.vue';
+
+defineProps({ hideTitle: Boolean });
 
 const SCENES = [
   { key: 'love', label: '姻缘' },

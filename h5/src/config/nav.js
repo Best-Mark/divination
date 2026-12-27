@@ -31,8 +31,7 @@ export const NAV_GROUPS = [
     items: [
       { name: '星座馆', path: '/zodiac', icon: '♈', match: ['zodiac'] },
       { name: '血型性格', path: '/blood', icon: '🩸', match: ['blood'] },
-      { name: '生肖流年', path: '/shengxiao', icon: '肖', match: ['shengxiao'] },
-      { name: '生肖配对', path: '/shengxiao-match', icon: '♥', match: ['shengxiao-match'] },
+      { name: '生肖流年 · 配对', path: '/shengxiao', icon: '肖', match: ['shengxiao', 'shengxiao-match'] },
     ],
   },
   {

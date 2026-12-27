@@ -1,6 +1,6 @@
 <template>
   <div class="page page-quick" :class="{ 'has-result': !!data }">
-    <div class="page-title">{{ cfg.title }}</div>
+    <div class="page-title" v-if="!hideTitle">{{ cfg.title }}</div>
 
     <!-- 梅花易数 -->
     <template v-if="module === 'meihua'">
@@ -321,7 +321,7 @@ import EssayBody from '../components/EssayBody.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
 import TraditionalTimePicker from '../components/TraditionalTimePicker.vue';
 import { tierClass as tc } from '../utils/tier.js';
-const props = defineProps({ module: String });
+const props = defineProps({ module: String, hideTitle: Boolean });
 const CFG = {
   meihua: { title: '梅花易数' }, number: { title: '号码测评' },
   shengxiao: { title: '生肖流年' }, mole: { title: '痣相解读' },

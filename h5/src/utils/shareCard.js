@@ -3,7 +3,7 @@ import { ALL_NAV_ITEMS } from '../config/nav.js';
 
 export const SHARE_MODULE_PATH = {
   liuyao: '/liuyao', meihua: '/meihua', bazi: '/bazi', 'bazi-match': '/bazi-match',
-  'shengxiao-match': '/shengxiao-match', naming: '/naming', 'name-analyze': '/name-analyze',
+  'shengxiao-match': '/shengxiao?tab=match', naming: '/naming', 'name-analyze': '/name-analyze',
   number: '/number', zodiac: '/zodiac', shengxiao: '/shengxiao', mole: '/mole',
   face: '/face', palm: '/palm', blood: '/blood', hexagrams: '/hexagrams',
   ganzhi: '/ganzhi', huangli: '/huangli', mind: '/mind', dream: '/dream',
@@ -11,7 +11,7 @@ export const SHARE_MODULE_PATH = {
 };
 
 export function shareModuleName(module) {
-  const path = SHARE_MODULE_PATH[module];
+  const path = String(SHARE_MODULE_PATH[module] || '').split('?')[0];
   return ALL_NAV_ITEMS.find(i => i.path === path)?.name || '传统文化学习查阅';
 }
 
