@@ -5,6 +5,7 @@ import { DREAM_ENTRIES, DREAM_CATEGORIES, DREAM_TIPS, MIND_CARDS, MIND_REVEAL_LI
 import { TAROT_MAJOR, TAROT_SPREADS, TAROT_COMBOS, TAROT_ORIENTATION, TAROT_TAIL } from '../data/tarot.js';
 import { createHash } from 'node:crypto';
 import { LIUREN_PALACES, LIUREN_TAIL, LOTS, LOT_TAIL } from '../data/folk.js';
+import { LOT_CAREER, LOT_LOVE, LOT_WEALTH, LOT_CATEGORIES, LOT_CATEGORY_ESSAY } from '../data/compat.js';
 import { STEMS, BRANCHES } from '../data/ganzhi.js';
 import { attachCompliance, sanitizeText, essayOf, toTier, scoreConclusion, DISCLAIMER_LINE } from '../compliance/guard.js';
 import { DREAM_ESSAY, LIUREN_ESSAY, LOT_ESSAY, MIND_ESSAY } from '../data/funEssay.js';
@@ -193,17 +194,34 @@ export function castLiuren({ month, day, hour, question = '' } = {}) {
   });
 }
 
-/* ---------------- 灵签 ---------------- */
-export function drawLot({ seed, question = '' } = {}) {
-  const s = (seed !== undefined && seed !== null && seed !== '') ? Number(seed) : hashStr(`lot|${question}|${Date.now()}`);
+/* ---------------- 灵签：综合签 / 事业签 / 姻缘签 / 财运签 ---------------- */
+const LOT_POOLS = {
+  general: { list: LOTS, essay: LOT_ESSAY },
+  career: { list: LOT_CAREER, essay: LOT_CATEGORY_ESSAY.career },
+  love: { list: LOT_LOVE, essay: LOT_CATEGORY_ESSAY.love },
+  wealth: { list: LOT_WEALTH, essay: LOT_CATEGORY_ESSAY.wealth },
+};
+
+export function lotCatalog() {
+  return { categories: LOT_CATEGORIES };
+}
+
+export function drawLot({ seed, question = '', category = 'general' } = {}) {
+  const cat = LOT_CATEGORIES.find(c => c.key === category) || LOT_CATEGORIES[0];
+  const pool = LOT_POOLS[cat.key];
+  const s = (seed !== undefined && seed !== null && seed !== '') ? Number(seed) : hashStr(`lot|${cat.key}|${question}|${Date.now()}`);
   const n = Number.isFinite(s) ? Math.abs(Math.floor(s)) : 1;
-  const lot = LOTS[n % LOTS.length];
+  const lot = pool.list[n % pool.list.length];
   const gradeScore = { 上上: 92, 上吉: 82, 中吉: 66, 中平: 58, 中下: 44, 下下: 36 }[lot.grade] ?? 58;
+  const essayKey = cat.key === 'general'
+    ? pool.essay[lot.grade]
+    : (gradeScore >= 80 ? pool.essay.high : gradeScore >= 58 ? pool.essay.mid : pool.essay.cautious);
   return attachCompliance({
+    category: cat.key, categoryLabel: cat.label, categories: LOT_CATEGORIES, poolTotal: pool.list.length,
     no: lot.no, grade: lot.grade,
     poem: lot.poem.map(clean),
     meaning: clean(lot.meaning), story: clean(lot.story), advice: clean(lot.advice),
-    essay: essayOf(LOT_ESSAY[lot.grade]),
+    essay: essayOf(essayKey),
     score: gradeScore, tier: toTier(gradeScore), scoreNote: scoreConclusion(gradeScore, '传统签等参考分'),
     tail: LOT_TAIL,
     redline: '签等仅为传统分类，不作预测与决策依据。',

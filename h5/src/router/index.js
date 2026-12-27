@@ -2,6 +2,8 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 import Home from '../views/Home.vue';
 import Liuyao from '../views/Liuyao.vue';
 import Bazi from '../views/Bazi.vue';
+import BaziMatch from '../views/BaziMatch.vue';
+import ShengxiaoMatch from '../views/ShengxiaoMatch.vue';
 import Naming from '../views/Naming.vue';
 import QuickModule from '../views/QuickModule.vue';
 import Hexagrams from '../views/Hexagrams.vue';
@@ -26,11 +28,13 @@ const router = createRouter({
     { path: '/liuyao', name: 'liuyao', component: Liuyao },
     { path: '/meihua', name: 'meihua', component: QuickModule, props: { module: 'meihua' } },
     { path: '/bazi', name: 'bazi', component: Bazi },
+    { path: '/bazi-match', name: 'bazi-match', component: BaziMatch },
     { path: '/naming', name: 'naming', component: Naming },
     { path: '/name-analyze', name: 'name-analyze', component: Naming, props: { initialTab: 'analyze' } },
     { path: '/number', name: 'number', component: QuickModule, props: { module: 'number' } },
     { path: '/zodiac', name: 'zodiac', component: Horoscope },
     { path: '/shengxiao', name: 'shengxiao', component: QuickModule, props: { module: 'shengxiao' } },
+    { path: '/shengxiao-match', name: 'shengxiao-match', component: ShengxiaoMatch },
     { path: '/mole', name: 'mole', component: QuickModule, props: { module: 'mole' } },
     { path: '/face', name: 'face', component: QuickModule, props: { module: 'face' } },
     { path: '/palm', name: 'palm', component: QuickModule, props: { module: 'palm' } },

@@ -13,7 +13,8 @@ import { paipanBazi } from '../engine/bazi.js';
 import { generateNames, analyzeName, INDUSTRY_TYPES } from '../engine/naming.js';
 import { scoreNumber, matchZodiac, shengxiaoYear, interpretMole } from '../engine/misc.js';
 import { interpretFace, interpretPalm, interpretFingerprint, interpretBlood } from '../engine/xiang.js';
-import { dreamCatalog, interpretDream, readTarot, castLiuren, drawLot, mindCatalog, mindRevealNumber, mindRevealCast } from '../engine/fun.js';
+import { dreamCatalog, interpretDream, readTarot, castLiuren, drawLot, lotCatalog, mindCatalog, mindRevealNumber, mindRevealCast } from '../engine/fun.js';
+import { matchShengxiao, matchBazi } from '../engine/compat.js';
 import { TAROT_SPREADS } from '../data/tarot.js';
 import { methodCatalog, findMethod } from '../engine/methodPlain.js';
 import { signCatalog, signProfile, todayHoroscope } from '../engine/horoscope.js';
@@ -97,6 +98,13 @@ function readableInputSummary(module, body) {
     add('a', '星座 A'); add('b', '星座 B'); add('sign', '星座');
   } else if (module === 'shengxiao') {
     add('birthYear', '出生年'); add('zodiac', '属相'); add('year', '年份');
+    if (b.a || b.zodiacA || b.birthYearA) add('a', '甲方属相');
+    if (b.b || b.zodiacB || b.birthYearB) add('b', '乙方属相');
+  } else if (module === 'bazi') {
+    if (b.personA || b.a) bits.push('合参双人');
+    if (b.personB || b.b) bits.push('双方四柱');
+  } else if (module === 'lot') {
+    add('category', '签类');
   } else if (module === 'mole') {
     add('area', '脸部'); add('part', '身体');
   } else if (module === 'face') {
@@ -138,6 +146,8 @@ const calcRoutes = {
   '/api/number/score': (body) => scoreNumber(body),
   '/api/zodiac/match': (body) => matchZodiac(body),
   '/api/shengxiao/year': (body) => shengxiaoYear(body),
+  '/api/shengxiao/match': (body) => matchShengxiao(body),
+  '/api/bazi/match': (body) => matchBazi(body),
   '/api/mole/interpret': (body) => interpretMole(body),
   '/api/face/interpret': (body) => interpretFace(body),
   '/api/palm/interpret': (body) => Array.isArray(body.fingers) ? interpretFingerprint(body) : interpretPalm(body),
@@ -508,6 +518,9 @@ export async function handleApi(req, res, url) {
   }
   if (pathname === '/api/meta/tarot' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => ({ spreads: TAROT_SPREADS })) } };
+  }
+  if (pathname === '/api/meta/lot' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => lotCatalog()) } };
   }
   if (pathname === '/api/meta/method-plain' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => methodCatalog()) } };

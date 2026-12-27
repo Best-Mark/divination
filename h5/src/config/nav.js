@@ -8,6 +8,7 @@ export const NAV_GROUPS = [
       { name: '六爻排盘', path: '/liuyao', icon: '☯', match: ['liuyao'] },
       { name: '梅花易数', path: '/meihua', icon: '✿', match: ['meihua'] },
       { name: '生辰八字', path: '/bazi', icon: '◴', match: ['bazi'] },
+      { name: '八字合婚', path: '/bazi-match', icon: '◈', match: ['bazi-match'] },
     ],
   },
   {
@@ -31,6 +32,7 @@ export const NAV_GROUPS = [
       { name: '星座馆', path: '/zodiac', icon: '♈', match: ['zodiac'] },
       { name: '血型性格', path: '/blood', icon: '🩸', match: ['blood'] },
       { name: '生肖流年', path: '/shengxiao', icon: '肖', match: ['shengxiao'] },
+      { name: '生肖配对', path: '/shengxiao-match', icon: '♥', match: ['shengxiao-match'] },
     ],
   },
   {

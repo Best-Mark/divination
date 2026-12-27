@@ -86,6 +86,7 @@ const groups = [
       { path: '/liuyao', ico: '☯', name: '六爻排盘', desc: '铜钱·时间·数字·手动' },
       { path: '/meihua', ico: '✿', name: '梅花易数', desc: '体用·互卦·变卦' },
       { path: '/bazi', ico: '◴', name: '生辰八字', desc: '四柱·藏干·大运流年' },
+      { path: '/bazi-match', ico: '◈', name: '八字合婚', desc: '双人四柱·日支日主' },
     ],
   },
   {
@@ -109,6 +110,7 @@ const groups = [
       { path: '/zodiac', ico: '♈', name: '星座馆', desc: '运势·查询·配对' },
       { path: '/blood', ico: '🩸', name: '血型性格', desc: '星座×血型·民俗对照' },
       { path: '/shengxiao', ico: '肖', name: '生肖流年', desc: '合冲刑害·四维提示' },
+      { path: '/shengxiao-match', ico: '♥', name: '生肖配对', desc: '属相六合·三合冲害' },
     ],
   },
   {
@@ -118,7 +120,7 @@ const groups = [
       { path: '/dream', ico: '🌙', name: '周公解梦', desc: '梦象·传统说法·心理视角' },
       { path: '/tarot', ico: '🃏', name: '塔罗牌', desc: '洗牌·六牌阵与牌间关系' },
       { path: '/liuren', ico: '☝', name: '小六壬', desc: '掐指一算·六宫口诀' },
-      { path: '/lot', ico: '🎋', name: '灵签求签', desc: '摇签筒·签诗签解' },
+      { path: '/lot', ico: '🎋', name: '灵签求签', desc: '综合·事业·姻缘·财运' },
     ],
   },
 ];

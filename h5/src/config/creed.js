@@ -161,6 +161,8 @@ export const MODULE_SEALS = {
   meihua: { key: '守静', line: '体用既明，守静以观。' },
   liuren: { key: '归真', line: '掐指归真，不向外求。' },
   lot: { key: '问心', line: '签在手中，问的是心。' },
+  'shengxiao-match': { key: '归真', line: '合参归真，相处终靠体谅。' },
+  'bazi-match': { key: '问心', line: '四柱作参照，同心是根本。' },
   hexagrams: { key: '成正', line: '六十四卦终归成正。' },
   records: { key: '无悔', line: '落子无悔，既往可鉴。' },
 };

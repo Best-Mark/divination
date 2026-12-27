@@ -2,17 +2,24 @@
   <div class="page page-lot">
     <div class="page-title">灵签求签</div>
     <div class="tip" style="margin-top:0">
-      静心默念，轻摇签筒，抽出一支签诗慢慢读。签等仅为传统民俗分类，签文为传统文本整理，供文化阅读与自我反思。
+      静心默念，轻摇签筒，抽出一支签诗慢慢读。可按所问选择综合、事业、姻缘或财运签；签等仅为传统民俗分类，签文为传统文本整理，供文化阅读与自我反思。
     </div>
 
     <div class="card" v-if="stage !== 'result'">
+      <div class="field">
+        <label>签类</label>
+        <div class="row lot-cats">
+          <button v-for="c in categories" :key="c.key" class="chip" :class="{ active: category === c.key }" @click="chooseCategory(c.key)">{{ c.label }}</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">{{ activeCat.hint }}</div>
+      </div>
       <div class="field" style="margin-bottom:0">
         <label>此刻想留的一句话（可选）</label>
         <input v-model="question" class="input" placeholder="如：愿这段时间从容安稳" />
       </div>
       <div class="lot-grades-legend">
-        <span class="muted" style="font-size:12px">三十二签分六等（传统分类）：</span>
-        <span v-for="g in LOT_GRADES" :key="g" class="lot-grade-pill" :class="'g' + LOT_GRADES.indexOf(g)">{{ g }}</span>
+        <span class="muted" style="font-size:12px">{{ activePoolTotal }} 支签分{{ activeGrades.length }}等（传统分类）：</span>
+        <span v-for="g in activeGrades" :key="g" class="lot-grade-pill" :class="'g' + LOT_GRADES.indexOf(g)">{{ g }}</span>
       </div>
     </div>
 
@@ -40,7 +47,7 @@
           <text x="60" y="122" text-anchor="middle" font-size="21" font-weight="700" fill="#fff6e9" font-family="Songti SC, STSong, SimSun, serif">签</text>
         </svg>
       </div>
-      <div class="muted" style="margin-top:8px">签筒里有三十二支签，轻轻摇出一支</div>
+      <div class="muted" style="margin-top:8px">签筒里有 {{ activePoolTotal }} 支{{ activeCat.label }}，轻轻摇出一支</div>
       <button class="btn primary fx-tap fx-glow" style="margin-top:16px;min-width:180px" :disabled="busy" @click="draw">摇签 →</button>
     </div>
 
@@ -82,7 +89,7 @@
 
       <div class="card fx-stick-out" style="border-top:3px solid var(--accent);text-align:center">
         <div class="row" style="justify-content:center;gap:8px">
-          <span class="fx-badge">第 {{ data.no }} 签</span>
+          <span class="fx-badge">{{ data.categoryLabel }} · 第 {{ data.no }} 签</span>
           <span v-if="!revealed" class="fx-badge lot-grade-pending">签等 · 待揭晓</span>
           <span v-else class="lot-grade-badge fx-awaken" :class="'g' + gradeIndex">{{ data.grade }}</span>
         </div>
@@ -120,14 +127,21 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, onUnmounted } from 'vue';
-import { apiPost } from '../utils/api.js';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useRoute } from 'vue-router';
+import { apiGet, apiPost } from '../utils/api.js';
 import { tierClass as tc } from '../utils/tier.js';
 import { sealOf } from '../config/creed.js';
 import EssayBody from '../components/EssayBody.vue';
 import ModuleSeal from '../components/ModuleSeal.vue';
 import DramaRitual from '../components/DramaRitual.vue';
 const LOT_GRADES = ['上上', '上吉', '中吉', '中平', '中下', '下下'];
+const FALLBACK_CATEGORIES = [
+  { key: 'general', label: '综合签', hint: '不问具体事，静心求一支签诗慢慢读' },
+  { key: 'career', label: '事业签', hint: '落笔于案头、协作与进阶，读一份事业视角的签解' },
+  { key: 'love', label: '姻缘签', hint: '落笔于相处、心意与陪伴，读一份姻缘视角的签解' },
+  { key: 'wealth', label: '财运签', hint: '落笔于收支、蓄力与机会，读一份财富运视角的签解' },
+];
 const tubeSticks = [
   { x: 26, y: 20, fill: '#e9d6a8' }, { x: 36, y: 12, fill: '#f0dfb8' },
   { x: 47, y: 26, fill: '#e3cd9c' }, { x: 57, y: 8, fill: '#f0dfb8' },
@@ -136,6 +150,9 @@ const tubeSticks = [
 ];
 const lotSeal = sealOf('lot');
 
+const route = useRoute();
+const categories = ref(FALLBACK_CATEGORIES);
+const category = ref(FALLBACK_CATEGORIES.some(c => c.key === route.query.category) ? route.query.category : 'general');
 const question = ref('');
 const stage = ref('idle');
 const data = ref(null);
@@ -143,10 +160,24 @@ const revealed = ref(false);
 const veilPlaying = ref(false);
 const busy = ref(false);
 const err = ref('');
+const activeCat = computed(() => categories.value.find(c => c.key === category.value) || categories.value[0]);
+const activeGrades = computed(() => category.value === 'general' ? LOT_GRADES : LOT_GRADES.slice(0, 5));
+const activePoolTotal = computed(() => category.value === 'general' ? 32 : 16);
 const gradeIndex = computed(() => LOT_GRADES.indexOf(data.value?.grade));
 let timer = null;
+onMounted(async () => {
+  try {
+    const r = await apiGet('/api/meta/lot');
+    if (Array.isArray(r?.categories) && r.categories.length) categories.value = r.categories;
+  } catch {}
+});
 onUnmounted(() => clearTimeout(timer));
 
+function chooseCategory(k) {
+  if (category.value === k) return;
+  category.value = k;
+  reset();
+}
 function reset() { stage.value = 'idle'; data.value = null; revealed.value = false; veilPlaying.value = false; busy.value = false; err.value = ''; }
 function revealLot() { veilPlaying.value = true; revealed.value = true; }
 function draw() {
@@ -157,7 +188,7 @@ function draw() {
   revealed.value = false;
   timer = setTimeout(async () => {
     try {
-      data.value = await apiPost('/api/lot/draw', { question: question.value, save: false });
+      data.value = await apiPost('/api/lot/draw', { category: category.value, question: question.value, save: false });
       stage.value = 'result';
     } catch (e) { stage.value = 'idle'; err.value = e.message; }
     finally { busy.value = false; }
