@@ -58,7 +58,7 @@
         <div class="alt-links"><button class="link-btn" @click="switchView('main')">‹ 返回账号密码</button></div>
       </template>
 
-      <div class="tip">游客仍可使用全部基础测算；首位注册用户自动成为管理员，可进入后台执行版本检测与自动更新。</div>
+      <div class="tip">游客无需登录即可使用全部基础测算。</div>
     </div>
     <div class="muted" style="text-align:center;font-size:11px;margin-top:12px">当前版本 V{{ version }}</div>
   </div>
