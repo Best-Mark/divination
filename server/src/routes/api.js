@@ -17,7 +17,7 @@ import { interpretFace, interpretPalm, interpretFingerprint, interpretBlood } fr
 import { dreamCatalog, interpretDream, readTarot, castLiuren, drawLot, lotCatalog, mindCatalog, mindRevealNumber, mindRevealCast } from '../engine/fun.js';
 import { matchShengxiao, matchBazi } from '../engine/compat.js';
 import { annualDraw, annualCatalog } from '../engine/annualLot.js';
-import { score64, catalog64, questionsOf, compare64 } from '../engine/personality64.js';
+import { score64, catalog64, questionsOf, compare64, ieQuestions, ieCatalog, scoreIE } from '../engine/personality64.js';
 import { PROFILES, PROFILE_BY_CODE } from '../data/personality64.js';
 import { TAROT_SPREADS } from '../data/tarot.js';
 import { methodCatalog, findMethod } from '../engine/methodPlain.js';
@@ -121,6 +121,8 @@ function readableInputSummary(module, body) {
     else add('line', '掌纹');
   } else if (module === 'blood') {
     add('blood', '血型'); add('sign', '星座');
+  } else if (module === 'ie' || module === 'personality64') {
+    bits.push('人格快测 · 社交电量');
   } else {
     for (const k of ['keyword', 'sign', 'no', 'spread', 'count']) add(k, k);
   }
@@ -176,6 +178,7 @@ const calcRoutes = {
   '/api/huangli/solar': (body) => huangliOfSolar(body),
   '/api/huangli/lunar': (body) => huangliOfLunar(body),
   '/api/personality64/submit': (body) => score64(body),
+  '/api/ie/submit': (body) => scoreIE(body),
 };
 
 /** 网页端放开口径：剔除审核专用的免责/尾注/敏感提示/红线等合规字段 */
@@ -475,11 +478,12 @@ export async function handleApi(req, res, url) {
   // 结果分享卡片：匿名可建可读，只存前端主动公开的脱敏摘要（公开内容统一按审核口径清洗）
   const SHARE_PATHS = {
     liuyao: '/liuyao', meihua: '/meihua', bazi: '/bazi', 'bazi-match': '/bazi-match',
-    'shengxiao-match': '/shengxiao-match', naming: '/naming', 'name-analyze': '/name-analyze',
+    'shengxiao-match': '/shengxiao?tab=match', naming: '/naming', 'name-analyze': '/name-analyze',
     number: '/number', zodiac: '/zodiac', shengxiao: '/shengxiao', mole: '/mole',
     face: '/face', palm: '/palm', blood: '/blood', hexagrams: '/hexagrams',
     ganzhi: '/ganzhi', huangli: '/huangli', mind: '/mind', dream: '/dream',
     tarot: '/tarot', liuren: '/liuren', lot: '/lot', annual: '/annual-lot',
+    personality64: '/personality64?tab=64', ie: '/personality64?tab=ie',
   };
   function shareSafeText(v, max) {
     const raw = String(v ?? '').replace(/[\u0000-\u001f<>"']/g, ' ').trim().slice(0, max);
@@ -589,6 +593,12 @@ export async function handleApi(req, res, url) {
   }
   if (pathname === '/api/personality64/catalog' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => catalog64()) } };
+  }
+  if (pathname === '/api/ie/catalog' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => ieCatalog()) } };
+  }
+  if (pathname === '/api/ie/questions' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => ({ count: ieQuestions().length, questions: ieQuestions() })) } };
   }
   if (pathname === '/api/personality64/questions' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => ({ mode: url.searchParams.get('mode') === 'full' ? 'full' : 'quick', questions: questionsOf(url.searchParams.get('mode') === 'full' ? 'full' : 'quick') })) } };

@@ -117,3 +117,46 @@ test('青玉澄明配色纳入后台呈现白名单，非法值回落默认', ()
   db.updateConfig({ colorTheme: 'bogus-theme' });
   assert.equal(db.getConfig().colorTheme, 'default');
 });
+
+test('I 人 / E 人快测：10 题四轴、五档落位、API 与来源分流', async () => {
+  const { IE_QUESTIONS, IE_AXES, IE_LABELS } = await import('../src/data/personality64.js');
+  const { scoreIE, ieQuestions, ieCatalog } = await import('../src/engine/personality64.js');
+  assert.equal(IE_QUESTIONS.length, 10);
+  assert.equal(IE_AXES.length, 4);
+  assert.equal(IE_LABELS.length, 5);
+  assert.equal('key' in ieQuestions()[0], false);
+  assert.equal(web(() => ieCatalog()).title, 'I 人 / E 人快测');
+
+  const eAnswers = Object.fromEntries(IE_QUESTIONS.map(q => [q.id, q.key === 'E' ? 2 : -2]));
+  const iAnswers = Object.fromEntries(IE_QUESTIONS.map(q => [q.id, q.key === 'I' ? 2 : -2]));
+  const midAnswers = Object.fromEntries(IE_QUESTIONS.map(q => [q.id, 0]));
+  const e = web(() => scoreIE({ answers: eAnswers }));
+  const i = web(() => scoreIE({ answers: iAnswers }));
+  const x = web(() => scoreIE({ answers: midAnswers }));
+  assert.equal(e.code, 'E+'); assert.equal(e.ePercent, 100);
+  assert.equal(i.code, 'I+'); assert.equal(i.iPercent, 100);
+  assert.equal(x.code, 'X'); assert.equal(x.axes.length, 4);
+  assert.equal(e.disclaimer, undefined);
+  assert.equal(scoreIE({ answers: { 101: 2 } }).error, '请至少完成 7 题，再看看你的社交电量');
+
+  const qRes = await call('web', 'GET', '/api/ie/questions');
+  assert.equal(qRes.body.data.questions.length, 10);
+  const r = await call('web', 'POST', '/api/ie/submit', { answers: eAnswers, save: false });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.data.code, 'E+');
+  assert.equal(r.body.data.disclaimer, undefined);
+  const mini = await call('miniapp', 'POST', '/api/ie/submit', { answers: iAnswers, save: false });
+  assert.equal(mini.body.data.disclaimer, DISCLAIMER_LINE);
+});
+
+test('人格测试结果分享卡片：I/E 与六十四型均按脱敏摘要落库', async () => {
+  for (const [module, title] of [['ie', 'I人 / E人快测 · 悦群有度型 E 人'], ['personality64', '六十四型人格 · INTJ-AC 定盘谋远']]) {
+    const r = await call('web', 'POST', '/api/share', { module, title, subtitle: '白话摘要', badge: 'E', lines: ['一句正向提示'], tags: ['自持'] });
+    assert.equal(r.status, 200);
+    assert.equal(r.body.data.module, module);
+    assert.ok(r.body.data.path.includes('/personality64?tab='));
+    const get = await call('web', 'GET', '/api/share/' + r.body.data.id);
+    assert.equal(get.status, 200);
+    assert.equal(get.body.data.title, title);
+  }
+});

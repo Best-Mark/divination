@@ -8,10 +8,12 @@ export const SHARE_MODULE_PATH = {
   face: '/face', palm: '/palm', blood: '/blood', hexagrams: '/hexagrams',
   ganzhi: '/ganzhi', huangli: '/huangli', mind: '/mind', dream: '/dream',
   tarot: '/tarot', liuren: '/liuren', lot: '/lot', annual: '/annual-lot',
-  personality64: '/personality64',
+  personality64: '/personality64?tab=64',
+  ie: '/personality64?tab=ie',
 };
 
 export function shareModuleName(module) {
+  if (module === 'ie') return 'I人 / E人快测';
   const path = String(SHARE_MODULE_PATH[module] || '').split('?')[0];
   return ALL_NAV_ITEMS.find(i => i.path === path)?.name || '传统文化学习查阅';
 }
@@ -112,6 +114,14 @@ export function shareCardOf(module, r) {
       badge = clean(r.gradeLabel || r.grade, 16) || '年度签';
       lines = pickLines([r.poem?.join('，'), r.note?.replace(`${r.year} 小叮嘱：`, '')], 2);
       tags = [`关键词 ${clean(r.keyword, 12)}`, `幸运色 ${clean(r.luckyColor?.name, 12)}`, `幸运数字 ${r.luckyNumber ?? '—'}`].filter(Boolean);
+      break;
+    }
+    case 'ie': {
+      title = `I人 / E人快测 · ${clean(r.name, 24) || '社交电量'}`;
+      subtitle = `${clean(r.tag, 16)} · ${clean(r.catchphrase, 60)}`;
+      badge = clean(r.code, 10) || '社交电量';
+      lines = pickLines([r.summary, r.tip], 2);
+      tags = [`I ${r.iPercent ?? '—'}%`, `E ${r.ePercent ?? '—'}%`, ...(r.keywords || []).slice(0, 2)].map(x => clean(x, 18));
       break;
     }
     case 'personality64': {

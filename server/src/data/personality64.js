@@ -356,3 +356,68 @@ export function allProfiles() {
 
 export const PROFILES = allProfiles();
 export const PROFILE_BY_CODE = Object.fromEntries(PROFILES.map(p => [p.code, p]));
+
+// 流行的 I 人 / E 人快测：10 道社交情境题，拆成四个细分子轴，避免只给一个字母
+export const IE_AXES = [
+  { key: 'spark', name: '破冰胆量', hint: '陌生场合先开口的自然度' },
+  { key: 'circle', name: '群体热度', hint: '人多时越聊越起劲的程度' },
+  { key: 'recharge', name: '独处回血', hint: '安静独处恢复心力的需要' },
+  { key: 'stamina', name: '社交续航', hint: '连续往来之后还能撑多久' },
+];
+
+export const IE_QUESTIONS = [
+  { id: 101, axis: 'spark', key: 'E', text: '走进一间全是陌生人的房间，我能比较自然地先找人搭话。' },
+  { id: 102, axis: 'spark', key: 'I', text: '陌生场合里，我更愿意先找个角落坐定，等人来和我说话。' },
+  { id: 103, axis: 'circle', key: 'E', text: '一圈人热热闹闹聊起来时，我常常越说越有精神。' },
+  { id: 104, axis: 'circle', key: 'I', text: '人一多、声音一杂，我反而容易想退到边上安静听。' },
+  { id: 105, axis: 'recharge', key: 'I', text: '忙完一整天，最让我舒服的犒赏是关上门独自待着。' },
+  { id: 106, axis: 'recharge', key: 'E', text: '忙完一整天，我更想约人吃顿饭或找点热闹把劲儿续上。' },
+  { id: 107, axis: 'stamina', key: 'E', text: '连着几场聚会下来，我通常还能保持兴致，不太急着撤。' },
+  { id: 108, axis: 'stamina', key: 'I', text: '社交超过一两个小时，我就开始明显觉得电量见底。' },
+  { id: 109, axis: 'spark', key: 'E', text: '群里冷场的时候，我常忍不住先抛个话题把气氛带起来。' },
+  { id: 110, axis: 'circle', key: 'I', text: '比起在一大桌人面前发言，我更喜欢和一两个人深聊。' },
+];
+
+// 按 E 倾向百分比落档：两极各两档，中间给「社交开关型」
+export const IE_LABELS = [
+  {
+    min: 78, code: 'E+', letter: 'E', name: '全场燃点型 E 人', tag: '人气发光体',
+    catchphrase: '人一到齐，场子就热了',
+    summary: '你从人群与互动里直接取电，破冰、接话、带气氛都来得自然；热闹不是消耗，反倒像充电。',
+    tip: '记得偶尔给旁人留一句插话的空档，也给自己留一段不用一直发光的松弛。',
+    relation: '朋友多、联络勤，谁有局都愿意叫上你；你的热忱常是关系里最先点亮的那盏灯。',
+    keywords: ['自带气氛', '主动破冰', '续航够长', '越聊越亮'],
+  },
+  {
+    min: 58, code: 'E', letter: 'E', name: '悦群有度型 E 人', tag: '合群不喧哗',
+    catchphrase: '愿意热闹，也懂得收放',
+    summary: '你乐在与人往来，能顺畅地开启话题、接住场面，但不必时时刻刻站在中央；热闹与分寸都在手。',
+    tip: '不必为了「像个 E 人」硬撑场子，按自己的电量舒服地进退就好。',
+    relation: '好相处、好约，既给得出热度，也容得下别人的安静，是圈子里让人放松的那种存在。',
+    keywords: ['自在往来', '接得住话', '有度有界', '亲和'],
+  },
+  {
+    min: 42, code: 'X', letter: 'X', name: '社交开关型 · 可 I 可 E', tag: '随境切换',
+    catchphrase: '该热闹时热闹，该静时静',
+    summary: '你的能量并不死守一头：熟了、投缘了可以很放得开，累了、生疏时又很乐意退回自己的小世界。',
+    tip: '别被一个字母框住，把「今天想开出哪一档」当成自己的自由。',
+    relation: '既能陪朋友尽兴，也能享受两个人安安静静待着，适应力正是你最舒服的地方。',
+    keywords: ['可 I 可 E', '看心情切换', '不设限', '松弛'],
+  },
+  {
+    min: 22, code: 'I', letter: 'I', name: '静水有度型 I 人', tag: '安静有光',
+    catchphrase: '不抢话，却句句有分量',
+    summary: '你更习惯先观察、再开口，偏爱真切的深聊与稳定的小圈子；独处不是回避，而是让心神回稳的方式。',
+    tip: '想拒绝局就坦然拒绝，不必把「安静」解释成不合群。',
+    relation: '话不多却记得住细节，能陪人把一件事聊到深处，是被信任的那类朋友。',
+    keywords: ['先听后说', '深聊优先', '小圈子', '有分寸'],
+  },
+  {
+    min: 0, code: 'I+', letter: 'I', name: '深度回血型 I 人', tag: '低噪蓄能',
+    catchphrase: '安静，是我给自己留的充电桩',
+    summary: '独处与低刺激的环境最能让你恢复光采；人多嘈杂会很快耗电，但一旦认准了人或事，投入得格外深。',
+    tip: '给社交提前设个「电量上限」，到点就体面收场，比硬撑更体面也更舒服。',
+    relation: '不轻易铺开很多关系，却把有限的几段处得很真；一份不被打扰的理解，比一堆热闹更珍贵。',
+    keywords: ['独处回血', '低噪偏好', '深度投入', '守静'],
+  },
+];

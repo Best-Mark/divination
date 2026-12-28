@@ -1,5 +1,8 @@
 // 六维六十四型人格引擎：答案计分、类型判定、画像输出与双型合参
-import { DIMENSIONS, OPTIONS, QUESTIONS, ARCHETYPES, MODIFIERS, PROFILES, PROFILE_BY_CODE } from '../data/personality64.js';
+import {
+  DIMENSIONS, OPTIONS, QUESTIONS, ARCHETYPES, MODIFIERS, PROFILES, PROFILE_BY_CODE,
+  IE_AXES, IE_QUESTIONS, IE_LABELS,
+} from '../data/personality64.js';
 import { DISCLAIMER_LINE, isWebClient } from '../compliance/guard.js';
 
 const QUESTIONS_BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
@@ -153,6 +156,79 @@ export function score64({ answers, mode = 'quick' } = {}) {
       title: profile.title,
       tagline: profile.tagline,
       keywords: profile.keywords.slice(0, 3),
+    },
+    ...(isWebClient() ? {} : { disclaimer: DISCLAIMER_LINE }),
+  };
+}
+
+// —— 流行的 I 人 / E 人快测 ——
+const IE_BY_ID = Object.fromEntries(IE_QUESTIONS.map(q => [q.id, q]));
+
+export function ieQuestions() {
+  return IE_QUESTIONS.map(q => ({ id: q.id, axis: q.axis, text: q.text, options: OPTIONS }));
+}
+
+export function ieCatalog() {
+  return {
+    title: 'I 人 / E 人快测',
+    tagline: '十题看清你的社交电量',
+    axes: IE_AXES,
+    options: OPTIONS,
+    count: IE_QUESTIONS.length,
+    ...(isWebClient() ? {} : { disclaimer: DISCLAIMER_LINE }),
+  };
+}
+
+export function scoreIE({ answers } = {}) {
+  const map = new Map();
+  if (Array.isArray(answers)) {
+    for (const item of answers) {
+      if (!item || typeof item !== 'object') continue;
+      const id = Number(item.id), v = Number(item.v);
+      if (IE_BY_ID[id] && Number.isFinite(v)) map.set(id, clamp(Math.round(v), -2, 2));
+    }
+  } else if (answers && typeof answers === 'object') {
+    for (const [k, v] of Object.entries(answers)) {
+      const id = Number(k), n = Number(v);
+      if (IE_BY_ID[id] && Number.isFinite(n)) map.set(id, clamp(Math.round(n), -2, 2));
+    }
+  }
+  if (map.size < 7) return { error: '请至少完成 7 题，再看看你的社交电量', answered: map.size, needed: 7 };
+
+  const pctOf = (list) => {
+    const maxAbs = 2 * list.length;
+    const sum = list.reduce((acc, q) => {
+      if (!map.has(q.id)) return acc;
+      const v = map.get(q.id);
+      return acc + (q.key === 'E' ? v : -v);
+    }, 0);
+    return clamp(Math.round((sum / maxAbs + 1) * 50), 0, 100);
+  };
+  const ePercent = pctOf(IE_QUESTIONS);
+  const label = IE_LABELS.find(l => ePercent >= l.min) || IE_LABELS[IE_LABELS.length - 1];
+  const axes = IE_AXES.map(a => {
+    const e = pctOf(IE_QUESTIONS.filter(q => q.axis === a.key));
+    return { key: a.key, name: a.name, hint: a.hint, ePercent: e, iPercent: 100 - e };
+  });
+
+  return {
+    code: label.code,
+    letter: label.letter,
+    name: label.name,
+    tag: label.tag,
+    catchphrase: label.catchphrase,
+    summary: label.summary,
+    tip: label.tip,
+    relation: label.relation,
+    keywords: label.keywords,
+    ePercent,
+    iPercent: 100 - ePercent,
+    axes,
+    answered: map.size,
+    total: IE_QUESTIONS.length,
+    shareDigest: {
+      code: label.code, name: label.name, tag: label.tag,
+      catchphrase: label.catchphrase, ePercent, iPercent: 100 - ePercent,
     },
     ...(isWebClient() ? {} : { disclaimer: DISCLAIMER_LINE }),
   };

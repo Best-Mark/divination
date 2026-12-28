@@ -1,5 +1,10 @@
 <template>
   <div class="page page-p64">
+    <div class="p64-tabs">
+      <button class="p64-tab" :class="{ active: tab === 'ie' }" @click="switchTab('ie')">I 人 / E 人 · 快测</button>
+      <button class="p64-tab" :class="{ active: tab === '64' }" @click="switchTab('64')">六维六十四型</button>
+    </div>
+    <template v-if="tab === '64'">
     <!-- 青玉澄明入门幕：薄荷渐变 + 六轴星盘 -->
     <section class="p64-hero">
       <div class="p64-sweep" aria-hidden="true"></div>
@@ -151,13 +156,25 @@
         </template>
       </div>
     </div>
+    </template>
+    <IeQuick v-else @advanced="switchTab('64')" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { apiGet, apiPost } from '../utils/api.js';
 import ShareResultBar from '../components/ShareResultBar.vue';
+import IeQuick from '../components/IeQuick.vue';
+
+const route = useRoute();
+const router = useRouter();
+const tab = ref(route.query.tab === '64' ? '64' : 'ie');
+function switchTab(next) {
+  tab.value = next;
+  router.replace({ path: '/personality64', query: next === '64' ? { tab: '64' } : {} });
+}
 
 const stage = ref('hero');
 const busy = ref(false);
@@ -288,6 +305,9 @@ onMounted(loadCatalog);
 .page-p64 { --m-ink: #173b38; --m-sub: #527b76; --m-teal: #179d8d; --m-deep: #0b7266; --m-mint: #cbe9e5; --m-ice: #eaf6f5; --m-bg: #f4fbfb; color: var(--m-ink); }
 .page-p64 .btn.primary { background: linear-gradient(135deg, #179d8d, #0b7266); color: #fff; border-color: #0b7266; }
 .page-p64 .btn.ghost { background: #e0f2ee; color: #0b7266; border-color: #cbe9e5; }
+.p64-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.p64-tab { flex: 1; padding: 10px 8px; border-radius: 999px; border: 1px solid #cbe9e5; background: rgba(255,255,255,.82); color: #527b76; font-size: 13px; }
+.p64-tab.active { background: linear-gradient(135deg, #179d8d, #0b7266); color: #fff; border-color: #0b7266; font-weight: 700; }
 .p64-hero { position: relative; overflow: hidden; text-align: center; padding: 26px 18px 22px; border-radius: 18px; background: linear-gradient(181deg, #cbe9e5 1%, #eaf6f5 45%, #ffffff 92%); border: 1px solid rgba(23,157,141,.28); box-shadow: 0 8px 28px rgba(23,157,141,.10); }
 .p64-sweep { position: absolute; top: 0; bottom: 0; width: 38%; left: -42%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); transform: skewX(-18deg); animation: p64-sweep 6s ease-in-out infinite; pointer-events: none; }
 @keyframes p64-sweep { 0%,55% { left: -42%; } 85%,100% { left: 118%; } }
