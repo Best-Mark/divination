@@ -35,6 +35,7 @@ export const COLOR_THEME_OPTIONS = [
   { value: 'zhiming-light', label: '知命 · 素卷描金' },
   { value: 'gold-festive', label: '金粉 · 开运黑金' },
   { value: 'qingyu-mint', label: '青玉 · 澄明薄荷' },
+  { value: 'purple-vision', label: '紫金 · 幻境星盘' },
 ];
 
 const LANG_SET = new Set(LANG_OPTIONS.map(o => o.value));

@@ -9,6 +9,8 @@ import './styles/retro.css';
 import './styles/zhiming-theme.css';
 import './styles/gold-festive.css';
 import './styles/qingyu-mint.css';
+import './styles/purple-vision.css';
+import './styles/personality-vision.css';
 import './styles/drama.css';
 import { initPresentation } from './utils/presentation.js';
 import { initSite } from './utils/site.js';

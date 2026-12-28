@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
   // 呈现管理（后台配置，网页端生效；小程序沿用自身原生样式）
   uiLanguage: 'simplified', // simplified | traditional
   uiFont: 'default',        // default | song | kai | hei | li
-  colorTheme: 'default',    // default | zhiming-dark | zhiming-light | gold-festive | qingyu-mint
+  colorTheme: 'default',    // default | zhiming-dark | zhiming-light | gold-festive | qingyu-mint | purple-vision
   retroEnabled: false,      // 复古呈现开关
   // 自动更新：空=使用项目内 updates/ 发布目录；无发布目录时走 GitOps（本地 HEAD vs origin/<分支>）
   updateSourceUrl: '',
@@ -75,7 +75,7 @@ const DEFAULT_CONFIG = {
 };
 const UI_LANGUAGES = new Set(['simplified', 'traditional']);
 const UI_FONTS = new Set(['default', 'song', 'kai', 'hei', 'li']);
-const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light', 'gold-festive', 'qingyu-mint']);
+const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light', 'gold-festive', 'qingyu-mint', 'purple-vision']);
 const SEO_ROBOTS = new Set(['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow']);
 // 敏感配置只写不读：空值/掩码绝不覆盖库中旧值，__CLEAR__ 显式清除，仅留指纹
 const SECRET_FIELDS = ['wxAppSecret', 'smtpPass', 'smsAppSecret'];

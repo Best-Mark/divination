@@ -1,38 +1,53 @@
 <template>
-  <div class="page ie-quick">
-    <!-- 青玉入门幕 -->
-    <section v-if="stage === 'hero'" class="ie-hero">
-      <div class="ie-eyebrow">社交电量 · 十六题快测</div>
-      <h1 class="ie-title">你是 I 人，还是 E 人？</h1>
-      <p class="ie-sub">不止一个字母，看清你的回血方式与社交续航</p>
-      <svg class="ie-battery" viewBox="0 0 220 84" aria-hidden="true">
-        <rect x="6" y="14" width="186" height="56" rx="16" fill="rgba(255,255,255,.72)" stroke="#179d8d" stroke-width="2" />
-        <rect x="196" y="30" width="10" height="24" rx="4" fill="#179d8d" />
-        <rect x="16" y="24" width="72" height="36" rx="8" fill="#cbe9e5" />
-        <rect x="96" y="24" width="88" height="36" rx="8" fill="#179d8d" opacity=".85" />
-        <text x="52" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="#0b7266">I</text>
-        <text x="140" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">E</text>
-      </svg>
-      <button class="btn primary ie-cta" :disabled="busy" @click="start">开始测我的电量 ›</button>
-      <div class="ie-note">约 2 分钟 · 16 道情境题 · 不必填写姓名</div>
+  <div class="page pv ie-quick">
+    <!-- 紫金幻境入门幕：淡薰衣草渐变 + 柔光球 + 扫光 CTA -->
+    <section v-if="stage === 'hero'" class="pv-hero">
+      <div class="pv-sweep" aria-hidden="true"></div>
+      <div class="pv-eyebrow"><i></i>社交电量 · 十六题快测</div>
+      <h1 class="pv-title">你是 <em>I 人</em>，还是 <em>E 人</em>？</h1>
+      <p class="pv-sub">不止一个字母，看清你的回血方式与社交续航</p>
+      <div class="pv-art" aria-hidden="true">
+        <span class="pv-art-dot d1"></span><span class="pv-art-dot d2"></span>
+        <span class="pv-art-dot d3"></span><span class="pv-art-dot d4"></span>
+        <svg viewBox="0 0 220 120">
+          <circle cx="110" cy="60" r="52" fill="none" stroke="rgba(111,87,171,.18)" stroke-width="1.5" />
+          <circle cx="110" cy="60" r="36" fill="rgba(255,255,255,.72)" stroke="rgba(237,166,73,.42)" stroke-width="1.5" />
+          <rect x="42" y="48" width="136" height="24" rx="12" fill="#ffffff" stroke="#6f57ab" stroke-width="2" />
+          <rect x="110" y="53" width="64" height="14" rx="7" fill="#6f57ab" />
+          <rect x="46" y="53" width="60" height="14" rx="7" fill="#fbda88" />
+          <text x="76" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#6f57ab">I</text>
+          <text x="142" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">E</text>
+        </svg>
+      </div>
+      <div class="pv-chips">
+        <span class="pv-chip active">约 2 分钟 · 16 题</span>
+        <span class="pv-chip">四轴对照 · 五档结果</span>
+      </div>
+      <button class="pv-cta" :disabled="busy" @click="start">开始测我的电量 ›</button>
+      <div class="pv-note">不必填写姓名 · 结果可分享给朋友</div>
+      <div class="pv-badges">
+        <span class="pv-badge">16 道情境题</span>
+        <span class="pv-badge">4 项社交指数</span>
+        <span class="pv-badge">作答质量自检</span>
+      </div>
       <PersonalityQuality compact />
     </section>
 
     <!-- 逐题作答 -->
-    <section v-else-if="stage === 'quiz'" class="card ie-quiz">
-      <div class="ie-qtop">
-        <span class="ie-qno">第 {{ idx + 1 }} / {{ questions.length }} 题</span>
+    <section v-else-if="stage === 'quiz'" class="pv-card pv-sec">
+      <div class="pv-qtop">
+        <span class="pv-qno">第 {{ idx + 1 }} / {{ questions.length }} 题</span>
         <button class="btn sm ghost" @click="stage = 'hero'">返回</button>
       </div>
-      <div class="ie-progress"><i :style="{ width: ((idx + 1) / questions.length * 100) + '%' }"></i></div>
-      <div class="ie-qaxis">{{ axisNameOf(current && current.axis) }}</div>
-      <div class="ie-qtext">{{ current && current.text }}</div>
-      <div class="ie-opts">
-        <button v-for="o in options" :key="o.v" class="ie-opt" :class="{ active: answers[current.id] === o.v }" @click="pick(o.v)">
-          <span class="ie-dot" :class="{ on: answers[current.id] === o.v }"></span>{{ o.label }}
+      <div class="pv-progress"><i :style="{ width: ((idx + 1) / questions.length * 100) + '%' }"></i></div>
+      <div class="pv-qaxis">{{ axisNameOf(current && current.axis) }}</div>
+      <div class="pv-qtext">{{ current && current.text }}</div>
+      <div class="pv-opts">
+        <button v-for="o in options" :key="o.v" class="pv-opt" :class="{ active: answers[current.id] === o.v }" @click="pick(o.v)">
+          <span class="pv-dot" :class="{ on: answers[current.id] === o.v }"></span>{{ o.label }}
         </button>
       </div>
-      <div class="ie-qfoot">
+      <div class="pv-qfoot">
         <button class="btn ghost" :disabled="idx === 0" @click="idx -= 1">上一题</button>
         <span class="muted">已答 {{ answeredCount }} / {{ questions.length }}</span>
         <button class="btn primary" :disabled="!current || answers[current.id] === undefined" @click="next">
@@ -41,45 +56,51 @@
       </div>
     </section>
 
-    <section v-else-if="stage === 'reveal'" class="card ie-reveal">
-      <div class="ie-ring fx-spin" aria-hidden="true"></div>
-      <div class="ie-reveal-hd">正在读表…</div>
-      <div class="ie-reveal-sub">把十六次选择合成一格电量</div>
+    <section v-else-if="stage === 'reveal'" class="pv-card pv-reveal pv-sec">
+      <div class="pv-ring" aria-hidden="true"></div>
+      <div class="pv-reveal-hd">正在读表…</div>
+      <div class="pv-reveal-sub">把十六次选择合成一格电量</div>
     </section>
 
-    <!-- 结果 -->
+    <!-- 结果高光卡 -->
     <template v-else-if="data">
-      <article class="card ie-result fx-awaken">
-        <div class="ie-code">{{ data.code }}</div>
-        <div class="ie-name">{{ data.name }}</div>
-        <div class="ie-tag">{{ data.tag }} · {{ data.catchphrase }}</div>
-        <div class="ie-tags"><span v-for="(k, i) in data.keywords" :key="i" class="tag">{{ k }}</span></div>
-        <div class="ie-split">
-          <div class="ie-split-hd"><b>I 人 {{ data.iPercent }}%</b><span>独处回血</span><b>E 人 {{ data.ePercent }}%</b></div>
-          <div class="ie-split-bar"><i :style="{ width: data.ePercent + '%' }"></i></div>
-          <div class="ie-split-num"><span>{{ data.iPercent }}</span><span>{{ data.ePercent }}</span></div>
+      <article class="pv-result pv-sec">
+        <div class="pv-code">{{ data.code }}</div>
+        <div class="pv-title2">{{ data.catchphrase }}</div>
+        <div class="pv-name">{{ data.name }}</div>
+        <div class="pv-tagline">{{ data.tag }} · 十六题社交电量对照</div>
+        <div class="pv-tags"><span v-for="(k, i) in data.keywords" :key="i" class="tag">{{ k }}</span></div>
+        <div class="pv-split">
+          <div class="pv-split-hd"><b>I 人 {{ data.iPercent }}%</b><span>独处回血</span><b>E 人 {{ data.ePercent }}%</b></div>
+          <div class="pv-split-bar"><i :style="{ width: data.ePercent + '%' }"></i></div>
+          <div class="pv-bar-num"><span>{{ data.iPercent }}</span><span>{{ data.ePercent }}</span></div>
         </div>
-        <p class="ie-summary">{{ data.summary }}</p>
+        <p class="pv-summary">{{ data.summary }}</p>
       </article>
 
-      <section class="card ie-axes">
-        <div class="ie-hd">四项社交指数</div>
-        <div v-for="a in data.axes" :key="a.key" class="ie-axis">
-          <div class="ie-axis-top"><b>{{ a.name }}</b><span class="muted">I {{ a.iPercent }}% · E {{ a.ePercent }}%</span></div>
-          <div class="ie-bar"><i :style="{ width: a.ePercent + '%' }"></i></div>
-          <div class="ie-axis-hint">{{ a.hint }}</div>
+      <section class="pv-card pv-sec">
+        <div class="pv-sec-hd"><b>四项社交指数</b><span>常模参照 · 13–87%</span></div>
+        <div v-for="a in data.axes" :key="a.key" class="pv-bar-row">
+          <div class="pv-bar-top"><b>{{ a.name }}</b><span class="muted">I {{ a.iPercent }}% · E {{ a.ePercent }}%</span></div>
+          <div class="pv-bar"><i :style="{ width: a.ePercent + '%' }"></i></div>
+          <div class="pv-bar-num"><span>{{ a.hint }}</span></div>
         </div>
       </section>
 
-      <section class="card ie-detail">
-        <div class="ie-block"><b>相处</b><div>{{ data.relation }}</div></div>
-        <div class="ie-block"><b>小叮嘱</b><div>{{ data.tip }}</div></div>
+      <section class="pv-card pv-sec">
+        <div class="pv-sec-hd"><b>白话画像</b><span>相处与叮嘱</span></div>
+        <div class="pv-block"><b>相处</b><div>{{ data.relation }}</div></div>
+        <div class="pv-block"><b>小叮嘱</b><div>{{ data.tip }}</div></div>
+        <div class="pv-more">
+          <button class="pv-more-btn" @click="expanded = !expanded">{{ expanded ? '收起补充说明 ▲' : '展开补充说明 ▼' }}</button>
+          <div v-if="expanded" class="pv-block" style="margin-top:8px"><b>读懂这份电量</b><div>同一人在不同情境里会切换档位：熟络的圈子、疲惫的工作日、假期开始时，答案都可能不同。把结果当作一次自我观察的起点，而不是固定标签；想看得更细，可继续六维六十四型。</div></div>
+        </div>
       </section>
 
       <PersonalityQuality :quality="data.quality" :reliability="data.reliability" />
-      <button class="btn ghost ie-more" @click="$emit('advanced')">再进一步 · 六维六十四型 ›</button>
+      <button class="pv-result-cta pv-sec" @click="$emit('advanced')">再进一步 · 六维六十四型 ›</button>
       <ShareResultBar module="ie" :result="data" />
-      <div class="ie-foot">
+      <div class="pv-foot">
         <button class="btn ghost" @click="start">再测一次</button>
       </div>
       <div v-if="err" class="error-box" style="margin-top:10px">{{ err }}</div>
@@ -104,6 +125,7 @@ const questions = ref([]);
 const answers = ref({});
 const idx = ref(0);
 const data = ref(null);
+const expanded = ref(false);
 
 const current = computed(() => questions.value[idx.value] || null);
 const answeredCount = computed(() => questions.value.filter(q => answers.value[q.id] !== undefined).length);
@@ -124,6 +146,7 @@ async function start() {
   if (busy.value) return;
   busy.value = true;
   err.value = '';
+  expanded.value = false;
   try {
     const r = await apiGet('/api/ie/questions');
     questions.value = r.questions || [];
@@ -161,58 +184,3 @@ async function submit() {
 
 onMounted(loadCatalog);
 </script>
-
-<style scoped>
-.ie-quick, .ie-hero, .ie-result { --m-ink: #173b38; --m-sub: #527b76; --m-teal: #179d8d; --m-deep: #0b7266; --m-mint: #cbe9e5; --m-bg: #f4fbfb; color: var(--m-ink); }
-.ie-quick .btn.primary { background: linear-gradient(135deg, #179d8d, #0b7266); color: #fff; border-color: #0b7266; }
-.ie-quick .btn.ghost { background: #e0f2ee; color: #0b7266; border-color: #cbe9e5; }
-.ie-hero { text-align: center; padding: 26px 18px 22px; border-radius: 18px; background: linear-gradient(181deg, #cbe9e5 1%, #eaf6f5 45%, #ffffff 92%); border: 1px solid rgba(23,157,141,.28); box-shadow: 0 8px 28px rgba(23,157,141,.10); }
-.ie-eyebrow { font-size: 12px; letter-spacing: 3px; color: var(--m-deep); font-weight: 700; }
-.ie-title { margin: 10px 0 6px; font-size: 28px; line-height: 1.3; font-family: var(--font-gu); color: var(--m-deep); letter-spacing: 2px; }
-.ie-sub { margin: 0; font-size: 14px; color: var(--m-sub); }
-.ie-battery { width: 190px; height: 74px; margin: 14px auto 8px; display: block; }
-.ie-cta { min-width: 220px; border-radius: 999px; }
-.ie-note { margin-top: 10px; font-size: 12px; color: var(--m-sub); }
-.ie-quiz, .ie-result, .ie-axes, .ie-detail, .ie-reveal, .ie-more { margin-top: 14px; }
-.ie-hd { font-size: 16px; font-weight: 700; color: var(--m-deep); margin-bottom: 12px; }
-.ie-qtop { display: flex; justify-content: space-between; align-items: center; }
-.ie-qno { font-size: 13px; font-weight: 700; color: var(--m-deep); }
-.ie-progress { height: 6px; border-radius: 6px; background: var(--m-mint); overflow: hidden; margin: 10px 0 16px; }
-.ie-progress i { display: block; height: 100%; background: linear-gradient(90deg, #179d8d, #0b7266); transition: width .25s ease; }
-.ie-qaxis { font-size: 12px; color: var(--m-teal); letter-spacing: 2px; }
-.ie-qtext { font-size: 18px; line-height: 1.65; margin: 8px 0 18px; font-weight: 600; }
-.ie-opts { display: flex; flex-direction: column; gap: 9px; }
-.ie-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--m-mint); background: var(--m-bg); color: var(--m-ink); font-size: 15px; text-align: left; }
-.ie-opt.active { background: #e0f2ee; border-color: var(--m-teal); font-weight: 700; }
-.ie-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #a9d9d2; flex: none; }
-.ie-dot.on { background: var(--m-teal); border-color: var(--m-deep); box-shadow: inset 0 0 0 3px #fff; }
-.ie-qfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 18px; }
-.ie-reveal { text-align: center; padding: 40px 20px; }
-.ie-ring { width: 92px; height: 92px; margin: 0 auto 18px; border-radius: 50%; border: 3px solid var(--m-mint); border-top-color: var(--m-teal); border-right-color: var(--m-deep); animation: ie-turn 2.2s linear infinite; }
-@keyframes ie-turn { to { transform: rotate(360deg); } }
-.ie-reveal-hd { font-size: 22px; font-family: var(--font-gu); color: var(--m-deep); letter-spacing: 3px; }
-.ie-reveal-sub { font-size: 13px; color: var(--m-sub); margin-top: 8px; }
-.ie-result { text-align: center; background: linear-gradient(181deg, #cbe9e5 1%, #eaf6f5 25%, #ffffff 92%); border-color: rgba(23,157,141,.32); padding: 22px 18px; }
-.ie-code { display: inline-block; padding: 5px 18px; border-radius: 999px; background: var(--m-deep); color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 2px; }
-.ie-name { font-size: 26px; font-family: var(--font-gu); color: var(--m-deep); letter-spacing: 2px; margin: 12px 0 4px; }
-.ie-tag { font-size: 13px; color: var(--m-sub); }
-.ie-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
-.ie-split { margin: 14px 0; }
-.ie-split-hd { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--m-deep); }
-.ie-split-hd span { font-size: 11px; color: var(--m-sub); }
-.ie-split-bar { height: 10px; border-radius: 10px; background: #cbe9e5; overflow: hidden; margin-top: 6px; }
-.ie-split-bar i { display: block; height: 100%; background: linear-gradient(90deg, #179d8d, #0b7266); }
-.ie-split-num { display: flex; justify-content: space-between; font-size: 11px; color: var(--m-sub); margin-top: 3px; }
-.ie-summary { font-size: 14px; line-height: 1.8; text-align: left; margin: 10px 0 0; }
-.ie-axis { margin-bottom: 12px; }
-.ie-axis-top { display: flex; justify-content: space-between; font-size: 13px; }
-.ie-axis-top b { color: var(--m-deep); }
-.ie-bar { height: 7px; border-radius: 7px; background: #d8ece9; overflow: hidden; margin-top: 5px; }
-.ie-bar i { display: block; height: 100%; background: linear-gradient(90deg, #179d8d, #0b7266); }
-.ie-axis-hint { font-size: 11px; color: var(--m-sub); margin-top: 3px; }
-.ie-block { padding: 9px 0; border-bottom: 1px dashed var(--m-mint); font-size: 14px; line-height: 1.7; }
-.ie-block:last-child { border-bottom: none; }
-.ie-block b { display: block; color: var(--m-deep); font-size: 13px; margin-bottom: 3px; }
-.ie-more, .ie-foot .btn { width: 100%; }
-@media (prefers-reduced-motion: reduce) { .ie-ring { animation-duration: 8s; } }
-</style>

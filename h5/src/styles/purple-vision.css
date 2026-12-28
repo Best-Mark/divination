@@ -1,0 +1,115 @@
+/* 紫金幻境配色：对齐中文版 64 型人格落地页真实主题（productTheme.mbti-new）
+ * 紫罗兰 #6f57ab / 渐变紫 #7e66f6→#6248d8 / 香槟金 #fbda88→#eda649 / 薰衣草 #ecedf9 / 答案底 #f7f7fe
+ * 现代活泼：白卡 + 淡紫分区渐变 + 柔紫阴影 + 扫光掠影；兼容约束：不用 color-mix、不用 inset 简写
+ */
+html[data-color-theme="purple-vision"] {
+  --paper: #f7f7fe;
+  --paper-2: #ffffff;
+  --ink: #333333;
+  --ink-2: #616161;
+  --line: #dfe2fc;
+  --accent: #6f57ab;
+  --accent-soft: #f1f1fd;
+  --gold: #eda649;
+  --ok: #36a97a;
+  --warn: #c98624;
+  --weak: #fa5151;
+  --ok-bg: #eef8f3;
+  --mid-bg: #fdf5e6;
+  --weak-bg: #fff0f0;
+  --shadow: 0 10px 28px rgba(114, 88, 181, .08);
+  --zm-paper: #f7f7fe;
+  --zm-bronze: #eda649;
+  --zm-vermilion: #6f57ab;
+  --zm-gold: #eda649;
+  --ma-line: #6f57ab;
+  --ma-red: #6f57ab;
+  background-color: #f7f7fe;
+  background-image: linear-gradient(180deg, #ecedf9 0%, #f8f7fc 22%, #ffffff 68%);
+}
+html[data-color-theme="purple-vision"] body {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-color-theme="purple-vision"] .card {
+  background: #ffffff;
+  border-color: rgba(111, 87, 171, .14);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .7);
+  border-radius: 18px;
+}
+html[data-color-theme="purple-vision"] .card::before,
+html[data-color-theme="purple-vision"] .card::after {
+  border-color: rgba(111, 87, 171, .42);
+}
+html[data-color-theme="purple-vision"] .input,
+html[data-color-theme="purple-vision"] .textarea,
+html[data-color-theme="purple-vision"] .select,
+html[data-color-theme="purple-vision"] .chip,
+html[data-color-theme="purple-vision"] .dual-gua .gua-col {
+  background: #f7f7fe;
+  color: var(--ink);
+  border-color: #dfe2fc;
+}
+html[data-color-theme="purple-vision"] .chip.active {
+  background: linear-gradient(270deg, #7e66f6, #6248d8);
+  color: #fff;
+  border-color: #6248d8;
+  font-weight: 700;
+}
+html[data-color-theme="purple-vision"] .btn.primary {
+  background: linear-gradient(270deg, #7e66f6, #6248d8);
+  color: #fff;
+  border-color: #6248d8;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(111, 87, 171, .22);
+}
+html[data-color-theme="purple-vision"] .btn.ghost {
+  background: #f1f1fd;
+  color: #6f57ab;
+  border-color: #dfe2fc;
+}
+html[data-color-theme="purple-vision"] .brand-seal {
+  color: #6f57ab;
+  background: linear-gradient(180deg, #fbda88 25%, #eda649 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 0 0 1px #e0a34a;
+}
+html[data-color-theme="purple-vision"] .tag {
+  background: #f1f1fd;
+  border-color: #dfe2fc;
+  color: #6f57ab;
+}
+html[data-color-theme="purple-vision"] .tip {
+  background: linear-gradient(180deg, #f7f7fe 0%, #f8f7fc 100%);
+  border-color: #dfe2fc;
+  color: #3d3d3d;
+}
+html[data-color-theme="purple-vision"] .desktop-side,
+html[data-color-theme="purple-vision"] .desktop-top {
+  background: #ffffff;
+  border-color: #e5e3f7;
+}
+html[data-color-theme="purple-vision"] .zm-scroll-rule { color: var(--gold); }
+html[data-color-theme="purple-vision"] .zm-scroll-rule::before,
+html[data-color-theme="purple-vision"] .zm-scroll-rule::after { background: rgba(111, 87, 171, .28); }
+html[data-color-theme="purple-vision"] .zm-seal {
+  border-color: rgba(111, 87, 171, .45);
+  color: #6f57ab;
+}
+html[data-color-theme="purple-vision"] .drama-rite {
+  background: linear-gradient(180deg, #ecedf9 0%, #ffffff 75%);
+  border-color: rgba(111, 87, 171, .32);
+}
+
+.pres-preview[data-color-theme="purple-vision"] {
+  background-color: #f7f7fe;
+  background-image: linear-gradient(180deg, #ecedf9 0%, #ffffff 88%);
+  color: var(--ink);
+  border-color: #dfe2fc;
+}
+.pres-preview[data-color-theme="purple-vision"] .card {
+  background: #ffffff;
+  border-color: #dfe2fc;
+}
+.pres-preview[data-color-theme="purple-vision"] .pres-preview-title {
+  color: #6f57ab;
+}

@@ -169,9 +169,11 @@ test('API：目录/题库/名录/档案/合参/提交全链路，网页端放开
   assert.equal(mini.body.data.disclaimer, DISCLAIMER_LINE);
 });
 
-test('青玉澄明配色纳入后台呈现白名单，非法值回落默认', () => {
+test('青玉澄明与紫金幻境配色纳入后台呈现白名单，非法值回落默认', () => {
   db.updateConfig({ colorTheme: 'qingyu-mint' });
   assert.equal(db.getConfig().colorTheme, 'qingyu-mint');
+  db.updateConfig({ colorTheme: 'purple-vision' });
+  assert.equal(db.getConfig().colorTheme, 'purple-vision');
   db.updateConfig({ colorTheme: 'bogus-theme' });
   assert.equal(db.getConfig().colorTheme, 'default');
 });
