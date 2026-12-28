@@ -9,10 +9,12 @@
     (function () {
       var themes = { 'purple-vision': 1, 'default': 1, 'zhiming-dark': 1, 'zhiming-light': 1, 'gold-festive': 1, 'qingyu-mint': 1 };
       var fonts = { default: 1, song: 1, kai: 1, hei: 1, li: 1 };
+      var layouts = { vision: 1, classic: 1 };
       var c = {};
       try { c = JSON.parse(localStorage.getItem('div_presentation') || '{}') || {}; } catch (e) { c = {}; }
       var root = document.documentElement;
       root.setAttribute('data-color-theme', themes[c.colorTheme] ? c.colorTheme : 'purple-vision');
+      root.setAttribute('data-layout', layouts[c.uiLayout] ? c.uiLayout : 'vision');
       root.setAttribute('data-font', fonts[c.uiFont] ? c.uiFont : 'default');
       root.setAttribute('data-lang', c.uiLanguage === 'traditional' ? 'traditional' : 'simplified');
       root.setAttribute('data-retro', c.retroEnabled === true || c.retroEnabled === 1 || c.retroEnabled === '1' || c.retroEnabled === 'true' ? '1' : '0');
@@ -36,8 +38,8 @@
   <meta name="twitter:image" content="./og-cover.png" />
   <!-- 微信 iOS 对 data: SVG favicon 偶发触发「下载: (null)」空文件名确认框，移除内联 favicon -->
   <script id="div-jsonld" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"周易易学工具"},{"@type":"WebSite","name":"周易易学工具","description":"周易易学工具，汇集六爻排盘、梅花易数、生辰八字、八字合婚、生肖配对、事业签、姻缘签、财运签、姓名测算、老黄历与六十四卦文库，以传统文化学习查阅为旨，问道先问心，心诚方为正。","inLanguage":"zh-CN","publisher":{"@type":"Organization","name":"周易易学工具"}},{"@type":"WebPage","name":"周易易学线上工具 · 传统文化学习查阅","description":"周易易学工具，汇集六爻排盘、梅花易数、生辰八字、八字合婚、生肖配对、事业签、姻缘签、财运签、姓名测算、老黄历与六十四卦文库，以传统文化学习查阅为旨，问道先问心，心诚方为正。","isPartOf":{"@type":"WebSite","name":"周易易学工具"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页"}]}]}</script>
-  <script type="module" crossorigin src="./assets/index-SXL_VzNr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DL_37d9s.css">
+  <script type="module" crossorigin src="./assets/index-D6JCiedz.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dll1uC0k.css">
 </head>
 <body>
   <div id="app"></div>

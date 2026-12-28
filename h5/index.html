@@ -9,10 +9,12 @@
     (function () {
       var themes = { 'purple-vision': 1, 'default': 1, 'zhiming-dark': 1, 'zhiming-light': 1, 'gold-festive': 1, 'qingyu-mint': 1 };
       var fonts = { default: 1, song: 1, kai: 1, hei: 1, li: 1 };
+      var layouts = { vision: 1, classic: 1 };
       var c = {};
       try { c = JSON.parse(localStorage.getItem('div_presentation') || '{}') || {}; } catch (e) { c = {}; }
       var root = document.documentElement;
       root.setAttribute('data-color-theme', themes[c.colorTheme] ? c.colorTheme : 'purple-vision');
+      root.setAttribute('data-layout', layouts[c.uiLayout] ? c.uiLayout : 'vision');
       root.setAttribute('data-font', fonts[c.uiFont] ? c.uiFont : 'default');
       root.setAttribute('data-lang', c.uiLanguage === 'traditional' ? 'traditional' : 'simplified');
       root.setAttribute('data-retro', c.retroEnabled === true || c.retroEnabled === 1 || c.retroEnabled === '1' || c.retroEnabled === 'true' ? '1' : '0');

@@ -70,11 +70,14 @@
         <div class="field"><label>配色方案</label><div class="row">
           <button v-for="o in COLOR_THEME_OPTIONS" :key="o.value" class="chip" :class="{ active: cfg.colorTheme === o.value }" @click="cfg.colorTheme = o.value">{{ o.label }}</button>
         </div></div>
+        <div class="field"><label>PC 布局风格</label><div class="row">
+          <button v-for="o in LAYOUT_OPTIONS" :key="o.value" class="chip" :class="{ active: cfg.uiLayout === o.value }" @click="cfg.uiLayout = o.value">{{ o.label }}</button>
+        </div></div>
         <div class="field"><label>复古呈现</label><div class="row">
           <button class="chip" :class="{ active: cfg.retroEnabled }" @click="cfg.retroEnabled = true">开启</button>
           <button class="chip" :class="{ active: !cfg.retroEnabled }" @click="cfg.retroEnabled = false">关闭</button>
         </div></div>
-        <div class="pres-preview" data-notrad :data-font="cfg.uiFont" :data-color-theme="cfg.colorTheme" :class="{ 'retro-preview': cfg.retroEnabled }">
+        <div class="pres-preview" data-notrad :data-font="cfg.uiFont" :data-color-theme="cfg.colorTheme" :data-layout="cfg.uiLayout" :class="{ 'retro-preview': cfg.retroEnabled }">
           <div class="pres-preview-title">{{ previewTitle }}</div>
           <div class="card" style="margin:0;padding:10px">
             <div class="page-title" style="margin:0 0 6px;font-size:16px">六爻算尽天下事</div>
@@ -362,7 +365,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import BottomSelect from '../components/BottomSelect.vue';
-import { LANG_OPTIONS, FONT_OPTIONS, COLOR_THEME_OPTIONS, sanitizePresentation } from '../config/presentation.js';
+import { LANG_OPTIONS, FONT_OPTIONS, COLOR_THEME_OPTIONS, LAYOUT_OPTIONS, sanitizePresentation } from '../config/presentation.js';
 import { applyPresentation } from '../utils/presentation.js';
 import { toTraditional } from '../utils/trad.js';
 import { runSelfHeal, selfHealStatus, clearHealLog } from '../utils/selfHeal.js';
@@ -390,7 +393,7 @@ const loginForm = reactive({
 let pollTimer = null;
 const contentForm = reactive({ kind: 'hexagrams', key: '', text: '' });
 const extraBanwords = ref('');
-const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'purple-vision', retroEnabled: false });
+const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'purple-vision', uiLayout: 'vision', retroEnabled: false });
 const siteForm = reactive({ ...DEFAULT_SITE });
 const savingSite = ref(false);
 const seoPreview = computed(() => {

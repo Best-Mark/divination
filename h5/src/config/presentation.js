@@ -3,6 +3,7 @@ export const DEFAULT_PRESENTATION = {
   uiLanguage: 'simplified',
   uiFont: 'default',
   colorTheme: 'purple-vision',
+  uiLayout: 'vision',
   retroEnabled: false,
 };
 
@@ -38,9 +39,16 @@ export const COLOR_THEME_OPTIONS = [
   { value: 'default', label: '雅墨 · 宣纸朱砂' },
 ];
 
+// PC 呈现布局：幻境（顶部导航 + 居中宽栏，默认）/ 经典（左侧固定导航 + 多栏）
+export const LAYOUT_OPTIONS = [
+  { value: 'vision', label: '幻境 · 顶部导航居中' },
+  { value: 'classic', label: '经典 · 左侧导航分栏' },
+];
+
 const LANG_SET = new Set(LANG_OPTIONS.map(o => o.value));
 const FONT_SET = new Set(FONT_OPTIONS.map(o => o.value));
 const COLOR_THEME_SET = new Set(COLOR_THEME_OPTIONS.map(o => o.value));
+const LAYOUT_SET = new Set(LAYOUT_OPTIONS.map(o => o.value));
 
 export function sanitizePresentation(cfg) {
   const c = cfg && typeof cfg === 'object' ? cfg : {};
@@ -48,6 +56,7 @@ export function sanitizePresentation(cfg) {
     uiLanguage: LANG_SET.has(c.uiLanguage) ? c.uiLanguage : DEFAULT_PRESENTATION.uiLanguage,
     uiFont: FONT_SET.has(c.uiFont) ? c.uiFont : DEFAULT_PRESENTATION.uiFont,
     colorTheme: COLOR_THEME_SET.has(c.colorTheme) ? c.colorTheme : DEFAULT_PRESENTATION.colorTheme,
+    uiLayout: LAYOUT_SET.has(c.uiLayout) ? c.uiLayout : DEFAULT_PRESENTATION.uiLayout,
     retroEnabled: typeof c.retroEnabled === 'boolean'
       ? c.retroEnabled
       : (c.retroEnabled === 1 || c.retroEnabled === '1' || c.retroEnabled === 'true'),

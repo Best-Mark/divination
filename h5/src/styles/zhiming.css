@@ -19,8 +19,9 @@
 .zm-atlas-bg { position: absolute; right: -34px; top: 12px; opacity: .2; z-index: 0; pointer-events: none; }
 .zm-atlas-stage { position: absolute; left: 50%; top: 12px; margin-left: -150px; opacity: .13; z-index: 0; pointer-events: none; }
 .zm-atlas > svg { display: block; width: 100%; height: auto; }
-.zm-scroll-head > :not(.zm-atlas-stage) { position: relative; z-index: 1; }
-.zm-plaque > :not(.zm-atlas-bg) { position: relative; z-index: 1; }
+/* 分层但不新建层叠上下文：否则 z-index:1 会把内部弹层困在桌面侧栏之下 */
+.zm-scroll-head > :not(.zm-atlas-stage) { position: relative; z-index: auto; }
+.zm-plaque > :not(.zm-atlas-bg) { position: relative; z-index: auto; }
 
 /* 细线罗盘卷首：淡墨细圆与十字准线，不抢内容 */
 .zm-scroll-head { position: relative; overflow: hidden; }

@@ -20,6 +20,7 @@ const DEFAULT_CONFIG = {
   uiLanguage: 'simplified', // simplified | traditional
   uiFont: 'default',        // default | song | kai | hei | li
   colorTheme: 'purple-vision', // purple-vision（全站默认）| default | zhiming-dark | zhiming-light | gold-festive | qingyu-mint
+  uiLayout: 'vision',       // vision（顶部导航居中，默认）| classic（左侧导航分栏）
   retroEnabled: false,      // 复古呈现开关
   // 自动更新：空=使用项目内 updates/ 发布目录；无发布目录时走 GitOps（本地 HEAD vs origin/<分支>）
   updateSourceUrl: '',
@@ -76,6 +77,7 @@ const DEFAULT_CONFIG = {
 const UI_LANGUAGES = new Set(['simplified', 'traditional']);
 const UI_FONTS = new Set(['default', 'song', 'kai', 'hei', 'li']);
 const UI_COLOR_THEMES = new Set(['default', 'zhiming-dark', 'zhiming-light', 'gold-festive', 'qingyu-mint', 'purple-vision']);
+const UI_LAYOUTS = new Set(['vision', 'classic']);
 const SEO_ROBOTS = new Set(['index,follow', 'index,nofollow', 'noindex,follow', 'noindex,nofollow']);
 // 敏感配置只写不读：空值/掩码绝不覆盖库中旧值，__CLEAR__ 显式清除，仅留指纹
 const SECRET_FIELDS = ['wxAppSecret', 'smtpPass', 'smsAppSecret'];
@@ -118,6 +120,7 @@ function sanitizePresentation(cfg) {
     uiLanguage: UI_LANGUAGES.has(cfg.uiLanguage) ? cfg.uiLanguage : DEFAULT_CONFIG.uiLanguage,
     uiFont: UI_FONTS.has(cfg.uiFont) ? cfg.uiFont : DEFAULT_CONFIG.uiFont,
     colorTheme: UI_COLOR_THEMES.has(cfg.colorTheme) ? cfg.colorTheme : DEFAULT_CONFIG.colorTheme,
+    uiLayout: UI_LAYOUTS.has(cfg.uiLayout) ? cfg.uiLayout : DEFAULT_CONFIG.uiLayout,
     retroEnabled: typeof cfg.retroEnabled === 'boolean'
       ? cfg.retroEnabled
       : (cfg.retroEnabled === 1 || cfg.retroEnabled === '1' || cfg.retroEnabled === 'true'),

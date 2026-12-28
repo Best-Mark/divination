@@ -160,3 +160,41 @@
 .desktop-main .page-huangli .hl-terms-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .desktop-main .page-huangli .hl-inputs { max-width: 420px; }
 .desktop-main .hl-today { margin-bottom: 24px; }
+
+/* 幻境布局：顶部导航 + 居中宽栏（后台呈现管理可切回经典左侧分栏）
+ * 复用 .desktop-main 的宽屏多栏规则，只换导航形态与居中容器 */
+.vision-shell { min-height: 100vh; background: var(--paper); }
+.vision-top {
+  position: sticky; top: 0; z-index: 70; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; background: var(--paper-2); border-bottom: 1px solid var(--line);
+}
+.vision-top .brand { font-size: 17px; }
+.vision-top .brand-seal { width: 32px; height: 32px; font-size: 17px; }
+.vision-top-actions { display: flex; align-items: center; gap: 16px; }
+.vision-note { font-size: 12px; color: var(--ink-2); }
+.vision-nav {
+  position: sticky; top: 60px; z-index: 65;
+  display: flex; align-items: center; gap: 7px;
+  overflow-x: auto; padding: 10px 32px;
+  background: var(--paper-2); border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.vision-nav::-webkit-scrollbar { display: none; }
+.vision-nav-item {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--paper); color: var(--ink-2); font-size: 13px;
+  white-space: nowrap; transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.vision-nav-item:hover { color: var(--accent); border-color: var(--accent); }
+.vision-nav-item.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; box-shadow: 0 6px 16px rgba(111, 87, 171, .18); }
+.vision-nav-item.active .nav-ico { color: #fff; }
+.vision-main { max-width: 1120px; margin: 0 auto; padding: 26px 32px 56px; }
+.vision-main .page { max-width: 1120px; margin: 0 auto; padding: 0; }
+html[data-color-theme="purple-vision"] .vision-nav-item.active { background: linear-gradient(270deg, #7e66f6, #6248d8); border-color: #6248d8; }
+html[data-color-theme="purple-vision"] .vision-nav-item.active .nav-ico { color: #fbda88; }
+@media (max-width: 1100px) {
+  .vision-top, .vision-nav { padding-left: 18px; padding-right: 18px; }
+  .vision-main { padding-left: 18px; padding-right: 18px; }
+}

@@ -1,5 +1,33 @@
 <template>
-  <div class="desktop-shell" :class="{ collapsed }">
+  <!-- 幻境布局：顶部导航 + 居中宽栏，与紫金幻境整体风格配套；经典布局保留左侧分栏 -->
+  <div v-if="vision" class="vision-shell">
+    <header class="vision-top">
+      <router-link to="/" class="brand" title="返回首页">
+        <span class="brand-seal">{{ site.siteSeal }}</span>
+        <span>{{ site.siteName }}</span>
+      </router-link>
+      <div class="vision-top-actions">
+        <span class="vision-note">{{ site.siteSubtitle }}</span>
+        <router-link v-if="auth.user" to="/records" class="top-link">{{ auth.user.nickname }}<span v-if="auth.user.role === 'admin'" class="admin-mark">·管理员</span></router-link>
+        <router-link v-else to="/login" class="top-link">登录 / 注册</router-link>
+        <button v-if="auth.user" class="top-link" @click="signOut">退出</button>
+        <router-link to="/" class="top-link" title="返回首页">⌂ 首页</router-link>
+      </div>
+    </header>
+    <nav class="vision-nav" aria-label="功能导航">
+      <router-link
+        v-for="item in flatNav" :key="item.path" :to="item.path"
+        class="vision-nav-item" :class="{ active: isActive(route.name, item) }"
+      >
+        <span class="nav-ico">{{ item.icon }}</span>{{ item.name }}
+      </router-link>
+    </nav>
+    <main class="vision-main desktop-main">
+      <slot />
+    </main>
+  </div>
+
+  <div v-else class="desktop-shell" :class="{ collapsed }">
     <aside class="desktop-side">
       <router-link to="/" class="side-brand" title="返回首页">
         <span class="brand-seal">{{ site.siteSeal }}</span>
@@ -60,10 +88,13 @@ import { useRoute, useRouter } from 'vue-router';
 import { visibleNavGroups, isActive, pageTitleOf } from '../config/nav.js';
 import { auth, isAdmin, logout } from '../utils/auth.js';
 import { site } from '../utils/site.js';
+import { presentation } from '../utils/presentation.js';
 const route = useRoute();
 const router = useRouter();
 const collapsed = ref(false);
+const vision = computed(() => presentation.uiLayout !== 'classic');
 const navGroups = computed(() => visibleNavGroups({ isAdmin: isAdmin() }));
+const flatNav = computed(() => navGroups.value.reduce((acc, g) => acc.concat(g.items), []));
 async function signOut() {
   await logout();
   if (route.meta?.requiresAdmin) router.replace('/login');

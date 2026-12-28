@@ -21,6 +21,7 @@ test('启动即幂等自愈：缺省数据文件自动建立', () => {
   assert.ok(status.files.every(f => f.exists));
   assert.equal(db.getConfig().uiLanguage, 'simplified');
   assert.equal(db.getConfig().colorTheme, 'purple-vision');
+  assert.equal(db.getConfig().uiLayout, 'vision');
   assert.deepEqual(db.selfHeal().repaired, []);
 });
 
@@ -35,12 +36,13 @@ test('损坏的配置文件自动重建并回落默认', () => {
 
 test('配置脏字段回落默认并回写修复', () => {
   fs.writeFileSync(cfgFile(), JSON.stringify({
-    uiLanguage: 'klingon', colorTheme: 'unknown', uiFont: 'comic',
+    uiLanguage: 'klingon', colorTheme: 'unknown', uiFont: 'comic', uiLayout: 'bogus',
     freeQuota: -9, extraBanwords: 'not-an-array', banwordsEnabled: 'yes',
   }));
   const cfg = db.getConfig();
   assert.equal(cfg.uiLanguage, 'simplified');
   assert.equal(cfg.colorTheme, 'purple-vision');
+  assert.equal(cfg.uiLayout, 'vision');
   assert.equal(cfg.uiFont, 'default');
   assert.equal(cfg.freeQuota, 10);
   assert.deepEqual(cfg.extraBanwords, []);

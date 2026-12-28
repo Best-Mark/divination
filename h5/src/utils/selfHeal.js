@@ -143,6 +143,7 @@ export function runSelfHeal() {
         root.setAttribute('data-lang', clean.uiLanguage);
         root.setAttribute('data-font', clean.uiFont);
         root.setAttribute('data-color-theme', clean.colorTheme);
+        root.setAttribute('data-layout', clean.uiLayout);
         root.setAttribute('data-retro', clean.retroEnabled ? '1' : '0');
       }
     }

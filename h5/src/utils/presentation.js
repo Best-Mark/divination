@@ -1,11 +1,14 @@
-// 呈现控制：语言（简繁）、字体、复古呈现
+// 呈现控制：语言（简繁）、字体、配色、布局、复古呈现
 // 配置唯一真相源 = 服务端 /api/meta/config；启动时先用本地缓存即时绘制，再以服务端为准自愈
+import { reactive } from 'vue';
 import { DEFAULT_PRESENTATION, sanitizePresentation } from '../config/presentation.js';
 import { toTraditional } from './trad.js';
 import { apiGet } from './api.js';
 import { reportHeal } from './selfHeal.js';
 
 const CACHE_KEY = 'div_presentation';
+/** PC 布局模式响应式真相源：vision=顶部导航居中 / classic=左侧导航分栏 */
+export const presentation = reactive({ uiLayout: DEFAULT_PRESENTATION.uiLayout });
 const SKIP_SELECTOR = '[data-notrad],script,style,input,textarea,select,option,[contenteditable="true"]';
 const OBS_OPTS = { childList: true, characterData: true, subtree: true };
 
@@ -166,6 +169,8 @@ export function applyPresentation(cfg) {
       root.setAttribute('data-lang', c.uiLanguage);
       root.setAttribute('data-font', c.uiFont);
       root.setAttribute('data-color-theme', c.colorTheme);
+      root.setAttribute('data-layout', c.uiLayout);
+      presentation.uiLayout = c.uiLayout;
       root.setAttribute('data-retro', c.retroEnabled ? '1' : '0');
       setTraditional(c.uiLanguage === 'traditional');
     } catch (e) {
