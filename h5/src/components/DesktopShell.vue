@@ -8,6 +8,7 @@
       </router-link>
       <div class="vision-top-actions">
         <span class="vision-note">{{ site.siteSubtitle }}</span>
+        <button class="top-link" @click="appearanceOpen = true">✦ 外观主题</button>
         <router-link v-if="auth.user" to="/records" class="top-link">{{ auth.user.nickname }}<span v-if="auth.user.role === 'admin'" class="admin-mark">·管理员</span></router-link>
         <router-link v-else to="/login" class="top-link">登录 / 注册</router-link>
         <button v-if="auth.user" class="top-link" @click="signOut">退出</button>
@@ -70,6 +71,7 @@
         </div>
         <div class="top-actions">
           <span class="top-note">{{ site.siteSubtitle }}</span>
+          <button class="top-link" @click="appearanceOpen = true">✦ 外观主题</button>
           <router-link v-if="auth.user" to="/records" class="top-link" title="当前账号">{{ auth.user.nickname }}<span v-if="auth.user.role === 'admin'" class="admin-mark">·管理员</span></router-link>
           <router-link v-else to="/login" class="top-link">登录 / 注册</router-link>
           <button v-if="auth.user" class="top-link" @click="signOut">退出</button>
@@ -88,7 +90,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { visibleNavGroups, isActive, pageTitleOf } from '../config/nav.js';
 import { auth, isAdmin, logout } from '../utils/auth.js';
 import { site } from '../utils/site.js';
-import { presentation } from '../utils/presentation.js';
+import { presentation, appearanceOpen } from '../utils/presentation.js';
 const route = useRoute();
 const router = useRouter();
 const collapsed = ref(false);

@@ -1,6 +1,7 @@
 <template>
   <MysticGate />
   <div class="route-sweep" :class="{ active: sweeping }" aria-hidden="true"></div>
+  <AppearanceSheet :open="appearanceOpen" @update:open="appearanceOpen = $event" />
 
   <!-- PC：桌面壳（左侧固定导航 + 顶栏 + 多栏内容区） -->
   <DesktopShell v-if="isPC">
@@ -21,6 +22,7 @@
       <div class="top-right">
         <router-link v-if="auth.user" to="/records" class="top-user">{{ auth.user.nickname }}<span v-if="isAdmin()" class="role-tag">管理员</span></router-link>
         <router-link v-else to="/login" class="top-user">登录</router-link>
+        <button class="more-btn" @click="appearanceOpen = true" aria-label="外观主题">✦ <span>主题</span></button>
         <button class="more-btn" @click="drawerOpen = true" aria-label="打开功能菜单">☰ <span>更多</span></button>
       </div>
     </header>
@@ -37,6 +39,9 @@
           <button class="btn sm ghost" @click="drawerOpen = false">关闭</button>
         </div>
         <div class="drawer-body">
+          <button class="drawer-item" @click="drawerOpen = false; appearanceOpen = true">
+            <span class="drawer-ico">✦</span>外观主题
+          </button>
           <div v-for="group in drawerGroups" :key="group.title" class="drawer-group">
             <div class="drawer-group-title">{{ group.title }}</div>
             <router-link
@@ -77,10 +82,12 @@ import { useRoute, useRouter } from 'vue-router';
 import DesktopShell from './components/DesktopShell.vue';
 import MysticGate from './components/MysticGate.vue';
 import RouteBoundary from './components/RouteBoundary.vue';
+import AppearanceSheet from './components/AppearanceSheet.vue';
 import { useDevice } from './utils/device.js';
 import { auth, isAdmin, logout } from './utils/auth.js';
 import { visibleNavGroups, MOBILE_TABS, isActive, transitionOf } from './config/nav.js';
 import { site } from './utils/site.js';
+import { appearanceOpen } from './utils/presentation.js';
 
 const route = useRoute();
 const router = useRouter();

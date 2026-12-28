@@ -10,14 +10,16 @@
       var themes = { 'purple-vision': 1, 'default': 1, 'zhiming-dark': 1, 'zhiming-light': 1, 'gold-festive': 1, 'qingyu-mint': 1 };
       var fonts = { default: 1, song: 1, kai: 1, hei: 1, li: 1 };
       var layouts = { vision: 1, classic: 1 };
-      var c = {};
+      var c = {}, a = {};
       try { c = JSON.parse(localStorage.getItem('div_presentation') || '{}') || {}; } catch (e) { c = {}; }
+      try { a = JSON.parse(localStorage.getItem('div_appearance') || '{}') || {}; } catch (e) { a = {}; }
       var root = document.documentElement;
-      root.setAttribute('data-color-theme', themes[c.colorTheme] ? c.colorTheme : 'purple-vision');
-      root.setAttribute('data-layout', layouts[c.uiLayout] ? c.uiLayout : 'vision');
-      root.setAttribute('data-font', fonts[c.uiFont] ? c.uiFont : 'default');
-      root.setAttribute('data-lang', c.uiLanguage === 'traditional' ? 'traditional' : 'simplified');
-      root.setAttribute('data-retro', c.retroEnabled === true || c.retroEnabled === 1 || c.retroEnabled === '1' || c.retroEnabled === 'true' ? '1' : '0');
+      root.setAttribute('data-color-theme', themes[a.colorTheme] ? a.colorTheme : (themes[c.colorTheme] ? c.colorTheme : 'purple-vision'));
+      root.setAttribute('data-layout', layouts[a.uiLayout] ? a.uiLayout : (layouts[c.uiLayout] ? c.uiLayout : 'vision'));
+      root.setAttribute('data-font', fonts[a.uiFont] ? a.uiFont : (fonts[c.uiFont] ? c.uiFont : 'default'));
+      root.setAttribute('data-lang', (a.uiLanguage || c.uiLanguage) === 'traditional' ? 'traditional' : 'simplified');
+      var retro = typeof a.retroEnabled === 'boolean' ? a.retroEnabled : c.retroEnabled;
+      root.setAttribute('data-retro', retro === true || retro === 1 || retro === '1' || retro === 'true' ? '1' : '0');
     })();
   </script>
   <title>周易易学线上工具 · 传统文化学习查阅</title>
