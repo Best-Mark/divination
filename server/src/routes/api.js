@@ -17,6 +17,8 @@ import { interpretFace, interpretPalm, interpretFingerprint, interpretBlood } fr
 import { dreamCatalog, interpretDream, readTarot, castLiuren, drawLot, lotCatalog, mindCatalog, mindRevealNumber, mindRevealCast } from '../engine/fun.js';
 import { matchShengxiao, matchBazi } from '../engine/compat.js';
 import { annualDraw, annualCatalog } from '../engine/annualLot.js';
+import { score64, catalog64, questionsOf, compare64 } from '../engine/personality64.js';
+import { PROFILES, PROFILE_BY_CODE } from '../data/personality64.js';
 import { TAROT_SPREADS } from '../data/tarot.js';
 import { methodCatalog, findMethod } from '../engine/methodPlain.js';
 import { signCatalog, signProfile, todayHoroscope } from '../engine/horoscope.js';
@@ -173,6 +175,7 @@ const calcRoutes = {
   '/api/horoscope/profile': (body) => signProfile(body),
   '/api/huangli/solar': (body) => huangliOfSolar(body),
   '/api/huangli/lunar': (body) => huangliOfLunar(body),
+  '/api/personality64/submit': (body) => score64(body),
 };
 
 /** 网页端放开口径：剔除审核专用的免责/尾注/敏感提示/红线等合规字段 */
@@ -583,6 +586,25 @@ export async function handleApi(req, res, url) {
   }
   if (pathname === '/api/annual/catalog' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => annualCatalog({ year: url.searchParams.get('year') })) } };
+  }
+  if (pathname === '/api/personality64/catalog' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => catalog64()) } };
+  }
+  if (pathname === '/api/personality64/questions' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => ({ mode: url.searchParams.get('mode') === 'full' ? 'full' : 'quick', questions: questionsOf(url.searchParams.get('mode') === 'full' ? 'full' : 'quick') })) } };
+  }
+  if (pathname === '/api/personality64/profiles' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => ({ total: PROFILES.length, items: PROFILES.map(p => ({ code: p.code, name: p.name, title: p.title, tagline: p.tagline, keywords: p.keywords.slice(0, 3) })) })) } };
+  }
+  if (pathname === '/api/personality64/profile' && method === 'GET') {
+    const p = PROFILE_BY_CODE[String(url.searchParams.get('code') || '').trim()];
+    if (!p) return { status: 400, body: { ok: false, error: '未知的人格类型码' } };
+    return { status: 200, body: { ok: true, data: serve(client, () => ({ ...p, ...(client === 'web' ? {} : { disclaimer: DISCLAIMER_LINE }) })) } };
+  }
+  if (pathname === '/api/personality64/compare' && method === 'GET') {
+    const r = serve(client, () => compare64(url.searchParams.get('a'), url.searchParams.get('b')));
+    if (r.error) return { status: 400, body: { ok: false, ...r } };
+    return { status: 200, body: { ok: true, data: r } };
   }
   if (pathname === '/api/meta/method-plain' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => methodCatalog()) } };

@@ -16,6 +16,7 @@ import Tarot from '../views/Tarot.vue';
 import Liuren from '../views/Liuren.vue';
 import Lot from '../views/Lot.vue';
 import AnnualLot from '../views/AnnualLot.vue';
+import Personality64 from '../views/Personality64.vue';
 import ShareResult from '../views/ShareResult.vue';
 import Horoscope from '../views/Horoscope.vue';
 import Huangli from '../views/Huangli.vue';
@@ -54,6 +55,7 @@ const router = createRouter({
     { path: '/liuren', name: 'liuren', component: Liuren },
     { path: '/lot', name: 'lot', component: Lot },
     { path: '/annual-lot', name: 'annual-lot', component: AnnualLot },
+    { path: '/personality64', name: 'personality64', component: Personality64 },
     { path: '/share/:id', name: 'share-result', component: ShareResult },
     // 未知路径自愈：避免误输入地址导致空白页
     { path: '/:pathMatch(.*)*', redirect: '/' },

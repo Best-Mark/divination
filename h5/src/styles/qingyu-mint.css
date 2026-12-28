@@ -1,0 +1,117 @@
+/* 青玉澄明配色：取自中文版 64 型人格落地页的薄荷青玉色板
+ * 主色 #179d8d / 深青 #0b7266 / 浅玉 #cbe9e5 / 冰底 #f4fbfb / 亮蓝点缀 #06a7ff
+ * 白卡、浅青渐变、柔光掠影；兼容约束：不用 color-mix、不用 inset 简写，老 WebView 安全降级
+ */
+html[data-color-theme="qingyu-mint"] {
+  --paper: #f4fbfb;
+  --paper-2: #ffffff;
+  --ink: #173b38;
+  --ink-2: #527b76;
+  --line: #cbe9e5;
+  --accent: #179d8d;
+  --accent-soft: #e0f2ee;
+  --gold: #0b7266;
+  --ok: #0b7266;
+  --warn: #b7791f;
+  --weak: #c0564b;
+  --ok-bg: #e0f2ee;
+  --mid-bg: #eaf3f6;
+  --weak-bg: #f7e9e6;
+  --shadow: 0 6px 24px rgba(23, 157, 141, .10);
+  --zm-paper: #f4fbfb;
+  --zm-bronze: #0b7266;
+  --zm-vermilion: #179d8d;
+  --zm-gold: #0b7266;
+  --ma-line: #0b7266;
+  --ma-red: #179d8d;
+  background-color: #f4fbfb;
+  background-image:
+    linear-gradient(181deg, #cbe9e5 0%, #eaf6f5 22%, #f4fbfb 68%),
+    radial-gradient(circle at 86% 8%, rgba(6, 167, 255, .10), transparent 38%);
+}
+html[data-color-theme="qingyu-mint"] body {
+  background-color: transparent;
+  background-image: none;
+}
+html[data-color-theme="qingyu-mint"] .card {
+  background: #ffffff;
+  border-color: rgba(23, 157, 141, .24);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(203, 233, 229, .55);
+}
+html[data-color-theme="qingyu-mint"] .card::before,
+html[data-color-theme="qingyu-mint"] .card::after {
+  border-color: rgba(23, 157, 141, .48);
+}
+html[data-color-theme="qingyu-mint"] .input,
+html[data-color-theme="qingyu-mint"] .textarea,
+html[data-color-theme="qingyu-mint"] .select,
+html[data-color-theme="qingyu-mint"] .chip,
+html[data-color-theme="qingyu-mint"] .dual-gua .gua-col {
+  background: #f4fbfb;
+  color: var(--ink);
+  border-color: #cbe9e5;
+}
+html[data-color-theme="qingyu-mint"] .chip.active {
+  background: linear-gradient(135deg, #179d8d, #0b7266);
+  color: #fff;
+  border-color: #0b7266;
+  font-weight: 700;
+}
+html[data-color-theme="qingyu-mint"] .btn.primary {
+  background: linear-gradient(135deg, #179d8d 0%, #0b7266 100%);
+  color: #fff;
+  border-color: #0b7266;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(23, 157, 141, .24);
+}
+html[data-color-theme="qingyu-mint"] .btn.ghost {
+  background: #e0f2ee;
+  color: #0b7266;
+  border-color: #cbe9e5;
+}
+html[data-color-theme="qingyu-mint"] .brand-seal {
+  color: #fff;
+  background: linear-gradient(135deg, #179d8d, #0b7266);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .36), 0 0 0 1px #cbe9e5;
+}
+html[data-color-theme="qingyu-mint"] .tag {
+  background: #e0f2ee;
+  border-color: #cbe9e5;
+  color: #0b7266;
+}
+html[data-color-theme="qingyu-mint"] .tip {
+  background: linear-gradient(181deg, #cbe9e5 1%, #eaf6f5 25%);
+  border-color: #a9d9d2;
+  color: #173b38;
+}
+html[data-color-theme="qingyu-mint"] .desktop-side,
+html[data-color-theme="qingyu-mint"] .desktop-top {
+  background: #ffffff;
+  border-color: #cbe9e5;
+}
+html[data-color-theme="qingyu-mint"] .zm-scroll-rule { color: var(--gold); }
+html[data-color-theme="qingyu-mint"] .zm-scroll-rule::before,
+html[data-color-theme="qingyu-mint"] .zm-scroll-rule::after { background: rgba(23, 157, 141, .32); }
+html[data-color-theme="qingyu-mint"] .zm-seal {
+  border-color: rgba(23, 157, 141, .48);
+  color: #0b7266;
+}
+html[data-color-theme="qingyu-mint"] .drama-rite {
+  background: linear-gradient(181deg, #cbe9e5 1%, #eaf6f5 25%, #ffffff 92%);
+  border-color: rgba(23, 157, 141, .38);
+}
+
+/* 后台呈现预览同步 */
+.pres-preview[data-color-theme="qingyu-mint"] {
+  background-color: #f4fbfb;
+  background-image: linear-gradient(181deg, #cbe9e5 1%, #eaf6f5 25%, #f4fbfb 72%);
+  color: var(--ink);
+  border-color: #a9d9d2;
+}
+.pres-preview[data-color-theme="qingyu-mint"] .card {
+  background: #ffffff;
+  border-color: #cbe9e5;
+}
+.pres-preview[data-color-theme="qingyu-mint"] .pres-preview-title {
+  color: #0b7266;
+}

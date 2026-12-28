@@ -8,6 +8,7 @@ export const SHARE_MODULE_PATH = {
   face: '/face', palm: '/palm', blood: '/blood', hexagrams: '/hexagrams',
   ganzhi: '/ganzhi', huangli: '/huangli', mind: '/mind', dream: '/dream',
   tarot: '/tarot', liuren: '/liuren', lot: '/lot', annual: '/annual-lot',
+  personality64: '/personality64',
 };
 
 export function shareModuleName(module) {
@@ -111,6 +112,14 @@ export function shareCardOf(module, r) {
       badge = clean(r.gradeLabel || r.grade, 16) || '年度签';
       lines = pickLines([r.poem?.join('，'), r.note?.replace(`${r.year} 小叮嘱：`, '')], 2);
       tags = [`关键词 ${clean(r.keyword, 12)}`, `幸运色 ${clean(r.luckyColor?.name, 12)}`, `幸运数字 ${r.luckyNumber ?? '—'}`].filter(Boolean);
+      break;
+    }
+    case 'personality64': {
+      title = `六十四型人格 · ${clean(r.code, 12) || '一型'} ${clean(r.title, 16)}`;
+      subtitle = `${clean(r.name, 24)} · ${clean(r.tagline, 70)}`;
+      badge = clean(r.code, 12) || '人格类型';
+      lines = pickLines([r.summary, r.growth], 2);
+      tags = (r.keywords || []).slice(0, 3).map(x => clean(x, 16));
       break;
     }
     case 'tarot': {

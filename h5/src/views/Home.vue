@@ -109,6 +109,7 @@ const groups = [
     items: [
       { path: '/zodiac', ico: '♈', name: '星座馆', desc: '运势·查询·配对' },
       { path: '/blood', ico: '🩸', name: '血型性格', desc: '星座×血型·民俗对照' },
+      { path: '/personality64', ico: '✦', name: '六十四型人格', desc: '六维照心·两型合参' },
       { path: '/shengxiao', ico: '肖', name: '生肖流年 · 配对', desc: '流年合冲·属相合参' },
     ],
   },
