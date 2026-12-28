@@ -3,7 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f1e7" />
+  <meta name="theme-color" content="#f7f7fe" />
+  <!-- 首帧呈现：在样式与脚本加载前同步写入主题，避免默认配色先闪一帧再切换 -->
+  <script>
+    (function () {
+      var themes = { 'purple-vision': 1, 'default': 1, 'zhiming-dark': 1, 'zhiming-light': 1, 'gold-festive': 1, 'qingyu-mint': 1 };
+      var fonts = { default: 1, song: 1, kai: 1, hei: 1, li: 1 };
+      var c = {};
+      try { c = JSON.parse(localStorage.getItem('div_presentation') || '{}') || {}; } catch (e) { c = {}; }
+      var root = document.documentElement;
+      root.setAttribute('data-color-theme', themes[c.colorTheme] ? c.colorTheme : 'purple-vision');
+      root.setAttribute('data-font', fonts[c.uiFont] ? c.uiFont : 'default');
+      root.setAttribute('data-lang', c.uiLanguage === 'traditional' ? 'traditional' : 'simplified');
+      root.setAttribute('data-retro', c.retroEnabled === true || c.retroEnabled === 1 || c.retroEnabled === '1' || c.retroEnabled === 'true' ? '1' : '0');
+    })();
+  </script>
   <title>周易易学线上工具 · 传统文化学习查阅</title>
   <meta name="description" content="周易易学工具，汇集六爻排盘、梅花易数、生辰八字、八字合婚、生肖配对、事业签、姻缘签、财运签、姓名测算、老黄历与六十四卦文库，以传统文化学习查阅为旨，问道先问心，心诚方为正。" />
   <meta name="keywords" content="周易,易学,六爻,梅花易数,生辰八字,八字合婚,生肖配对,事业签,姻缘签,财运签,财富运,年度幸运签,专属幸运签,姓名测算,号码测评,老黄历,干支日历,六十四卦,传统文化" />
