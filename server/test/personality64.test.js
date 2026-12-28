@@ -175,7 +175,7 @@ test('青玉澄明与紫金幻境配色纳入后台呈现白名单，非法值�
   db.updateConfig({ colorTheme: 'purple-vision' });
   assert.equal(db.getConfig().colorTheme, 'purple-vision');
   db.updateConfig({ colorTheme: 'bogus-theme' });
-  assert.equal(db.getConfig().colorTheme, 'default');
+  assert.equal(db.getConfig().colorTheme, 'purple-vision');
 });
 
 test('I 人 / E 人快测：16 题四轴、五档落位、质量自检与来源分流', async () => {

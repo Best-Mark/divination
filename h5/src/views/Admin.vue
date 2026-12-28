@@ -390,7 +390,7 @@ const loginForm = reactive({
 let pollTimer = null;
 const contentForm = reactive({ kind: 'hexagrams', key: '', text: '' });
 const extraBanwords = ref('');
-const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'default', retroEnabled: false });
+const cfg = reactive({ freeQuota: 10, channel: 'default', disclaimerVersion: 'v1', disclaimer: '', advancedEnabled: true, uiLanguage: 'simplified', uiFont: 'default', colorTheme: 'purple-vision', retroEnabled: false });
 const siteForm = reactive({ ...DEFAULT_SITE });
 const savingSite = ref(false);
 const seoPreview = computed(() => {

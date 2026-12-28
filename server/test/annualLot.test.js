@@ -85,5 +85,5 @@ test('年度签 API 与金粉开运配色持久化', async () => {
   const saved = db.updateConfig({ colorTheme: 'gold-festive' });
   assert.equal(saved.colorTheme, 'gold-festive');
   assert.equal(db.getConfig().colorTheme, 'gold-festive');
-  assert.equal(db.updateConfig({ colorTheme: 'bogus-theme' }).colorTheme, 'default');
+  assert.equal(db.updateConfig({ colorTheme: 'bogus-theme' }).colorTheme, 'purple-vision');
 });

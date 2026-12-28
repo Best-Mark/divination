@@ -1,6 +1,8 @@
-/* 紫金幻境配色：对齐中文版 64 型人格落地页真实主题（productTheme.mbti-new）
+/* 紫金 · 幻境星盘：全站默认整体风格（非局部模块）
+ * 对齐中文版 64 型人格落地页真实主题（productTheme.mbti-new）
  * 紫罗兰 #6f57ab / 渐变紫 #7e66f6→#6248d8 / 香槟金 #fbda88→#eda649 / 薰衣草 #ecedf9 / 答案底 #f7f7fe
- * 现代活泼：白卡 + 淡紫分区渐变 + 柔紫阴影 + 扫光掠影；兼容约束：不用 color-mix、不用 inset 简写
+ * 覆盖桌面壳、顶栏、导航、卡片、按钮、表单、弹层、仪式舞台与互动页，整体活泼现代
+ * 兼容：不用 color-mix / inset 简写 / conic-gradient，老 WebView 安全降级
  */
 html[data-color-theme="purple-vision"] {
   --paper: #f7f7fe;
@@ -11,6 +13,8 @@ html[data-color-theme="purple-vision"] {
   --accent: #6f57ab;
   --accent-soft: #f1f1fd;
   --gold: #eda649;
+  --gold-lt: #fbda88;
+  --radius: 16px;
   --ok: #36a97a;
   --warn: #c98624;
   --weak: #fa5151;
@@ -25,44 +29,145 @@ html[data-color-theme="purple-vision"] {
   --ma-line: #6f57ab;
   --ma-red: #6f57ab;
   background-color: #f7f7fe;
-  background-image: linear-gradient(180deg, #ecedf9 0%, #f8f7fc 22%, #ffffff 68%);
+  background-image:
+    radial-gradient(circle at 10% 4%, rgba(126, 102, 246, .12), transparent 34%),
+    radial-gradient(circle at 90% 18%, rgba(237, 166, 73, .10), transparent 30%),
+    linear-gradient(180deg, #ecedf9 0%, #f8f7fc 24%, #ffffff 68%);
+  background-attachment: fixed;
 }
 html[data-color-theme="purple-vision"] body {
   background-color: transparent;
   background-image: none;
 }
+
+/* 顶栏 / 底栏 / 抽屉 / 弹层：整站同色系 */
+html[data-color-theme="purple-vision"] .top-bar,
+html[data-color-theme="purple-vision"] .tabbar,
+html[data-color-theme="purple-vision"] .desktop-top,
+html[data-color-theme="purple-vision"] .sheet,
+html[data-color-theme="purple-vision"] .drawer {
+  background: #ffffff;
+  border-color: #e5e3f7;
+  backdrop-filter: blur(10px);
+}
+html[data-color-theme="purple-vision"] .top-bar::after { color: #7e66f6; opacity: .18; }
+html[data-color-theme="purple-vision"] .tabbar .tab.active { color: #6248d8; }
+html[data-color-theme="purple-vision"] .drawer-foot { border-color: #e5e3f7; }
+html[data-color-theme="purple-vision"] .drawer-item:hover,
+html[data-color-theme="purple-vision"] .drawer-item.active { background: #f1f1fd; color: #6248d8; }
+
+/* PC 桌面壳：薰衣草侧栏 + 紫罗兰选中态 + 香槟金印记 */
+html[data-color-theme="purple-vision"] .desktop-side {
+  background: linear-gradient(180deg, #f0effc 0%, #ffffff 62%);
+  border-right-color: #e5e3f7;
+}
+html[data-color-theme="purple-vision"] .side-foot {
+  background: linear-gradient(180deg, rgba(255,255,255,0), #f0effc 55%);
+  border-top-color: #e5e3f7;
+}
+html[data-color-theme="purple-vision"] .side-brand:hover,
+html[data-color-theme="purple-vision"] .nav-item:hover { background: rgba(111, 87, 171, .08); }
+html[data-color-theme="purple-vision"] .nav-item.active {
+  background: linear-gradient(100deg, #f1f1fd, #ffffff);
+  color: #6248d8;
+  box-shadow: 0 4px 14px rgba(111, 87, 171, .09);
+}
+html[data-color-theme="purple-vision"] .nav-item.active::before { background: linear-gradient(180deg, #7e66f6, #eda649); }
+html[data-color-theme="purple-vision"] .desktop-top { background-image: radial-gradient(circle at 92% 50%, rgba(126, 102, 246, .10), transparent 30%); }
+html[data-color-theme="purple-vision"] .collapse-btn:hover { color: #6248d8; border-color: #7e66f6; }
+
+/* 标题与卡片：紫金标题线 + 白卡圆角 + 悬浮微抬 + 紫罗兰角饰 */
+html[data-color-theme="purple-vision"] .page-title { color: #6248d8; }
+html[data-color-theme="purple-vision"] .page-title::before { background: linear-gradient(180deg, #7e66f6, #eda649); }
+html[data-color-theme="purple-vision"] .page-title::after { background: linear-gradient(90deg, #fbda88, transparent); }
+html[data-color-theme="purple-vision"] .section-title { color: #6248d8; border-left-color: #eda649; }
 html[data-color-theme="purple-vision"] .card {
   background: #ffffff;
   border-color: rgba(111, 87, 171, .14);
   box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .7);
   border-radius: 18px;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+html[data-color-theme="purple-vision"] .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(111, 87, 171, .12);
 }
 html[data-color-theme="purple-vision"] .card::before,
-html[data-color-theme="purple-vision"] .card::after {
-  border-color: rgba(111, 87, 171, .42);
+html[data-color-theme="purple-vision"] .card::after { border-color: rgba(111, 87, 171, .42); }
+html[data-color-theme="purple-vision"] .menu-item {
+  background: #ffffff;
+  border-color: rgba(111, 87, 171, .14);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
 }
+html[data-color-theme="purple-vision"] .menu-item:hover {
+  transform: translateY(-3px);
+  border-color: #7e66f6;
+  box-shadow: 0 14px 30px rgba(111, 87, 171, .16);
+}
+html[data-color-theme="purple-vision"] .menu-item .nm { color: #6248d8; }
+html[data-color-theme="purple-vision"] .menu-item .ico { color: #eda649; }
+
+/* 表单、提示与折叠层 */
 html[data-color-theme="purple-vision"] .input,
 html[data-color-theme="purple-vision"] .textarea,
 html[data-color-theme="purple-vision"] .select,
 html[data-color-theme="purple-vision"] .chip,
+html[data-color-theme="purple-vision"] .layer,
+html[data-color-theme="purple-vision"] .layer-hd,
 html[data-color-theme="purple-vision"] .dual-gua .gua-col {
   background: #f7f7fe;
   color: var(--ink);
   border-color: #dfe2fc;
 }
+html[data-color-theme="purple-vision"] .input:focus,
+html[data-color-theme="purple-vision"] .textarea:focus { border-color: #7e66f6; }
 html[data-color-theme="purple-vision"] .chip.active {
   background: linear-gradient(270deg, #7e66f6, #6248d8);
   color: #fff;
   border-color: #6248d8;
   font-weight: 700;
 }
+html[data-color-theme="purple-vision"] .tag {
+  background: #f1f1fd;
+  border-color: #dfe2fc;
+  color: #6f57ab;
+}
+html[data-color-theme="purple-vision"] .tip,
+html[data-color-theme="purple-vision"] .fx-stage {
+  background: linear-gradient(180deg, #f7f7fe 0%, #f8f7fc 100%);
+  border-color: #dfe2fc;
+  color: #3d3d3d;
+}
+html[data-color-theme="purple-vision"] .tip.warn, html[data-color-theme="purple-vision"] .tip.avoid,
+html[data-color-theme="purple-vision"] .error-box { background: #fdf5e6; border-color: #f5e6c9; color: #8a5a12; }
+html[data-color-theme="purple-vision"] .plain-sec b,
+html[data-color-theme="purple-vision"] .fx-badge { background: #f1f1fd; color: #6248d8; }
+html[data-color-theme="purple-vision"] .score-ring { border-color: #eda649; background: #ffffff; }
+html[data-color-theme="purple-vision"] .commend-top .commend-tag { background: #f1f1fd; color: #6248d8; border-color: #dfe2fc; }
+html[data-color-theme="purple-vision"] .more-btn:hover { color: #6248d8; border-color: #7e66f6; }
+
+/* 主按钮：紫罗兰渐变 + 扫光掠影，全站统一活泼质感 */
 html[data-color-theme="purple-vision"] .btn.primary {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(270deg, #7e66f6, #6248d8);
   color: #fff;
   border-color: #6248d8;
   font-weight: 700;
   box-shadow: 0 8px 22px rgba(111, 87, 171, .22);
 }
+html[data-color-theme="purple-vision"] .btn.primary::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; width: 40%; left: -46%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .36), transparent);
+  transform: skewX(-18deg);
+  animation: pv-theme-sweep 4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes pv-theme-sweep { 0%, 58% { left: -46%; } 82%, 100% { left: 118%; } }
 html[data-color-theme="purple-vision"] .btn.ghost {
   background: #f1f1fd;
   color: #6f57ab;
@@ -72,21 +177,6 @@ html[data-color-theme="purple-vision"] .brand-seal {
   color: #6f57ab;
   background: linear-gradient(180deg, #fbda88 25%, #eda649 100%);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), 0 0 0 1px #e0a34a;
-}
-html[data-color-theme="purple-vision"] .tag {
-  background: #f1f1fd;
-  border-color: #dfe2fc;
-  color: #6f57ab;
-}
-html[data-color-theme="purple-vision"] .tip {
-  background: linear-gradient(180deg, #f7f7fe 0%, #f8f7fc 100%);
-  border-color: #dfe2fc;
-  color: #3d3d3d;
-}
-html[data-color-theme="purple-vision"] .desktop-side,
-html[data-color-theme="purple-vision"] .desktop-top {
-  background: #ffffff;
-  border-color: #e5e3f7;
 }
 html[data-color-theme="purple-vision"] .zm-scroll-rule { color: var(--gold); }
 html[data-color-theme="purple-vision"] .zm-scroll-rule::before,
@@ -100,16 +190,55 @@ html[data-color-theme="purple-vision"] .drama-rite {
   border-color: rgba(111, 87, 171, .32);
 }
 
+/* 品牌门楣与心法卷：与人格页紫金高光卡同调，避免首页出现孤立的棕黑块 */
+html[data-color-theme="purple-vision"] .creed-banner {
+  border-color: rgba(251, 218, 136, .42);
+  background:
+    radial-gradient(circle at 88% 18%, rgba(251, 218, 136, .20), transparent 46%),
+    linear-gradient(135deg, #4a3691 0%, #6248d8 52%, #7e66f6 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 34px rgba(98, 72, 216, .22), inset 0 0 0 3px rgba(251, 218, 136, .16);
+}
+html[data-color-theme="purple-vision"] .creed-corner { border-color: rgba(251, 218, 136, .65); }
+html[data-color-theme="purple-vision"] .creed-seal {
+  background: linear-gradient(180deg, #fbda88 25%, #eda649 100%);
+  color: #6248d8;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5);
+}
+html[data-color-theme="purple-vision"] .creed-kicker,
+html[data-color-theme="purple-vision"] .creed-couplet,
+html[data-color-theme="purple-vision"] .creed-mantra,
+html[data-color-theme="purple-vision"] .creed-open { color: #fff4da; }
+html[data-color-theme="purple-vision"] .creed-divider { background: rgba(251, 218, 136, .55); }
+html[data-color-theme="purple-vision"] .creed-open:hover { color: #fbda88; }
+html[data-color-theme="purple-vision"] .creed-oath,
+html[data-color-theme="purple-vision"] .scroll-closing {
+  border-color: rgba(251, 218, 136, .38);
+  background: linear-gradient(135deg, #4a3691 0%, #6248d8 100%);
+  color: #fff4da;
+}
+
+/* 后台呈现预览：与全站同口径 */
 .pres-preview[data-color-theme="purple-vision"] {
   background-color: #f7f7fe;
   background-image: linear-gradient(180deg, #ecedf9 0%, #ffffff 88%);
   color: var(--ink);
   border-color: #dfe2fc;
 }
-.pres-preview[data-color-theme="purple-vision"] .card {
+.pres-preview[data-color-theme="purple-vision"] .card,
+.pres-preview[data-color-theme="purple-vision"] .menu-item {
   background: #ffffff;
   border-color: #dfe2fc;
 }
-.pres-preview[data-color-theme="purple-vision"] .pres-preview-title {
-  color: #6f57ab;
+.pres-preview[data-color-theme="purple-vision"] .btn.primary {
+  background: linear-gradient(270deg, #7e66f6, #6248d8);
+  color: #fff;
+}
+.pres-preview[data-color-theme="purple-vision"] .pres-preview-title { color: #6f57ab; }
+
+/* 尊重减少动效：放缓而非全关，保留紫金呼吸感 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-color-theme="purple-vision"] .btn.primary::after { animation-duration: 16s; }
+  html[data-color-theme="purple-vision"] .card,
+  html[data-color-theme="purple-vision"] .menu-item { transition-duration: .01ms; }
 }

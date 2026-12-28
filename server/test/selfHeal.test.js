@@ -20,7 +20,7 @@ test('启动即幂等自愈：缺省数据文件自动建立', () => {
   assert.equal(status.files.length, 9);
   assert.ok(status.files.every(f => f.exists));
   assert.equal(db.getConfig().uiLanguage, 'simplified');
-  assert.equal(db.getConfig().colorTheme, 'default');
+  assert.equal(db.getConfig().colorTheme, 'purple-vision');
   assert.deepEqual(db.selfHeal().repaired, []);
 });
 
@@ -40,7 +40,7 @@ test('配置脏字段回落默认并回写修复', () => {
   }));
   const cfg = db.getConfig();
   assert.equal(cfg.uiLanguage, 'simplified');
-  assert.equal(cfg.colorTheme, 'default');
+  assert.equal(cfg.colorTheme, 'purple-vision');
   assert.equal(cfg.uiFont, 'default');
   assert.equal(cfg.freeQuota, 10);
   assert.deepEqual(cfg.extraBanwords, []);

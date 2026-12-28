@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
   // 呈现管理（后台配置，网页端生效；小程序沿用自身原生样式）
   uiLanguage: 'simplified', // simplified | traditional
   uiFont: 'default',        // default | song | kai | hei | li
-  colorTheme: 'default',    // default | zhiming-dark | zhiming-light | gold-festive | qingyu-mint | purple-vision
+  colorTheme: 'purple-vision', // purple-vision（全站默认）| default | zhiming-dark | zhiming-light | gold-festive | qingyu-mint
   retroEnabled: false,      // 复古呈现开关
   // 自动更新：空=使用项目内 updates/ 发布目录；无发布目录时走 GitOps（本地 HEAD vs origin/<分支>）
   updateSourceUrl: '',

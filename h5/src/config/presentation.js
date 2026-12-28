@@ -2,7 +2,7 @@
 export const DEFAULT_PRESENTATION = {
   uiLanguage: 'simplified',
   uiFont: 'default',
-  colorTheme: 'default',
+  colorTheme: 'purple-vision',
   retroEnabled: false,
 };
 
@@ -30,12 +30,12 @@ export const FONT_STACKS = {
 
 // 知命玄金配色：与服务端 DEFAULT_CONFIG 同口径（玄夜鎏金 / 素卷描金）
 export const COLOR_THEME_OPTIONS = [
-  { value: 'default', label: '默认 · 雅墨宣纸' },
+  { value: 'purple-vision', label: '默认 · 紫金幻境' },
   { value: 'zhiming-dark', label: '知命 · 玄夜鎏金' },
   { value: 'zhiming-light', label: '知命 · 素卷描金' },
   { value: 'gold-festive', label: '金粉 · 开运黑金' },
   { value: 'qingyu-mint', label: '青玉 · 澄明薄荷' },
-  { value: 'purple-vision', label: '紫金 · 幻境星盘' },
+  { value: 'default', label: '雅墨 · 宣纸朱砂' },
 ];
 
 const LANG_SET = new Set(LANG_OPTIONS.map(o => o.value));
