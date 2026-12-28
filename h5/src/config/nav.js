@@ -1,6 +1,7 @@
-// 导航唯一真相源：桌面侧栏 / 移动底部 tabbar / 移动抽屉 共用同一份配置
+// 导航唯一真相源：PC 二级导航 / 移动底部 tabbar / 移动抽屉 共用同一份配置
 // 分类按「同一门类的测算放在一起」归组：
-// 易学排盘（起卦与命盘） · 姓名数字 · 相术民俗（点选不传照片） · 星象生肖 · 趣味互动 · 典籍工具 · 系统
+// 易学排盘（起卦与命盘） · 姓名数字 · 相术民俗（点选不传照片） · 星象生肖 · 趣味互动 · 典籍工具
+// 首页 / 历史 / 隐私 / 后台等系统功能不占测算门类，统一走顶栏与页脚功能行
 export const NAV_GROUPS = [
   {
     title: '易学排盘',
@@ -54,16 +55,18 @@ export const NAV_GROUPS = [
       { name: '干支日历', path: '/ganzhi', icon: '◷', match: ['ganzhi'] },
     ],
   },
-  {
-    title: '系统',
-    items: [
-      { name: '首页概览', path: '/', icon: '⌂', match: ['home'] },
-      { name: '历史记录', path: '/records', icon: '▤', match: ['records'] },
-      { name: '后台管理', path: '/admin', icon: '⚙', match: ['admin'], adminOnly: true },
-      { name: '隐私政策', path: '/privacy', icon: '◈', match: ['privacy'] },
-    ],
-  },
 ];
+
+/** 页脚功能行：历史 / 隐私 / 后台管理（仅管理员），不混入测算导航门类 */
+export const UTILITY_LINKS = [
+  { name: '历史记录', path: '/records', icon: '▤', match: ['records'] },
+  { name: '隐私政策', path: '/privacy', icon: '◈', match: ['privacy'] },
+  { name: '后台管理', path: '/admin', icon: '⚙', match: ['admin'], adminOnly: true },
+];
+
+export function visibleUtilityLinks({ isAdmin = false } = {}) {
+  return UTILITY_LINKS.filter(i => !i.adminOnly || isAdmin);
+}
 
 export const MOBILE_TABS = [
   { name: '首页', path: '/', icon: '⌂', match: ['home'] },
@@ -72,7 +75,7 @@ export const MOBILE_TABS = [
   { name: '更多', icon: '☰', action: 'drawer' },
 ];
 
-export const ALL_NAV_ITEMS = NAV_GROUPS.flatMap(g => g.items);
+export const ALL_NAV_ITEMS = NAV_GROUPS.flatMap(g => g.items).concat(UTILITY_LINKS);
 
 /** 按当前账号角色过滤导航：后台入口只在 C 端管理员视图出现，普通访客看不到 B 端入口 */
 export function visibleNavGroups({ isAdmin = false } = {}) {
@@ -82,7 +85,7 @@ export function visibleNavGroups({ isAdmin = false } = {}) {
 }
 
 // 测算页面切换动效分组：与 NAV_GROUPS 同源，避免新增页面时漏配
-// rite=玄门启卷（排盘/仪式） · seal=朱印落页（姓名/相术/星象） · scroll=卷轴展页（典籍/首页） · plain=素页淡入（系统）
+// rite=玄门启卷（排盘/仪式） · seal=朱印落页（姓名/相术/星象） · scroll=卷轴展页（典籍/首页） · plain=素页淡入
 const TRANSITION_BY_GROUP = {
   '易学排盘': 'rite',
   '趣味互动': 'rite',
@@ -90,7 +93,6 @@ const TRANSITION_BY_GROUP = {
   '相术民俗': 'seal',
   '星象生肖': 'seal',
   '典籍与工具': 'scroll',
-  '系统': 'plain',
 };
 
 export function transitionOf(path) {

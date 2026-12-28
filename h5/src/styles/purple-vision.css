@@ -43,11 +43,15 @@ html[data-color-theme="purple-vision"] body {
 html[data-color-theme="purple-vision"] .top-bar,
 html[data-color-theme="purple-vision"] .tabbar,
 html[data-color-theme="purple-vision"] .desktop-top,
+html[data-color-theme="purple-vision"] .site-footer,
 html[data-color-theme="purple-vision"] .sheet,
 html[data-color-theme="purple-vision"] .drawer {
   background: #ffffff;
   border-color: #e5e3f7;
 }
+html[data-color-theme="purple-vision"] .site-footer .foot-link:hover,
+html[data-color-theme="purple-vision"] .site-footer .foot-link.active { background: #f1f1fd; color: #6248d8; }
+html[data-color-theme="purple-vision"] .site-footer .foot-ico { color: #eda649; }
 html[data-color-theme="purple-vision"] .top-bar::after { color: #7e66f6; opacity: .18; }
 html[data-color-theme="purple-vision"] .tabbar .tab.active { color: #6248d8; }
 html[data-color-theme="purple-vision"] .drawer-foot { border-color: #e5e3f7; }

@@ -42,6 +42,7 @@
     <main class="vision-main desktop-main">
       <slot />
     </main>
+    <SiteFooter />
   </div>
 
   <div v-else class="desktop-shell" :class="{ collapsed }">
@@ -97,11 +98,13 @@
       <main class="desktop-main">
         <slot />
       </main>
+      <SiteFooter />
     </div>
   </div>
 </template>
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import SiteFooter from './SiteFooter.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { visibleNavGroups, isActive, pageTitleOf } from '../config/nav.js';
 import { auth, isAdmin, logout } from '../utils/auth.js';

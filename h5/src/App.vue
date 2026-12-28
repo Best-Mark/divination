@@ -52,6 +52,16 @@
               <span class="drawer-ico">{{ item.icon }}</span>{{ item.name }}
             </router-link>
           </div>
+          <div v-if="utilityLinks.length" class="drawer-group">
+            <div class="drawer-group-title">功能与条款</div>
+            <router-link
+              v-for="item in utilityLinks" :key="item.path" :to="item.path"
+              class="drawer-item" :class="{ active: isActive(route.name, item) }"
+              @click="drawerOpen = false"
+            >
+              <span class="drawer-ico">{{ item.icon }}</span>{{ item.name }}
+            </router-link>
+          </div>
         </div>
         <div class="drawer-account">
           <template v-if="auth.user">
@@ -63,6 +73,8 @@
         <div class="drawer-foot">{{ site.siteSubtitle }}</div>
       </aside>
     </div>
+
+    <SiteFooter />
 
     <nav class="tabbar">
       <template v-for="tab in MOBILE_TABS" :key="tab.name">
@@ -83,9 +95,10 @@ import DesktopShell from './components/DesktopShell.vue';
 import MysticGate from './components/MysticGate.vue';
 import RouteBoundary from './components/RouteBoundary.vue';
 import AppearanceSheet from './components/AppearanceSheet.vue';
+import SiteFooter from './components/SiteFooter.vue';
 import { useDevice } from './utils/device.js';
 import { auth, isAdmin, logout } from './utils/auth.js';
-import { visibleNavGroups, MOBILE_TABS, isActive, transitionOf } from './config/nav.js';
+import { visibleNavGroups, visibleUtilityLinks, MOBILE_TABS, isActive, transitionOf } from './config/nav.js';
 import { site } from './utils/site.js';
 import { appearanceOpen } from './utils/presentation.js';
 
@@ -94,6 +107,7 @@ const router = useRouter();
 const { isPC } = useDevice();
 const drawerOpen = ref(false);
 const drawerGroups = computed(() => visibleNavGroups({ isAdmin: isAdmin() }));
+const utilityLinks = computed(() => visibleUtilityLinks({ isAdmin: isAdmin() }));
 const sweeping = ref(false);
 let sweepTimer = null;
 let firstRoute = true;

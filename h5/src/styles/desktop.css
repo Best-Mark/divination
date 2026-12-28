@@ -1,6 +1,7 @@
 /* 桌面壳 + 宽屏多栏覆盖层：仅 PC 端加载，移动端零影响 */
 
 .desktop-shell { display: flex; min-height: 100vh; background: var(--paper); }
+.desktop-body { display: flex; flex-direction: column; }
 .desktop-side { position: fixed; top: 0; left: 0; bottom: 0; width: 232px; z-index: 70; background: #efe8d8; border-right: 1px solid var(--line); display: flex; flex-direction: column; transition: width .2s ease; }
 .desktop-shell.collapsed .desktop-side { width: 68px; }
 .side-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; cursor: pointer; transition: background .18s ease; }
@@ -41,7 +42,7 @@
 .theme-entry .theme-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #fbda88 25%, #eda649 100%); color: #6f57ab; font-size: 12px; box-shadow: 0 2px 6px rgba(237, 166, 73, .28); flex: none; }
 html[data-color-theme="purple-vision"] .theme-entry { background: linear-gradient(100deg, #f1f1fd, #ffffff); border-color: rgba(111, 87, 171, .22); box-shadow: 0 4px 14px rgba(111, 87, 171, .12); }
 html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8; }
-.desktop-main { padding: 24px 32px 48px; min-height: calc(100vh - 56px); position: relative; }
+.desktop-main { flex: 1; padding: 24px 32px 48px; min-height: calc(100vh - 56px); position: relative; }
 .desktop-main > .site-foot { position: absolute; left: 0; right: 0; bottom: 0; }
 .desktop-main .page { max-width: 1180px; margin: 0 auto; padding: 0; }
 .desktop-main .page-title { font-size: 22px; margin-bottom: 18px; }
@@ -172,7 +173,7 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 
 /* 幻境布局：顶部导航 + 居中宽栏（后台呈现管理可切回经典左侧分栏）
  * 复用 .desktop-main 的宽屏多栏规则，只换导航形态与居中容器 */
-.vision-shell { min-height: 100vh; background: var(--paper); }
+.vision-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); }
 /* 顶栏、导航、内容共用同一居中容器宽度，宽屏下不再「头全宽 / 身居中」错位 */
 .vision-top {
   position: sticky; top: 0; z-index: 70; height: 60px;
@@ -225,7 +226,7 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 .vg-item:hover { border-color: var(--accent); color: var(--accent); }
 .vg-item.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .vg-ico { width: 20px; text-align: center; flex: none; }
-.vision-main { max-width: 1280px; margin: 0 auto; padding: 26px 32px 56px; }
+.vision-main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 26px 32px 56px; box-sizing: border-box; }
 .vision-main .page { max-width: 1280px; margin: 0 auto; padding: 0; }
 /* 宽屏首页两栏比例更舒展，右侧典籍工具 2×2 不再挤成细长卡 */
 .vision-main .home-main { grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr); }
