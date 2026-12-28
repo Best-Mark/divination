@@ -161,33 +161,27 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 /* 幻境布局：顶部导航 + 居中宽栏（后台呈现管理可切回经典左侧分栏）
  * 复用 .desktop-main 的宽屏多栏规则，只换导航形态与居中容器 */
 .vision-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); }
-/* 顶栏、导航、内容共用同一居中容器宽度，宽屏下不再「头全宽 / 身居中」错位 */
+/* 单行顶栏：品牌（主标题 + 副标题）+ 一级分类菜单 + 账号操作，共用 1280px 居中容器 */
 .vision-top {
-  position: sticky; top: 0; z-index: 70; height: 60px;
+  position: sticky; top: 0; z-index: 70; height: 70px;
   background: var(--paper-2); border-bottom: 1px solid var(--line);
 }
 .vision-top-inner {
   max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 32px;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  display: flex; align-items: center; gap: 18px;
 }
-.vision-top .brand { font-size: 17px; }
-.vision-top .brand-seal { width: 32px; height: 32px; font-size: 17px; }
-.vision-top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
-.vision-note { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-.vision-nav {
-  position: sticky; top: 60px; z-index: 65;
-  background: var(--paper-2); border-bottom: 1px solid var(--line);
-  overflow: visible;
-}
+.vision-brand { display: inline-flex; align-items: center; gap: 10px; flex: none; color: inherit; }
+.vision-top .brand-seal { width: 34px; height: 34px; font-size: 18px; flex: none; }
+.vision-brand-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.vision-brand-text b { font-size: 15px; letter-spacing: .5px; white-space: nowrap; }
+.vision-brand-text small { font-size: 11px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vision-menu { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.vision-top-actions { display: flex; align-items: center; gap: 10px; flex: none; flex-wrap: nowrap; }
 .vision-nav-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 64; }
-.vision-nav-inner {
-  position: relative; max-width: 1280px; margin: 0 auto; padding: 10px 32px;
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-}
 .vision-group { position: relative; }
 .vision-group-btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--paper); color: var(--ink-2); font-size: 13px; font-family: inherit;
   white-space: nowrap; cursor: pointer;
   transition: background .18s ease, color .18s ease, border-color .18s ease;
@@ -197,12 +191,18 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 .vision-group.open .vision-group-btn { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
 .vg-caret { font-size: 10px; opacity: .8; transition: transform .18s ease; }
 .vision-group.open .vg-caret { transform: rotate(180deg); }
+/* 二级下拉：加宽、顶部鎏金描边、靠右门类右对齐防溢出 */
 .vision-subpanel {
-  position: absolute; top: calc(100% + 10px); left: 0; z-index: 66;
-  min-width: 340px; max-width: 440px; padding: 14px;
+  position: absolute; top: calc(100% + 12px); left: 0; z-index: 72;
+  min-width: 380px; max-width: 460px; padding: 16px;
   border-radius: 16px; border: 1px solid var(--line);
-  background: var(--paper-2); box-shadow: 0 18px 42px rgba(43, 38, 32, .16);
+  background: var(--paper-2); box-shadow: 0 18px 42px rgba(43, 38, 32, .18);
 }
+.vision-subpanel::before {
+  content: ''; position: absolute; top: 0; left: 18px; right: 18px; height: 2px;
+  border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--gold));
+}
+.vision-group:nth-last-child(-n+2) .vision-subpanel { left: auto; right: 0; }
 .vg-sub-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 10px; letter-spacing: 1px; }
 .vg-sub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .vg-item {
@@ -210,9 +210,12 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
   border-radius: 10px; border: 1px solid var(--line); background: var(--paper);
   font-size: 13px; color: var(--ink); white-space: nowrap;
 }
-.vg-item:hover { border-color: var(--accent); color: var(--accent); }
+.vg-item:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .vg-item.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.vg-ico { width: 20px; text-align: center; flex: none; }
+.vg-ico {
+  width: 26px; height: 26px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 14px;
+}
 .vision-main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 26px 32px 56px; box-sizing: border-box; }
 /* 宽屏首页两栏比例更舒展，右侧典籍工具 2×2 不再挤成细长卡 */
 .vision-main .home-main { grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr); }
@@ -220,7 +223,13 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 html[data-color-theme="purple-vision"] .vision-group.current .vision-group-btn { background: linear-gradient(100deg, #f1f1fd, #ffffff); }
 html[data-color-theme="purple-vision"] .vision-group.open .vision-group-btn,
 html[data-color-theme="purple-vision"] .vision-group.current.open .vision-group-btn { background: linear-gradient(270deg, #7e66f6, #6248d8); border-color: #6248d8; color: #fff; }
-@media (max-width: 1100px) {
-  .vision-top-inner, .vision-nav-inner { padding-left: 18px; padding-right: 18px; }
+@media (max-width: 1180px) {
+  .vision-top-inner { padding-left: 18px; padding-right: 18px; gap: 10px; }
   .vision-main { padding-left: 18px; padding-right: 18px; }
+  .vision-menu { gap: 4px; }
+  .vision-group-btn { padding: 6px 9px; font-size: 12px; }
+  .vision-brand-text b { font-size: 14px; }
+  .vision-brand-text small { font-size: 10px; }
+  .vision-top-actions { gap: 6px; }
+  .theme-entry { padding: 5px 10px 5px 6px; font-size: 12px; }
 }
