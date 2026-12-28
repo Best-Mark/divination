@@ -1,7 +1,7 @@
 <template>
   <!-- 幻境布局：单行顶栏（品牌 + 一级菜单 + 账号操作）+ 居中宽栏；经典布局保留左侧分栏 -->
   <div v-if="vision" class="vision-shell">
-    <header class="vision-top">
+    <header class="vision-top" :class="{ 'is-scrolled': scrolled }">
       <div class="vision-top-inner">
         <router-link to="/" class="brand vision-brand" title="返回首页">
           <span class="brand-seal">{{ site.siteSeal }}</span>
@@ -117,6 +117,8 @@ const collapsed = ref(false);
 const vision = computed(() => presentation.uiLayout !== 'classic');
 const navGroups = computed(() => visibleNavGroups({ isAdmin: isAdmin() }));
 const navGroupOpen = ref('');
+const scrolled = ref(false);
+function onScroll() { scrolled.value = window.scrollY > 8; }
 const currentGroup = computed(() => {
   const g = navGroups.value.find(group => group.items.some(item => isActive(route.name, item)));
   return g ? g.title : '';
@@ -136,8 +138,16 @@ function toggleGroup(title) {
 }
 function onEsc(e) { if (e.key === 'Escape') closeGroup(); }
 watch(() => route.path, closeGroup);
-onMounted(() => window.addEventListener('keydown', onEsc));
-onUnmounted(() => { cancelCloseGroup(); window.removeEventListener('keydown', onEsc); });
+onMounted(() => {
+  window.addEventListener('keydown', onEsc);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+});
+onUnmounted(() => {
+  cancelCloseGroup();
+  window.removeEventListener('keydown', onEsc);
+  window.removeEventListener('scroll', onScroll);
+});
 async function signOut() {
   await logout();
   if (route.meta?.requiresAdmin) router.replace('/login');

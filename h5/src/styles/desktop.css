@@ -206,6 +206,16 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 .vision-subpanel::after {
   content: ''; position: absolute; top: -14px; left: 0; right: 0; height: 14px; background: transparent;
 }
+@keyframes vgDropIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vision-subpanel { animation: vgDropIn .16s ease-out both; }
+.vision-top.is-scrolled { box-shadow: 0 6px 20px rgba(43, 38, 32, .08); transition: box-shadow .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .vision-subpanel { animation: none !important; }
+  .vision-top.is-scrolled { transition: none !important; }
+}
 .vision-group-btn:focus-visible,
 .vg-item:focus-visible,
 .top-link:focus-visible,
