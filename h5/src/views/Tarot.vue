@@ -62,7 +62,7 @@
               <div style="font-size:40px;margin-top:8px">{{ c.symbol }}</div>
               <div style="font-size:17px;font-weight:700">{{ c.name }}</div>
               <div class="muted" style="font-size:11px">{{ c.en }} · {{ c.reversed ? '逆位' : '正位' }}</div>
-              <div class="row" style="justify-content:center;margin-top:8px">
+              <div class="row tarot-tags" style="justify-content:center">
                 <span v-for="(k, j) in c.keywords" :key="j" class="tag">{{ k }}</span>
               </div>
             </div>
@@ -178,10 +178,17 @@ html[data-color-theme="zhiming-light"] .tarot-back { --ma-line: #a88446; --ma-re
 .tarot-grid.single-grid { grid-template-columns:minmax(0,190px); justify-content:center; }
 .tarot-grid.multi-grid { grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); }
 .fx-card { cursor:pointer; }
-.fx-card-inner { min-height:172px; }
+/* 牌面固定高度 + 固定槽位：关键词一行或两行都不推挤徽标、牌名与图案，五张牌严格齐平 */
+.fx-card-inner { height:196px; }
 .tarot-back, .tarot-front {
-  min-height:186px; padding:18px 8px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  height:196px; min-height:196px; padding:12px 8px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
 }
+.tarot-front { justify-content:flex-start; }
+.tarot-front .fx-badge { flex:none; }
+.tarot-front > div:nth-child(2) { flex:none; height:46px; line-height:46px; font-size:36px; margin-top:6px; }
+.tarot-front > div:nth-child(3) { flex:none; margin-top:2px; }
+.tarot-front > div:nth-child(4) { flex:none; }
+.tarot-front .tarot-tags { flex:none; margin-top:auto; height:50px; row-gap:4px; align-content:center; align-items:flex-start; }
 .tarot-front .muted { color: #d8c39d; }
 .tarot-front .tag { background: rgba(207,165,91,.14); border-color: rgba(207,165,91,.35); color: #f3e3c4; }
 </style>

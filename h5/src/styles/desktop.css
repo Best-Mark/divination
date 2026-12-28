@@ -138,7 +138,9 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 .desktop-main .page-tarot .tarot-grid { gap: 18px; }
 .desktop-main .page-tarot .fx-card-inner,
 .desktop-main .page-tarot .tarot-back,
-.desktop-main .page-tarot .tarot-front { min-height: 220px; }
+.desktop-main .page-tarot .tarot-front { height: 240px; min-height: 240px; }
+.desktop-main .page-tarot .tarot-front > div:nth-child(2) { height: 56px; line-height: 56px; font-size: 44px; }
+.desktop-main .page-tarot .tarot-front .tarot-tags { height: 58px; row-gap: 4px; }
 .desktop-main .page-dream .fx-stagger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .desktop-main .page-dream .fx-stagger .card { margin-bottom: 0; }
 .desktop-main .page-dream .fx-stagger > .card:only-child { grid-column: 1 / -1; }
