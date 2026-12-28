@@ -202,6 +202,14 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
   content: ''; position: absolute; top: 0; left: 18px; right: 18px; height: 2px;
   border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--gold));
 }
+/* 透明桥接：盖住按钮与下拉之间的 12px 间隙，悬停移动不闪退 */
+.vision-subpanel::after {
+  content: ''; position: absolute; top: -14px; left: 0; right: 0; height: 14px; background: transparent;
+}
+.vision-group-btn:focus-visible,
+.vg-item:focus-visible,
+.top-link:focus-visible,
+.nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .vision-group:nth-last-child(-n+2) .vision-subpanel { left: auto; right: 0; }
 .vg-sub-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 10px; letter-spacing: 1px; }
 .vg-sub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

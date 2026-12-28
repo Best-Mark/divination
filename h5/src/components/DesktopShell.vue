@@ -11,11 +11,15 @@
           </span>
         </router-link>
         <nav class="vision-menu" aria-label="功能导航">
-          <div v-for="g in navGroups" :key="g.title" class="vision-group" :class="{ open: navGroupOpen === g.title, current: currentGroup === g.title }">
-            <button class="vision-group-btn" @click="toggleGroup(g.title)" :aria-expanded="navGroupOpen === g.title">
+          <div
+            v-for="g in navGroups" :key="g.title" class="vision-group"
+            :class="{ open: navGroupOpen === g.title, current: currentGroup === g.title }"
+            @mouseenter="openGroup(g.title)" @mouseleave="scheduleCloseGroup()"
+          >
+            <button class="vision-group-btn" @click="toggleGroup(g.title)" :aria-expanded="navGroupOpen === g.title" aria-haspopup="true">
               {{ g.title }} <span class="vg-caret">▾</span>
             </button>
-            <div v-if="navGroupOpen === g.title" class="vision-subpanel">
+            <div v-if="navGroupOpen === g.title" class="vision-subpanel" @mouseenter="cancelCloseGroup()" @mouseleave="scheduleCloseGroup()">
               <div class="vg-sub-title">{{ g.title }}</div>
               <div class="vg-sub-grid">
                 <router-link
@@ -37,7 +41,7 @@
         </div>
       </div>
     </header>
-    <div v-if="navGroupOpen" class="vision-nav-backdrop" @click="navGroupOpen = ''"></div>
+    <div v-if="navGroupOpen" class="vision-nav-backdrop" @mouseenter="closeGroup()" @click="closeGroup()"></div>
     <main class="vision-main desktop-main">
       <slot />
     </main>
@@ -100,7 +104,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import SiteFooter from './SiteFooter.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { visibleNavGroups, isActive, pageTitleOf } from '../config/nav.js';
@@ -117,10 +121,23 @@ const currentGroup = computed(() => {
   const g = navGroups.value.find(group => group.items.some(item => isActive(route.name, item)));
   return g ? g.title : '';
 });
-function toggleGroup(title) { navGroupOpen.value = navGroupOpen.value === title ? '' : title; }
-function onEsc(e) { if (e.key === 'Escape') navGroupOpen.value = ''; }
+// 悬停即展开；离开留 140ms 缓冲 + 隐形桥接覆盖按钮与面板间隙，避免鼠标滑落时闪烁
+let closeTimer = null;
+function cancelCloseGroup() { clearTimeout(closeTimer); closeTimer = null; }
+function openGroup(title) { cancelCloseGroup(); navGroupOpen.value = title; }
+function closeGroup() { cancelCloseGroup(); navGroupOpen.value = ''; }
+function scheduleCloseGroup() {
+  cancelCloseGroup();
+  closeTimer = setTimeout(() => { navGroupOpen.value = ''; }, 140);
+}
+function toggleGroup(title) {
+  cancelCloseGroup();
+  navGroupOpen.value = navGroupOpen.value === title ? '' : title;
+}
+function onEsc(e) { if (e.key === 'Escape') closeGroup(); }
+watch(() => route.path, closeGroup);
 onMounted(() => window.addEventListener('keydown', onEsc));
-onUnmounted(() => window.removeEventListener('keydown', onEsc));
+onUnmounted(() => { cancelCloseGroup(); window.removeEventListener('keydown', onEsc); });
 async function signOut() {
   await logout();
   if (route.meta?.requiresAdmin) router.replace('/login');
