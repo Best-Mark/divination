@@ -2,26 +2,30 @@
   <!-- 幻境布局：顶部导航 + 居中宽栏，与紫金幻境整体风格配套；经典布局保留左侧分栏 -->
   <div v-if="vision" class="vision-shell">
     <header class="vision-top">
-      <router-link to="/" class="brand" title="返回首页">
-        <span class="brand-seal">{{ site.siteSeal }}</span>
-        <span>{{ site.siteName }}</span>
-      </router-link>
-      <div class="vision-top-actions">
-        <span class="vision-note">{{ site.siteSubtitle }}</span>
-        <button class="top-link theme-entry" @click="appearanceOpen = true"><span class="theme-ico">✦</span>外观主题</button>
-        <router-link v-if="auth.user" to="/records" class="top-link">{{ auth.user.nickname }}<span v-if="auth.user.role === 'admin'" class="admin-mark">·管理员</span></router-link>
-        <router-link v-else to="/login" class="top-link">登录 / 注册</router-link>
-        <button v-if="auth.user" class="top-link" @click="signOut">退出</button>
-        <router-link to="/" class="top-link" title="返回首页">⌂ 首页</router-link>
+      <div class="vision-top-inner">
+        <router-link to="/" class="brand" title="返回首页">
+          <span class="brand-seal">{{ site.siteSeal }}</span>
+          <span>{{ site.siteName }}</span>
+        </router-link>
+        <div class="vision-top-actions">
+          <span class="vision-note">{{ site.siteSubtitle }}</span>
+          <button class="top-link theme-entry" @click="appearanceOpen = true"><span class="theme-ico">✦</span>外观主题</button>
+          <router-link v-if="auth.user" to="/records" class="top-link">{{ auth.user.nickname }}<span v-if="auth.user.role === 'admin'" class="admin-mark">·管理员</span></router-link>
+          <router-link v-else to="/login" class="top-link">登录 / 注册</router-link>
+          <button v-if="auth.user" class="top-link" @click="signOut">退出</button>
+          <router-link to="/" class="top-link" title="返回首页">⌂ 首页</router-link>
+        </div>
       </div>
     </header>
     <nav class="vision-nav" aria-label="功能导航">
-      <router-link
-        v-for="item in flatNav" :key="item.path" :to="item.path"
-        class="vision-nav-item" :class="{ active: isActive(route.name, item) }"
-      >
-        <span class="nav-ico">{{ item.icon }}</span>{{ item.name }}
-      </router-link>
+      <div class="vision-nav-inner">
+        <router-link
+          v-for="item in flatNav" :key="item.path" :to="item.path"
+          class="vision-nav-item" :class="{ active: isActive(route.name, item) }"
+        >
+          <span class="nav-ico">{{ item.icon }}</span>{{ item.name }}
+        </router-link>
+      </div>
     </nav>
     <main class="vision-main desktop-main">
       <slot />
