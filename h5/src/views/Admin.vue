@@ -168,6 +168,8 @@
         <div class="muted">登录开关：{{ wxStatus.enabled ? '已开启' : '未开启' }} · 参数就绪：{{ wxStatus.ready ? '是' : '否' }}</div>
         <div class="muted">AppID：{{ wxStatus.appId || '未配置' }} · AppSecret：{{ wxStatus.appSecretSet ? '已配置（指纹 ' + wxStatus.appSecretFingerprint + '）' : '未配置' }}</div>
         <div class="muted">回调路径：{{ wxStatus.callbackPath }} · 授权作用域：{{ wxStatus.scope }} · 微信内自动登录：{{ wxStatus.autoLoginEnabled ? '已开启' : '未开启' }} · 浏览器扫码登录：{{ wxStatus.qrLoginEnabled ? '已开启' : '未开启' }}</div>
+        <div class="muted" style="margin-top:6px">分享卡片签名：{{ wxShareSign.enabled ? '已就绪（微信内按标题/描述/封面定制）' : '未就绪' }}<span v-if="wxShareSign.reason"> · {{ wxShareSign.reason }}</span></div>
+        <div class="tip">微信分享卡片由公众号 JS-SDK 定制，不读取网页 OG 标签；需在微信公众平台把当前域名加入「JS 接口安全域名」，否则微信里分享只会显示一条裸网址。签名按当前页面地址实时生成，失败时自动回落默认分享。</div>
       </div>
     </template>
     <!-- 本地快捷登录 -->
@@ -375,7 +377,7 @@ const versionInfo = ref({ version: '1.0.0', history: [], updateSourceUrl: '', mo
 const deploySync = reactive({ enabled: true, intervalMinutes: 1 });
 const updateCheck = ref({}), updateState = ref({ status: 'idle', percent: 0, message: '' });
 const checkingUpd = ref(false), updating = ref(false), savingUpd = ref(false), provisioning = ref(false);
-const wxStatus = ref({}), savingWx = ref(false);
+const wxStatus = ref({}), wxShareSign = ref({}), savingWx = ref(false);
 const wxForm = reactive({ wxLoginEnabled: false, wxAppId: '', wxAppSecret: '', wxCallbackPath: '/api/auth/wechat/callback', wxScope: 'snsapi_userinfo', wxAutoLogin: false, wxQrLogin: true });
 const loginStatus = ref({});
 const savingLogin = ref(false);
@@ -481,6 +483,8 @@ async function loadWxConfig() {
     wxAutoLogin: !!wxStatus.value.autoLoginEnabled,
     wxQrLogin: wxStatus.value.qrLoginEnabled !== false,
   });
+  try { wxShareSign.value = await apiGet('/api/meta/wx-share-sign?path=/'); }
+  catch { wxShareSign.value = { enabled: false, reason: '签名接口暂不可用' }; }
 }
 async function saveWxConfig() {
   if (savingWx.value) return;

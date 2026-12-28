@@ -51,11 +51,14 @@ function applyShareData(info) {
   const msg = { title: info.title, desc: info.description, link: info.link, imgUrl: info.image };
   const line = { title: info.title, link: info.link, imgUrl: info.image };
   try {
-    if (wx.updateAppMessageShareData) wx.updateAppMessageShareData(msg);
-    if (wx.updateTimelineShareData) wx.updateTimelineShareData(line);
-    // 老版本微信兜底
-    if (wx.onMenuShareAppMessage) wx.onMenuShareAppMessage(msg);
-    if (wx.onMenuShareTimeline) wx.onMenuShareTimeline(line);
+    if (wx.updateAppMessageShareData && wx.updateTimelineShareData) {
+      wx.updateAppMessageShareData(msg);
+      wx.updateTimelineShareData(line);
+    } else {
+      // 老版本微信兜底：避免新旧接口同时调用导致卡片配置被旧接口覆盖
+      if (wx.onMenuShareAppMessage) wx.onMenuShareAppMessage(msg);
+      if (wx.onMenuShareTimeline) wx.onMenuShareTimeline(line);
+    }
   } catch (e) {
     if (!failedOnce) {
       failedOnce = true;

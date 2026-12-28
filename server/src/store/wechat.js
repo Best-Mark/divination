@@ -204,7 +204,10 @@ async function jsapiTicket(token) {
 /** 生成微信 JS-SDK 分享签名：签名 URL 按当前请求域名动态推导，绝不写死 */
 export async function jsapiSignature(req, path) {
   const cfg = db.getRawConfig();
-  if (!cfg.wxLoginEnabled) return { enabled: false, reason: '微信公众号登录未开启' };
+  // 分享卡片 JS-SDK 与登录开关解耦：只要公众号参数齐全即可定制分享卡片
+  if (!cfg.wxAppId || !db.getSecret('wxAppSecret')) {
+    return { enabled: false, reason: '微信公众号 AppID 或 AppSecret 未配置' };
+  }
   const raw = String(path || '/');
   const safePath = raw.startsWith('/') && !raw.startsWith('//') ? raw.slice(0, 300) : '/';
   const url = requestOrigin(req) + safePath;

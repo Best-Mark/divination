@@ -125,7 +125,8 @@ test('微信分享签名接口：匿名放行、未配置回落、按当前域�
   assert.equal(off.status, 200);
   assert.equal(off.body.data.enabled, false);
 
-  db.updateConfig({ wxLoginEnabled: true, wxAppId: 'wx_test_appid', wxAppSecret: 'test_secret_value' });
+  // 分享卡片签名与微信登录开关解耦：关闭登录也能定制分享卡片
+  db.updateConfig({ wxLoginEnabled: false, wxAppId: 'wx_test_appid', wxAppSecret: 'test_secret_value' });
   const originalFetch = globalThis.fetch;
   let hits = 0;
   globalThis.fetch = async (url) => {
