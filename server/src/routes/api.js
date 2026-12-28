@@ -17,7 +17,7 @@ import { interpretFace, interpretPalm, interpretFingerprint, interpretBlood } fr
 import { dreamCatalog, interpretDream, readTarot, castLiuren, drawLot, lotCatalog, mindCatalog, mindRevealNumber, mindRevealCast } from '../engine/fun.js';
 import { matchShengxiao, matchBazi } from '../engine/compat.js';
 import { annualDraw, annualCatalog } from '../engine/annualLot.js';
-import { score64, catalog64, questionsOf, compare64, ieQuestions, ieCatalog, scoreIE } from '../engine/personality64.js';
+import { score64, catalog64, questionsOf, compare64, ieQuestions, ieCatalog, scoreIE, reliabilityReport } from '../engine/personality64.js';
 import { PROFILES, PROFILE_BY_CODE } from '../data/personality64.js';
 import { TAROT_SPREADS } from '../data/tarot.js';
 import { methodCatalog, findMethod } from '../engine/methodPlain.js';
@@ -593,6 +593,9 @@ export async function handleApi(req, res, url) {
   }
   if (pathname === '/api/personality64/catalog' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => catalog64()) } };
+  }
+  if (pathname === '/api/personality64/method' && method === 'GET') {
+    return { status: 200, body: { ok: true, data: serve(client, () => reliabilityReport()) } };
   }
   if (pathname === '/api/ie/catalog' && method === 'GET') {
     return { status: 200, body: { ok: true, data: serve(client, () => ieCatalog()) } };

@@ -27,7 +27,8 @@
         </button>
       </div>
       <button class="btn primary p64-cta" :disabled="busy" @click="start">开始照见本心 ›</button>
-      <div class="p64-note">{{ mode === 'full' ? '约 8 分钟 · 36 道情境题' : '约 3 分钟 · 18 道情境题' }} · 全题作答，不必填写姓名</div>
+      <div class="p64-note">{{ mode === 'full' ? '约 8 分钟 · 48 道情境题' : '约 4 分钟 · 24 道情境题' }} · 全题作答，不必填写姓名</div>
+      <PersonalityQuality compact />
     </section>
 
     <!-- 六维说明：与题目及结果同源 -->
@@ -121,6 +122,7 @@
         </div>
       </section>
 
+      <PersonalityQuality :quality="data.quality" :reliability="data.reliability" />
       <ShareResultBar module="personality64" :result="data" />
       <div class="p64-foot">
         <button class="btn ghost" @click="start">再测一次</button>
@@ -167,6 +169,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { apiGet, apiPost } from '../utils/api.js';
 import ShareResultBar from '../components/ShareResultBar.vue';
 import IeQuick from '../components/IeQuick.vue';
+import PersonalityQuality from '../components/PersonalityQuality.vue';
 
 const route = useRoute();
 const router = useRouter();

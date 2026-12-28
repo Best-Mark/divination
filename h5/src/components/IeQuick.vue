@@ -2,7 +2,7 @@
   <div class="page ie-quick">
     <!-- 青玉入门幕 -->
     <section v-if="stage === 'hero'" class="ie-hero">
-      <div class="ie-eyebrow">社交电量 · 十题快测</div>
+      <div class="ie-eyebrow">社交电量 · 十六题快测</div>
       <h1 class="ie-title">你是 I 人，还是 E 人？</h1>
       <p class="ie-sub">不止一个字母，看清你的回血方式与社交续航</p>
       <svg class="ie-battery" viewBox="0 0 220 84" aria-hidden="true">
@@ -14,7 +14,8 @@
         <text x="140" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">E</text>
       </svg>
       <button class="btn primary ie-cta" :disabled="busy" @click="start">开始测我的电量 ›</button>
-      <div class="ie-note">约 1 分钟 · 10 道情境题 · 不必填写姓名</div>
+      <div class="ie-note">约 2 分钟 · 16 道情境题 · 不必填写姓名</div>
+      <PersonalityQuality compact />
     </section>
 
     <!-- 逐题作答 -->
@@ -43,7 +44,7 @@
     <section v-else-if="stage === 'reveal'" class="card ie-reveal">
       <div class="ie-ring fx-spin" aria-hidden="true"></div>
       <div class="ie-reveal-hd">正在读表…</div>
-      <div class="ie-reveal-sub">把十次选择合成一格电量</div>
+      <div class="ie-reveal-sub">把十六次选择合成一格电量</div>
     </section>
 
     <!-- 结果 -->
@@ -75,6 +76,7 @@
         <div class="ie-block"><b>小叮嘱</b><div>{{ data.tip }}</div></div>
       </section>
 
+      <PersonalityQuality :quality="data.quality" :reliability="data.reliability" />
       <button class="btn ghost ie-more" @click="$emit('advanced')">再进一步 · 六维六十四型 ›</button>
       <ShareResultBar module="ie" :result="data" />
       <div class="ie-foot">
@@ -89,6 +91,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { apiGet, apiPost } from '../utils/api.js';
 import ShareResultBar from '../components/ShareResultBar.vue';
+import PersonalityQuality from '../components/PersonalityQuality.vue';
 
 defineEmits(['advanced']);
 

@@ -43,55 +43,68 @@ export const OPTIONS = [
   { v: 2, label: '很像' },
 ];
 
-// 每题 key 为「选『很像』时倾向的字母」；mode: quick=速测 18 题，full=精测 36 题（含全部速测）
+// 题项规范：单句单维、无双重问句、无「不…而…」双向措辞；每维左右各 4 题平衡
+// key 为「选『很像』时倾向的字母」；mode: quick=速测 24 题（每维 2+2），full=精测 48 题（每维 4+4）
 export const QUESTIONS = [
   // EI 能量方向
-  { id: 1, dim: 'EI', key: 'E', mode: 'quick', text: '连日与人往来之后，我反而更觉精神饱满，而非急着躲开人群。' },
-  { id: 2, dim: 'EI', key: 'I', mode: 'quick', text: '一段无人打扰的独处，常比热闹的聚会更能让我把心绪理顺。' },
-  { id: 3, dim: 'EI', key: 'E', mode: 'quick', text: '遇到新问题时，我更愿意边说边想，借对话把念头摊开。' },
-  { id: 4, dim: 'EI', key: 'I', mode: 'full', text: '重要的话题，我通常要先在心里过几遍，才愿意开口。' },
-  { id: 5, dim: 'EI', key: 'E', mode: 'full', text: '换到陌生场合，我往往很快就能和在座的人搭上话。' },
-  { id: 6, dim: 'EI', key: 'I', mode: 'full', text: '接连几场应酬之后，我需要安静一段时间才能重新回到状态。' },
+  { id: 1, dim: 'EI', key: 'E', mode: 'quick', text: '参加聚会时，我常主动找人开启一段新对话。' },
+  { id: 2, dim: 'EI', key: 'I', mode: 'quick', text: '连续社交后，我会找一段独处时间恢复精神。' },
+  { id: 3, dim: 'EI', key: 'E', mode: 'quick', text: '讨论问题时，我习惯边说边把思路理清楚。' },
+  { id: 4, dim: 'EI', key: 'I', mode: 'quick', text: '重要决定前，我更喜欢先独自安静想一想。' },
+  { id: 5, dim: 'EI', key: 'E', mode: 'full', text: '在多人场合，我容易成为带动话题的人。' },
+  { id: 6, dim: 'EI', key: 'I', mode: 'full', text: '与一大群人相处后，我常觉得需要安静一会儿。' },
+  { id: 7, dim: 'EI', key: 'E', mode: 'full', text: '到陌生环境，我愿意先向在座的人自我介绍。' },
+  { id: 8, dim: 'EI', key: 'I', mode: 'full', text: '比起同时和许多人闲聊，我更常与一两人深谈。' },
 
   // SN 取象方式
-  { id: 7, dim: 'SN', key: 'S', mode: 'quick', text: '我更信亲眼所见、亲手验过的具体事实，不爱凭空推演。' },
-  { id: 8, dim: 'SN', key: 'N', mode: 'quick', text: '听人说话时，我常会不自觉地去想他没说出口的那一层意思。' },
-  { id: 9, dim: 'SN', key: 'S', mode: 'quick', text: '做一件事，我更在意步骤是否扎实、细节是否落得到位。' },
-  { id: 10, dim: 'SN', key: 'N', mode: 'full', text: '比起重复熟悉的老路，我更被尚未尝试的可能性吸引。' },
-  { id: 11, dim: 'SN', key: 'S', mode: 'full', text: '我容易记住实际的场景、数目与顺序，而不是抽象的印象。' },
-  { id: 12, dim: 'SN', key: 'N', mode: 'full', text: '看一件事，我往往先想到它往后会牵出怎样的连锁变化。' },
+  { id: 9, dim: 'SN', key: 'S', mode: 'quick', text: '动手做事时，我会先确认具体步骤与可用材料。' },
+  { id: 10, dim: 'SN', key: 'N', mode: 'quick', text: '听人介绍新项目时，我会先想它未来的可能走向。' },
+  { id: 11, dim: 'SN', key: 'S', mode: 'quick', text: '我更信任亲自验证过的事实与数据。' },
+  { id: 12, dim: 'SN', key: 'N', mode: 'quick', text: '我常在不相关的事之间看出隐含的关联。' },
+  { id: 13, dim: 'SN', key: 'S', mode: 'full', text: '整理信息时，我偏好清楚的分类与明确的顺序。' },
+  { id: 14, dim: 'SN', key: 'N', mode: 'full', text: '我容易对尚未成形的新构想产生兴趣。' },
+  { id: 15, dim: 'SN', key: 'S', mode: 'full', text: '我更关注眼下可操作、可检查的细节。' },
+  { id: 16, dim: 'SN', key: 'N', mode: 'full', text: '读一段文字时，我常留意字里行间的言外之意。' },
 
   // TF 决断依据
-  { id: 13, dim: 'TF', key: 'T', mode: 'quick', text: '评判一份方案时，我先看它是否合乎逻辑与客观尺度。' },
-  { id: 14, dim: 'TF', key: 'F', mode: 'quick', text: '若决定会伤及某人的体面或感受，我很难只按效率拍板。' },
-  { id: 15, dim: 'TF', key: 'T', mode: 'quick', text: '意见相左时，我更愿意把是非摆到台面上讲清楚。' },
-  { id: 16, dim: 'TF', key: 'F', mode: 'full', text: '我常以「这件事对彼此意味着什么」来衡量值不值得。' },
-  { id: 17, dim: 'TF', key: 'T', mode: 'full', text: '被夸奖时，我更在意自己是否真的做对了，而非话好不好听。' },
-  { id: 18, dim: 'TF', key: 'F', mode: 'full', text: '团队气氛不和，会比进度落后更让我难以安心。' },
+  { id: 17, dim: 'TF', key: 'T', mode: 'quick', text: '评估方案时，我先看逻辑是否自洽、依据是否充分。' },
+  { id: 18, dim: 'TF', key: 'F', mode: 'quick', text: '做决定前，我会考虑它会怎样影响身边人的感受。' },
+  { id: 19, dim: 'TF', key: 'T', mode: 'quick', text: '意见分歧时，我习惯把事实与标准摆明再讨论。' },
+  { id: 20, dim: 'TF', key: 'F', mode: 'quick', text: '我常以这件事是否符合自己珍视的价值来定取舍。' },
+  { id: 21, dim: 'TF', key: 'T', mode: 'full', text: '收到反馈时，我更关注其中指出的客观问题。' },
+  { id: 22, dim: 'TF', key: 'F', mode: 'full', text: '团队气氛紧绷时，我会先想办法缓和情绪。' },
+  { id: 23, dim: 'TF', key: 'T', mode: 'full', text: '我倾向用同一套尺度衡量相似的情形。' },
+  { id: 24, dim: 'TF', key: 'F', mode: 'full', text: '别人遇到难处，我常先体贴他的处境再谈办法。' },
 
   // JP 处世节奏
-  { id: 19, dim: 'JP', key: 'J', mode: 'quick', text: '出门远行或办要事，我习惯先把安排定下来才踏实。' },
-  { id: 20, dim: 'JP', key: 'P', mode: 'quick', text: '计划留得越松，我越能在临场时生出更好的应对。' },
-  { id: 21, dim: 'JP', key: 'J', mode: 'quick', text: '事情有了结论，我便会收束心思，不太愿意反复翻案。' },
-  { id: 22, dim: 'JP', key: 'P', mode: 'full', text: '手头同时开着几件事，对我而言并不算负担，反倒更有兴致。' },
-  { id: 23, dim: 'JP', key: 'J', mode: 'full', text: '看到日程表上留着空白，我总会下意识想把它填满。' },
-  { id: 24, dim: 'JP', key: 'P', mode: 'full', text: '临时起意的邀约或转向，常比按部就班更合我心意。' },
+  { id: 25, dim: 'JP', key: 'J', mode: 'quick', text: '出远门前，我会把行程与时间安排妥当。' },
+  { id: 26, dim: 'JP', key: 'P', mode: 'quick', text: '行程留有余地时，我更能随兴调整安排。' },
+  { id: 27, dim: 'JP', key: 'J', mode: 'quick', text: '任务确定后，我习惯列出明确的完成节点。' },
+  { id: 28, dim: 'JP', key: 'P', mode: 'quick', text: '临时出现的新邀约，常让我觉得比原计划更有意思。' },
+  { id: 29, dim: 'JP', key: 'J', mode: 'full', text: '事情有了结论，我便愿意按定好的方案执行。' },
+  { id: 30, dim: 'JP', key: 'P', mode: 'full', text: '同时处理几件不同事，能让我保持兴致。' },
+  { id: 31, dim: 'JP', key: 'J', mode: 'full', text: '我偏好提前把该做的准备做完，心里才踏实。' },
+  { id: 32, dim: 'JP', key: 'P', mode: 'full', text: '我常临时起意改变安排，并享受这种灵活。' },
 
-  // AO 自处姿态
-  { id: 25, dim: 'AO', key: 'A', mode: 'quick', text: '风声再杂，我也能守住自己的判断，不轻易被旁人带偏。' },
-  { id: 26, dim: 'AO', key: 'O', mode: 'quick', text: '越是关键的抉择，我越会多留一分余地，怕有没看顾到的变数。' },
-  { id: 27, dim: 'AO', key: 'A', mode: 'quick', text: '事后回望，我较少长久反刍「当初若换个做法会怎样」。' },
-  { id: 28, dim: 'AO', key: 'O', mode: 'full', text: '别人一句未尽的提醒，也会让我重新检视自己的决定。' },
-  { id: 29, dim: 'AO', key: 'A', mode: 'full', text: '压力压下来时，我反而容易定住心神，先把最要紧的一件做了。' },
-  { id: 30, dim: 'AO', key: 'O', mode: 'full', text: '我常提前想好退路，才敢真正踏出那一步。' },
+  // AO 自处姿态（扩展观察维度）
+  { id: 33, dim: 'AO', key: 'A', mode: 'quick', text: '面对突发变化，我能较快稳住心神、定下应对。' },
+  { id: 34, dim: 'AO', key: 'O', mode: 'quick', text: '重要抉择前，我会反复核对可能遗漏的风险。' },
+  { id: 35, dim: 'AO', key: 'A', mode: 'quick', text: '决定之后，我很少长时间反复回想是否选错。' },
+  { id: 36, dim: 'AO', key: 'O', mode: 'quick', text: '旁人提出不同意见时，我会重新审视自己的判断。' },
+  { id: 37, dim: 'AO', key: 'A', mode: 'full', text: '压力集中时，我仍能按轻重缓急推进手头的事。' },
+  { id: 38, dim: 'AO', key: 'O', mode: 'full', text: '我习惯先想好退路，再迈出关键一步。' },
+  { id: 39, dim: 'AO', key: 'A', mode: 'full', text: '我对自己作出的选择通常比较笃定。' },
+  { id: 40, dim: 'AO', key: 'O', mode: 'full', text: '环境变动越大，我越需要多收集信息才安心。' },
 
-  // CH 情志表达
-  { id: 31, dim: 'CH', key: 'C', mode: 'quick', text: '心里起了波澜，我多半先自己消化，不急着让人看出。' },
-  { id: 32, dim: 'CH', key: 'H', mode: 'quick', text: '遇到真心认同的事，我会忍不住把那股兴奋说出来、带动旁人。' },
-  { id: 33, dim: 'CH', key: 'C', mode: 'quick', text: '哪怕场面热闹，我也常保留一点旁观者的清醒与距离。' },
-  { id: 34, dim: 'CH', key: 'H', mode: 'full', text: '欢喜或不满都写得比较明白，不大习惯把情绪严严收住。' },
-  { id: 35, dim: 'CH', key: 'C', mode: 'full', text: '我更喜欢平稳和缓的相处，太浓烈的情绪会让我有些疲于应对。' },
-  { id: 36, dim: 'CH', key: 'H', mode: 'full', text: '投入热爱的事时，我愿意把热情点燃到旁人也看得见。' },
+  // CH 情志表达（扩展观察维度）
+  { id: 41, dim: 'CH', key: 'C', mode: 'quick', text: '情绪起伏时，我习惯先自己平复，再与人交谈。' },
+  { id: 42, dim: 'CH', key: 'H', mode: 'quick', text: '认同某件事时，我会自然地把它讲给身边人听。' },
+  { id: 43, dim: 'CH', key: 'C', mode: 'quick', text: '热闹场合里，我常保持一点安静的旁观。' },
+  { id: 44, dim: 'CH', key: 'H', mode: 'quick', text: '投入热爱的事时，我的兴奋很容易被旁人察觉。' },
+  { id: 45, dim: 'CH', key: 'C', mode: 'full', text: '我偏好平缓稳定的相处节奏。' },
+  { id: 46, dim: 'CH', key: 'H', mode: 'full', text: '喜怒哀乐，我通常表现得比较分明。' },
+  { id: 47, dim: 'CH', key: 'C', mode: 'full', text: '遇到争执，我倾向先让语气和场面缓和下来。' },
+  { id: 48, dim: 'CH', key: 'H', mode: 'full', text: '有机会分享好消息时，我会带着饱满的热忱告诉别人。' },
 ];
 
 // 16 基础型：荣格八维认知功能栈为公共心理学知识，文案为原创白话
@@ -365,23 +378,30 @@ export const IE_AXES = [
   { key: 'stamina', name: '社交续航', hint: '连续往来之后还能撑多久' },
 ];
 
+// 单句单维、四个子轴各 2 题 E + 2 题 I，消除双向措辞与极性偏差
 export const IE_QUESTIONS = [
-  { id: 101, axis: 'spark', key: 'E', text: '走进一间全是陌生人的房间，我能比较自然地先找人搭话。' },
-  { id: 102, axis: 'spark', key: 'I', text: '陌生场合里，我更愿意先找个角落坐定，等人来和我说话。' },
-  { id: 103, axis: 'circle', key: 'E', text: '一圈人热热闹闹聊起来时，我常常越说越有精神。' },
-  { id: 104, axis: 'circle', key: 'I', text: '人一多、声音一杂，我反而容易想退到边上安静听。' },
-  { id: 105, axis: 'recharge', key: 'I', text: '忙完一整天，最让我舒服的犒赏是关上门独自待着。' },
-  { id: 106, axis: 'recharge', key: 'E', text: '忙完一整天，我更想约人吃顿饭或找点热闹把劲儿续上。' },
-  { id: 107, axis: 'stamina', key: 'E', text: '连着几场聚会下来，我通常还能保持兴致，不太急着撤。' },
-  { id: 108, axis: 'stamina', key: 'I', text: '社交超过一两个小时，我就开始明显觉得电量见底。' },
-  { id: 109, axis: 'spark', key: 'E', text: '群里冷场的时候，我常忍不住先抛个话题把气氛带起来。' },
-  { id: 110, axis: 'circle', key: 'I', text: '比起在一大桌人面前发言，我更喜欢和一两个人深聊。' },
+  { id: 101, axis: 'spark', key: 'E', text: '走进全是陌生人的场合，我能主动向人打招呼。' },
+  { id: 102, axis: 'spark', key: 'I', text: '在陌生场合，我通常等别人先开口再搭话。' },
+  { id: 103, axis: 'circle', key: 'E', text: '一圈人聊得热闹时，我常越说越起劲。' },
+  { id: 104, axis: 'circle', key: 'I', text: '人多的场面里，我更愿意安静听大家说。' },
+  { id: 105, axis: 'recharge', key: 'I', text: '独处静养之后，我会明显觉得精神恢复。' },
+  { id: 106, axis: 'recharge', key: 'E', text: '与人相聚之后，我常觉得精神更足。' },
+  { id: 107, axis: 'stamina', key: 'E', text: '连着参加几场聚会，我仍能保持交谈的兴致。' },
+  { id: 108, axis: 'stamina', key: 'I', text: '社交一两个小时后，我就盼望回到安静环境。' },
+  { id: 109, axis: 'spark', key: 'E', text: '群里冷场时，我愿意先抛个话题暖场。' },
+  { id: 110, axis: 'spark', key: 'I', text: '需要主动发言的陌生场合，我会先犹豫一下。' },
+  { id: 111, axis: 'circle', key: 'E', text: '在多人活动中，我乐于担任张罗或带节奏的角色。' },
+  { id: 112, axis: 'circle', key: 'I', text: '一大桌人同时交谈，会让我觉得有点招架不住。' },
+  { id: 113, axis: 'recharge', key: 'I', text: '一段不被打扰的独处，是我恢复心力的主要方式。' },
+  { id: 114, axis: 'recharge', key: 'E', text: '心情低落时，我更想找人聊聊把状态带起来。' },
+  { id: 115, axis: 'stamina', key: 'E', text: '忙碌一天后，我还有余力约人吃顿饭或续一场局。' },
+  { id: 116, axis: 'stamina', key: 'I', text: '密集社交之后，我需要较长时间才重新有兴致见人。' },
 ];
 
-// 按 E 倾向百分比落档：两极各两档，中间给「社交开关型」
+// 按常模参照百分位落档（压缩映射后满分为 87、最低 13）：两极各两档，中间给「社交开关型」
 export const IE_LABELS = [
   {
-    min: 78, code: 'E+', letter: 'E', name: '全场燃点型 E 人', tag: '人气发光体',
+    min: 70, code: 'E+', letter: 'E', name: '全场燃点型 E 人', tag: '人气发光体',
     catchphrase: '人一到齐，场子就热了',
     summary: '你从人群与互动里直接取电，破冰、接话、带气氛都来得自然；热闹不是消耗，反倒像充电。',
     tip: '记得偶尔给旁人留一句插话的空档，也给自己留一段不用一直发光的松弛。',
@@ -389,7 +409,7 @@ export const IE_LABELS = [
     keywords: ['自带气氛', '主动破冰', '续航够长', '越聊越亮'],
   },
   {
-    min: 58, code: 'E', letter: 'E', name: '悦群有度型 E 人', tag: '合群不喧哗',
+    min: 56, code: 'E', letter: 'E', name: '悦群有度型 E 人', tag: '合群不喧哗',
     catchphrase: '愿意热闹，也懂得收放',
     summary: '你乐在与人往来，能顺畅地开启话题、接住场面，但不必时时刻刻站在中央；热闹与分寸都在手。',
     tip: '不必为了「像个 E 人」硬撑场子，按自己的电量舒服地进退就好。',
@@ -397,7 +417,7 @@ export const IE_LABELS = [
     keywords: ['自在往来', '接得住话', '有度有界', '亲和'],
   },
   {
-    min: 42, code: 'X', letter: 'X', name: '社交开关型 · 可 I 可 E', tag: '随境切换',
+    min: 44, code: 'X', letter: 'X', name: '社交开关型 · 可 I 可 E', tag: '随境切换',
     catchphrase: '该热闹时热闹，该静时静',
     summary: '你的能量并不死守一头：熟了、投缘了可以很放得开，累了、生疏时又很乐意退回自己的小世界。',
     tip: '别被一个字母框住，把「今天想开出哪一档」当成自己的自由。',
@@ -405,7 +425,7 @@ export const IE_LABELS = [
     keywords: ['可 I 可 E', '看心情切换', '不设限', '松弛'],
   },
   {
-    min: 22, code: 'I', letter: 'I', name: '静水有度型 I 人', tag: '安静有光',
+    min: 30, code: 'I', letter: 'I', name: '静水有度型 I 人', tag: '安静有光',
     catchphrase: '不抢话，却句句有分量',
     summary: '你更习惯先观察、再开口，偏爱真切的深聊与稳定的小圈子；独处不是回避，而是让心神回稳的方式。',
     tip: '想拒绝局就坦然拒绝，不必把「安静」解释成不合群。',
@@ -421,3 +441,23 @@ export const IE_LABELS = [
     keywords: ['独处回血', '低噪偏好', '深度投入', '守静'],
   },
 ];
+
+// 方法与依据：结果页与「方法与依据」弹层共用，如实说明理论来源与局限
+export const METHOD_NOTE = {
+  title: '方法与依据',
+  basis: [
+    'Ⅰ / E 与四项社交指数：参照荣格《心理类型》(1921) 的内外倾态度，以及大五人格（Big Five）外向性维度的社交性、活力与正向情绪三个侧面命题。',
+    '六维六十四型：前四轴取自荣格心理类型与迈尔斯-布里格斯四轴（E/I、S/N、T/F、J/P）；认知功能次序为公共心理学知识。',
+    'A/O（笃定/审慎）与 C/H（澄静/热忱）：为本测试增设的扩展观察维度，用于细描面对压力与表达情绪的方式，非 MBTI 官方轴，解释力应谨慎看待。',
+  ],
+  scoring: [
+    '题项均为单句单维的自陈式陈述，每个维度左右极性等量配置，以抵消默认作答偏差。',
+    '得分采用常模参照压缩映射（双曲正切曲线），把极端作答收束在 13%–87% 之间，避免把「全选很像」误读为绝对类型。',
+    '系统同时检查同维反向题的矛盾率与直线作答，作答一致性偏低时会提示重测，而非强行给出确定结论。',
+  ],
+  boundary: [
+    '本测试用于自我觉察与趣味交流，不构成心理诊断、医学评估或职业决策依据。',
+    '自陈结果会受当下心境、具体情境与自我认知影响；倾向居中或稳定度偏低时，不宜据单个字母给自己贴标签。',
+    '内部一致性（Cronbach α）与题总相关为设计期校准样本的自检指标，非真实人群常模；题项与计分随版本迭代公开可查。',
+  ],
+};
