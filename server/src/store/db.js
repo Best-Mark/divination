@@ -102,14 +102,23 @@ const FILE_DEFAULTS = {
 };
 const healLogs = [];
 const MAX_HEAL_LOG = 50;
+const MAX_SAME_LOG_PER_MIN = 3;
+let healingDepth = 0;
+
+/** 自愈进行中标记：供更新/部署模块判断，避免自愈触发更新再反过来触发自愈形成循环 */
+export function isSelfHealing() { return healingDepth > 0; }
 
 /** 记录一次服务端自愈或异常事件（限频保护，绝不抛错） */
 export function logSelfHeal({ kind = 'storage', file = '', action = '', message = '' } = {}) {
   try {
+    const now = Date.now();
     const last = healLogs[healLogs.length - 1];
     const sig = `${kind}|${file}|${action}|${message}`;
-    if (last && last.sig === sig && Date.now() - last.ts < 3000) return;
-    healLogs.push({ at: new Date().toISOString(), kind, file, action, message, sig, ts: Date.now() });
+    if (last && last.sig === sig && now - last.ts < 3000) return;
+    // 同一事件 1 分钟内最多留痕 3 次，防止失败重试刷爆日志与自愈循环
+    const same = healLogs.filter(x => x.sig === sig && now - x.ts < 60000);
+    if (same.length >= MAX_SAME_LOG_PER_MIN) return;
+    healLogs.push({ at: new Date(now).toISOString(), kind, file, action, message, sig, ts: now });
     if (healLogs.length > MAX_HEAL_LOG) healLogs.splice(0, healLogs.length - MAX_HEAL_LOG);
   } catch {}
 }
@@ -289,8 +298,21 @@ function readJson(name, fallback, silent = false) {
     if (!data || typeof data !== 'object') throw new Error('根节点非对象');
     const { value, changed } = normalizeJson(name, data);
     if (changed) {
-      writeJson(name, value);
-      if (!silent) logSelfHeal({ kind: 'storage', file: name, action: '结构自愈并回写修复' });
+      healingDepth++;
+      try {
+        writeJson(name, value);
+        // 回写后校验一次：若归一化规则非幂等导致仍不一致，立即停止重试，防止「写→读→修」死循环
+        let stable = true;
+        try {
+          const after = JSON.parse(fs.readFileSync(file, 'utf8'));
+          stable = !normalizeJson(name, after).changed;
+        } catch {}
+        if (!stable) {
+          logSelfHeal({ kind: 'storage', file: name, action: '自愈回写后仍不一致，已停止重试防止循环', message: '请检查归一化规则' });
+        } else if (!silent) {
+          logSelfHeal({ kind: 'storage', file: name, action: '结构自愈并回写修复' });
+        }
+      } finally { healingDepth--; }
     }
     return value;
   } catch (e) {
@@ -324,14 +346,18 @@ function writeJson(name, data) {
   }
 }
 
-/** 启动即幂等自检修复：逐个校验运行态文件 */
+/** 启动即幂等自检修复：逐个校验运行态文件（重入保护，杜绝自愈触发自愈） */
 export function selfHeal() {
-  const before = healLogs.length;
-  for (const name of Object.keys(FILE_DEFAULTS)) readJson(name, FILE_DEFAULTS[name]());
-  const repaired = healLogs.slice(before)
-    .filter(x => x.kind !== 'init')
-    .map(({ at, file, action, message }) => ({ at, file, action, message }));
-  return { ok: true, repaired, status: selfHealStatus() };
+  if (healingDepth > 0) return { ok: true, repaired: [], status: selfHealStatus(), skipped: true };
+  healingDepth++;
+  try {
+    const before = healLogs.length;
+    for (const name of Object.keys(FILE_DEFAULTS)) readJson(name, FILE_DEFAULTS[name]());
+    const repaired = healLogs.slice(before)
+      .filter(x => x.kind !== 'init')
+      .map(({ at, file, action, message }) => ({ at, file, action, message }));
+    return { ok: true, repaired, status: selfHealStatus() };
+  } finally { healingDepth--; }
 }
 
 export function selfHealStatus() {

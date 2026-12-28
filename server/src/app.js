@@ -65,6 +65,12 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// 全自动运行态自愈：启动即修复 + 每次读盘校验 + 每 10 分钟后台巡检，无需人工触发
+const healTimer = setInterval(() => {
+  try { db.selfHeal(); } catch (e) { db.logSelfHeal({ kind: 'runtime', file: 'process', action: '周期自愈巡检异常已记录', message: String(e?.message || e) }); }
+}, 10 * 60 * 1000);
+healTimer.unref?.();
+
 server.listen(PORT, () => {
   console.log(`[divination] API 已启动 http://localhost:${PORT}`);
   console.log(`[divination] ${DISCLAIMER_LINE}`);

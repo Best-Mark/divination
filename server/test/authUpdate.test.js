@@ -260,3 +260,14 @@ test('GitOps（MShop 口径）：本地 HEAD vs origin/main 提交对比、手�
     fs.rmSync(bare, { recursive: true, force: true });
   }
 });
+
+test('更新循环保护：同一失败连续出现时进入冷却，避免反复重试', async () => {
+  db.updateConfig({ updateSourceUrl: 'http://127.0.0.1:1/broken-manifest.json' });
+  const first = await updater.applyUpdate();
+  assert.equal(first.code, 'UPDATE_FAILED');
+  const second = await updater.applyUpdate();
+  assert.equal(second.code, 'UPDATE_FAILED');
+  const blocked = await updater.startUpdate();
+  assert.equal(blocked.code, 'UPDATE_COOLDOWN');
+  db.updateConfig({ updateSourceUrl: '' });
+});

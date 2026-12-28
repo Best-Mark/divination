@@ -336,15 +336,12 @@
     <!-- 自愈状态 -->
     <template v-else-if="tab === 'selfheal'">
       <div class="card">
-        <div class="section-title" style="margin-top:0">运行态自愈</div>
-        <div class="muted">累计修复 {{ serverHeal.repairs || 0 }} 次 · 数据文件 {{ (serverHeal.files || []).filter(f => f.exists).length }}/{{ (serverHeal.files || []).length }} 就绪</div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn primary" :disabled="healing" @click="runHealAll">{{ healing ? '正在自检…' : '立即自检修复' }}</button>
-        </div>
+        <div class="section-title" style="margin-top:0">运行态自愈 · 全自动</div>
+        <div class="muted">启动即修复、读盘校验与周期巡检自动运行 · 累计修复 {{ serverHeal.repairs || 0 }} 次 · 数据文件 {{ (serverHeal.files || []).filter(f => f.exists).length }}/{{ (serverHeal.files || []).length }} 就绪</div>
         <div v-if="serverHeal.recent?.length" class="heal-log">
           <div v-for="(h, i) in serverHeal.recent" :key="i" class="heal-row">{{ h.at.slice(0,19).replace('T',' ') }} · {{ h.file || 'process' }} · {{ h.action }}<span v-if="h.message" class="muted">（{{ h.message }}）</span></div>
         </div>
-        <div v-else class="tip" style="margin-top:10px">配置文件结构正常，暂无待修复项。</div>
+        <div v-else class="tip" style="margin-top:10px">配置文件结构正常，自动巡检持续运行中。</div>
       </div>
       <div class="card">
         <div class="section-title" style="margin-top:0">网页端自愈</div>
@@ -368,12 +365,11 @@ import BottomSelect from '../components/BottomSelect.vue';
 import { LANG_OPTIONS, FONT_OPTIONS, COLOR_THEME_OPTIONS, LAYOUT_OPTIONS, sanitizePresentation } from '../config/presentation.js';
 import { applyPresentation } from '../utils/presentation.js';
 import { toTraditional } from '../utils/trad.js';
-import { runSelfHeal, selfHealStatus, clearHealLog } from '../utils/selfHeal.js';
-import { healStorage } from '../utils/storage.js';
+import { selfHealStatus, clearHealLog } from '../utils/selfHeal.js';
 import { applySite } from '../utils/site.js';
 import { DEFAULT_SITE, ROBOTS_OPTIONS, SEO_FIELDS, sanitizeSite, titleOf, descriptionOf, canonicalOf, robotsOf, structuredDataOf, shareImageOf } from '../config/site.js';
 const tabs = [{k:'overview',l:'数据看板'},{k:'site',l:'站点管理'},{k:'content',l:'内容编辑器'},{k:'banwords',l:'禁用语审核'},{k:'config',l:'配置管理'},{k:'wechat',l:'微信公众号'},{k:'login',l:'快捷登录'},{k:'update',l:'自动更新'},{k:'selfheal',l:'自愈状态'}];
-const tab = ref('overview'), msg = ref(''), healing = ref(false);
+const tab = ref('overview'), msg = ref('');
 const overview = ref({}), contentData = ref({}), banwords = ref({}), checkResult = ref('');
 const serverHeal = ref({}), clientHeal = ref({});
 const versionInfo = ref({ version: '1.0.0', history: [], updateSourceUrl: '', mode: 'git' });
@@ -457,19 +453,6 @@ async function refreshHeal() {
   clientHeal.value = selfHealStatus();
   try { serverHeal.value = await apiGet('/api/meta/self-heal'); }
   catch (e) { msg.value = e.message; }
-}
-async function runHealAll() {
-  if (healing.value) return;
-  healing.value = true;
-  try {
-    const local = runSelfHeal();
-    const cleaned = healStorage();
-    const remote = await apiPost('/api/meta/self-heal');
-    serverHeal.value = remote.status || remote;
-    clientHeal.value = local.status;
-    msg.value = `自检完成：网页端修复 ${local.repaired.length + cleaned.length} 项，服务端修复 ${remote.repaired?.length || 0} 项`;
-  } catch (e) { msg.value = e.message; }
-  finally { healing.value = false; }
 }
 function clearHeal() {
   clientHeal.value = clearHealLog();

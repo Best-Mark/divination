@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { readData, writeData, logSelfHeal } from './db.js';
+import { readData, writeData, logSelfHeal, isSelfHealing } from './db.js';
 
 const execFileAsync = promisify(execFile);
 // 由模块位置定位项目根：PM2 以 server/ 为 cwd，绝不能把 server/ 误当仓库根
@@ -23,6 +23,38 @@ const CI_TIMEOUT = 300000;
 const ALLOWED_PREFIXES = ['server/src/', 'h5/src/', 'h5/dist/', 'h5/index.html', 'miniapp/', 'docs/', 'README.md'];
 let running = false;
 let starting = false;
+// 更新循环保护：远端拉取失败按 1/2/5/10 分钟退避；连续同样的更新失败暂停自动重试 60 秒
+const FETCH_BACKOFF_MS = [60000, 120000, 300000, 600000];
+const FAIL_WINDOW = 2 * 60 * 1000;
+const FAIL_COOLDOWN = 60 * 1000;
+let fetchFails = 0;
+let nextFetchAt = 0;
+let lastRemote = null;
+let recentFailures = [];
+let cooldownUntil = 0;
+
+function checkUpdateCooldown() {
+  if (!cooldownUntil || Date.now() >= cooldownUntil) return null;
+  return {
+    error: `更新连续失败，已暂停自动重试（${Math.ceil((cooldownUntil - Date.now()) / 1000)} 秒后恢复）`,
+    code: 'UPDATE_COOLDOWN',
+  };
+}
+function recordUpdateFailure(msg) {
+  const now = Date.now();
+  const sig = String(msg || '').slice(0, 120);
+  recentFailures = recentFailures.filter(x => now - x.at < FAIL_WINDOW);
+  const repeated = recentFailures.some(x => x.sig === sig);
+  recentFailures.push({ sig, at: now });
+  if (repeated) {
+    cooldownUntil = now + FAIL_COOLDOWN;
+    logSelfHeal({ kind: 'update', file: VERSION_FILE, action: '更新连续失败已暂停自动重试', message: `${sig}（${FAIL_COOLDOWN / 1000} 秒冷却）` });
+  }
+}
+function recordUpdateSuccess() {
+  recentFailures = [];
+  cooldownUntil = 0;
+}
 
 function defaultVersion() { return { version: '1.0.0', updatedAt: '', releaseNotes: '', history: [] }; }
 function defaultState() { return { status: 'idle', percent: 0, message: '', from: '', to: '', at: '', error: '' }; }
@@ -179,7 +211,7 @@ export async function deployStatus() {
 }
 
 /** 后台一键接入 / 自愈：同步静态页、准备部署脚本与运行态身份、注册每分钟计划任务 */
-export async function provisionDeploy() {
+export async function provisionDeploy({ silent = false } = {}) {
   const report = { static: null, deployScript: false, cron: false, errors: [] };
   try { report.static = syncStaticDist(); }
   catch (e) { report.errors.push(`静态同步失败：${e.message}`); }
@@ -212,7 +244,18 @@ export async function provisionDeploy() {
     } catch (e) { report.errors.push(`计划任务注册失败：${e.message}（需运行账号有 crontab 权限）`); }
   }
   report.status = await deployStatus();
-  logSelfHeal({ kind: 'update', action: '后台一键接入 / 部署自愈', message: report.errors.join('；') || '静态、脚本与计划任务就绪' });
+  // 已就绪时静默（自动更新路径反复调用不再刷自愈日志）；有修复或人工接入时留痕
+  const cronRequired = process.platform !== 'win32';
+  const clean = report.status.static.synced
+    && report.status.deployScriptReady
+    && (!cronRequired || report.status.cronInstalled);
+  if (!silent || !clean || report.errors.length) {
+    logSelfHeal({
+      kind: 'update',
+      action: clean ? '后台一键接入 / 部署自愈' : '部署自愈已修复',
+      message: report.errors.join('；') || '静态、脚本与计划任务就绪',
+    });
+  }
   return report;
 }
 
@@ -248,18 +291,35 @@ async function gitHead(ref) {
  * 与 MShop /deploy/version 同口径：git fetch 显式 refspec → 对比 HEAD 与 origin/<branch>
  * fetch 失败不影响当前提交展示，只回填 fetchErr（fail-open，绝不把网络抖动说成「已是最新」）
  */
-export async function deployVersion() {
+export async function deployVersion({ force = false } = {}) {
   const repo = detectRepo();
   if (!hasGitRepo() || !repo) return { available: false, current: null, remote: null, fetchErr: '', upToDate: null };
   const branch = repo.branch;
   const current = await gitHead('HEAD');
   let remote = null;
   let fetchErr = '';
-  try {
-    await gitExec(['fetch', 'origin', `${branch}:refs/remotes/origin/${branch}`, '--quiet']);
-    remote = await gitHead(`origin/${branch}`);
-  } catch (e) {
-    fetchErr = String(e?.stderr || e?.message || '远程获取失败').trim().split('\n').pop() || '远程获取失败';
+  if (isSelfHealing() && !force) {
+    remote = lastRemote;
+    fetchErr = '自愈进行中，已跳过远程拉取以防循环';
+  } else if (!force && Date.now() < nextFetchAt) {
+    remote = lastRemote;
+    fetchErr = `远程拉取失败，自动退避中（${Math.ceil((nextFetchAt - Date.now()) / 1000)} 秒后重试）`;
+  } else {
+    try {
+      await gitExec(['fetch', 'origin', `${branch}:refs/remotes/origin/${branch}`, '--quiet']);
+      remote = await gitHead(`origin/${branch}`);
+      lastRemote = remote;
+      fetchFails = 0;
+      nextFetchAt = 0;
+    } catch (e) {
+      fetchErr = String(e?.stderr || e?.message || '远程获取失败').trim().split('\n').pop() || '远程获取失败';
+      fetchFails++;
+      const backoff = FETCH_BACKOFF_MS[Math.min(fetchFails - 1, FETCH_BACKOFF_MS.length - 1)];
+      nextFetchAt = Date.now() + backoff;
+      if (fetchFails === 1 || backoff === FETCH_BACKOFF_MS[fetchFails - 1]) {
+        logSelfHeal({ kind: 'update', file: VERSION_FILE, action: '远程拉取失败已进入自动退避', message: `${fetchErr}（${Math.round(backoff / 1000)} 秒后重试）` });
+      }
+    }
   }
   return {
     available: true, repoRoot: ROOT, repo: repo.slug, branch, current, remote, fetchErr,
@@ -386,6 +446,9 @@ export function versionInfo() {
 /** 后台异步启动更新，立即返回；前端轮询 /api/admin/update/status 展示进度 */
 export function startUpdate() {
   if (running || starting) return { error: '更新正在进行中', code: 'UPDATE_RUNNING' };
+  if (isSelfHealing()) return { error: '自愈进行中，已跳过更新以防循环', code: 'HEAL_BUSY' };
+  const cool = checkUpdateCooldown();
+  if (cool) return cool;
   const st = updateState();
   if (!['idle', 'done', 'error'].includes(st.status) && Date.now() - Date.parse(st.at || 0) > 5 * 60 * 1000) {
     setState('error', 0, '上次更新进程中断，可重新发起更新', { error: 'interrupted' });
@@ -413,7 +476,7 @@ async function applyGitUpdate(from, ctx = {}) {
   // beforeHead 来自 rev-parse（完整 hash），remoteHead.hash 来自 git log %h（短 hash），必须按短 hash 比较
   if (beforeHead.slice(0, remoteHead.hash.length) === remoteHead.hash) {
     const staleBefore = !staticDistStatus().synced;
-    const prov = await provisionDeploy();
+    const prov = await provisionDeploy({ silent: true });
     setState('done', 100, prov.errors.length
       ? `当前已是最新版本 ${remoteHead.hash}，部分部署自愈未完成：${prov.errors.join('；')}`
       : `当前已是最新版本 ${remoteHead.hash}，静态页面与计划任务已就绪`, { from, to: from });
@@ -445,18 +508,29 @@ async function applyGitUpdate(from, ctx = {}) {
   const repoVer = repoVersion();
   const to = repoVer && compareVersion(repoVer, from) > 0 ? repoVer : from;
   const prev = currentVersion();
-  writeData(VERSION_FILE, {
-    version: to, updatedAt: new Date().toISOString(), releaseNotes: `仓库更新（${remoteHead.hash}）`,
-    history: [...(Array.isArray(prev.history) ? prev.history : []), {
-      from, to, at: new Date().toISOString(), files: changed.slice(0, 20), source: 'git',
-    }].slice(-30),
-  });
+  const now = new Date().toISOString();
+  if (to !== from) {
+    writeData(VERSION_FILE, {
+      version: to, updatedAt: now, releaseNotes: `仓库更新（${remoteHead.hash}）`,
+      history: [...(Array.isArray(prev.history) ? prev.history : []), {
+        from, to, at: now, files: changed.slice(0, 20), source: 'git',
+      }].slice(-30),
+    });
+  } else {
+    // 版本号未变时只记提交，不写 V1.0.0 → V1.0.0 的伪版本跃迁记录
+    writeData(VERSION_FILE, { ...prev, updatedAt: now, releaseNotes: `仓库更新（${remoteHead.hash}）` });
+  }
   setState('done', 100, prov.errors.length
     ? `已同步至 ${remoteHead.hash}，部署自愈部分未成功：${prov.errors.join('；')}`
     : `已同步至 ${remoteHead.hash}，静态页面与计划任务已就绪，正在加载新版本`, {
     from: beforeHead.slice(0, 8), to: remoteHead.hash, restartRequired: needRestart,
   });
-  logSelfHeal({ kind: 'update', file: VERSION_FILE, action: `仓库自动更新 ${from} → ${to}`, message: remoteHead.hash });
+  logSelfHeal({
+    kind: 'update', file: VERSION_FILE,
+    action: to !== from ? `仓库自动更新 ${from} → ${to}` : `仓库已同步至 ${remoteHead.hash}`,
+    message: remoteHead.hash,
+  });
+  recordUpdateSuccess();
   // 重启会中断当前 HTTP 响应：先回 200 再延迟重启（MShop 口径），随后轮询健康检查
   if (needRestart) {
     setTimeout(async () => {
@@ -481,6 +555,9 @@ async function applyGitUpdate(from, ctx = {}) {
 /** 执行自动更新：检测 → 下载校验 → 备份 → 原子替换 → 写版本；失败自动回滚 */
 export async function applyUpdate() {
   if (running) return { error: '更新正在进行中', code: 'UPDATE_RUNNING' };
+  if (isSelfHealing()) return { error: '自愈进行中，已跳过更新以防循环', code: 'HEAL_BUSY' };
+  const cool = checkUpdateCooldown();
+  if (cool) return cool;
   running = true;
   const backups = [];
   const from = currentVersion().version;
@@ -496,6 +573,7 @@ export async function applyUpdate() {
     const to = String(manifest.version);
     if (compareVersion(to, from) <= 0) {
       setState('done', 100, `当前已是最新版本 ${from}`, { from, to: from });
+      recordUpdateSuccess();
       return { ok: true, upToDate: true, from, to: from, appliedFiles: [] };
     }
     const entries = (Array.isArray(manifest.files) ? manifest.files : [])
@@ -554,6 +632,7 @@ export async function applyUpdate() {
     };
     writeData(VERSION_FILE, next);
     setState('done', 100, `已更新至 ${to}，刷新页面即可加载新版本`, { from, to });
+    recordUpdateSuccess();
     logSelfHeal({ kind: 'update', file: VERSION_FILE, action: `自动更新 ${from} → ${to}`, message: `${buffers.length} 个文件` });
     return {
       ok: true, upToDate: false, from, to,
@@ -586,6 +665,7 @@ export async function applyUpdate() {
     }
     const msg = String(e?.message || e);
     setState('error', 0, `更新失败：${msg}`, { from, error: msg });
+    recordUpdateFailure(msg);
     logSelfHeal({ kind: 'update', file: VERSION_FILE, action: '自动更新失败并回滚', message: `${msg}（回滚 ${rolled} 个文件）` });
     return { error: msg, code: 'UPDATE_FAILED', rolled };
   } finally {

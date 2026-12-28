@@ -85,3 +85,12 @@ test('自愈状态接口 GET/POST 正常响应', async () => {
   assert.equal(post.body.data.repaired.length, 1);
   assert.equal(read('stats.json').visits, 0);
 });
+
+test('同一失败自愈日志限频：交替日志下 1 分钟内最多 3 次，防止重复循环刷屏', () => {
+  const before = db.selfHealStatus().repairs;
+  for (let i = 0; i < 12; i++) {
+    db.logSelfHeal({ kind: 'update', file: 'version.json', action: '自愈更新失败并回读', message: 'Command failed: git fetch' });
+    db.logSelfHeal({ kind: 'runtime', file: 'process', action: '其他巡检', message: `seq-${i}` });
+  }
+  assert.equal(db.selfHealStatus().repairs - before, 3 + 12);
+});
