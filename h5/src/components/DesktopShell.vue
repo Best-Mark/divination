@@ -17,14 +17,26 @@
         </div>
       </div>
     </header>
+    <div v-if="navGroupOpen" class="vision-nav-backdrop" @click="navGroupOpen = ''"></div>
     <nav class="vision-nav" aria-label="功能导航">
       <div class="vision-nav-inner">
-        <router-link
-          v-for="item in flatNav" :key="item.path" :to="item.path"
-          class="vision-nav-item" :class="{ active: isActive(route.name, item) }"
-        >
-          <span class="nav-ico">{{ item.icon }}</span>{{ item.name }}
-        </router-link>
+        <div v-for="g in navGroups" :key="g.title" class="vision-group" :class="{ open: navGroupOpen === g.title, current: currentGroup === g.title }">
+          <button class="vision-group-btn" @click="toggleGroup(g.title)" :aria-expanded="navGroupOpen === g.title">
+            {{ g.title }} <span class="vg-caret">▾</span>
+          </button>
+          <div v-if="navGroupOpen === g.title" class="vision-subpanel">
+            <div class="vg-sub-title">{{ g.title }}</div>
+            <div class="vg-sub-grid">
+              <router-link
+                v-for="item in g.items" :key="item.path" :to="item.path"
+                class="vg-item" :class="{ active: isActive(route.name, item) }"
+                @click="navGroupOpen = ''"
+              >
+                <span class="vg-ico">{{ item.icon }}</span><span>{{ item.name }}</span>
+              </router-link>
+            </div>
+          </div>
+        </div>
       </div>
     </nav>
     <main class="vision-main desktop-main">
@@ -89,7 +101,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { visibleNavGroups, isActive, pageTitleOf } from '../config/nav.js';
 import { auth, isAdmin, logout } from '../utils/auth.js';
@@ -100,7 +112,15 @@ const router = useRouter();
 const collapsed = ref(false);
 const vision = computed(() => presentation.uiLayout !== 'classic');
 const navGroups = computed(() => visibleNavGroups({ isAdmin: isAdmin() }));
-const flatNav = computed(() => navGroups.value.reduce((acc, g) => acc.concat(g.items), []));
+const navGroupOpen = ref('');
+const currentGroup = computed(() => {
+  const g = navGroups.value.find(group => group.items.some(item => isActive(route.name, item)));
+  return g ? g.title : '';
+});
+function toggleGroup(title) { navGroupOpen.value = navGroupOpen.value === title ? '' : title; }
+function onEsc(e) { if (e.key === 'Escape') navGroupOpen.value = ''; }
+onMounted(() => window.addEventListener('keydown', onEsc));
+onUnmounted(() => window.removeEventListener('keydown', onEsc));
 async function signOut() {
   await logout();
   if (route.meta?.requiresAdmin) router.replace('/login');

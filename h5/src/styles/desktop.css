@@ -189,29 +189,50 @@ html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8;
 .vision-nav {
   position: sticky; top: 60px; z-index: 65;
   background: var(--paper-2); border-bottom: 1px solid var(--line);
+  overflow: visible;
 }
+.vision-nav-backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 64; }
 .vision-nav-inner {
-  max-width: 1280px; margin: 0 auto; padding: 10px 32px;
-  display: flex; align-items: center; gap: 7px;
-  overflow-x: auto; scrollbar-width: none;
+  position: relative; max-width: 1280px; margin: 0 auto; padding: 10px 32px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
-.vision-nav-inner::-webkit-scrollbar { display: none; }
-.vision-nav-item {
-  flex: none; display: inline-flex; align-items: center; gap: 6px;
+.vision-group { position: relative; }
+.vision-group-btn {
+  display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--paper); color: var(--ink-2); font-size: 13px;
-  white-space: nowrap; transition: background .18s ease, color .18s ease, border-color .18s ease;
+  background: var(--paper); color: var(--ink-2); font-size: 13px; font-family: inherit;
+  white-space: nowrap; cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
 }
-.vision-nav-item:hover { color: var(--accent); border-color: var(--accent); }
-.vision-nav-item.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; box-shadow: 0 6px 16px rgba(111, 87, 171, .18); }
-.vision-nav-item.active .nav-ico { color: #fff; }
+.vision-group-btn:hover { color: var(--accent); border-color: var(--accent); }
+.vision-group.current .vision-group-btn { border-color: var(--accent); color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+.vision-group.open .vision-group-btn { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.vg-caret { font-size: 10px; opacity: .8; transition: transform .18s ease; }
+.vision-group.open .vg-caret { transform: rotate(180deg); }
+.vision-subpanel {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 66;
+  min-width: 340px; max-width: 440px; padding: 14px;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: var(--paper-2); box-shadow: 0 18px 42px rgba(43, 38, 32, .16);
+}
+.vg-sub-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 10px; letter-spacing: 1px; }
+.vg-sub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vg-item {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--paper);
+  font-size: 13px; color: var(--ink); white-space: nowrap;
+}
+.vg-item:hover { border-color: var(--accent); color: var(--accent); }
+.vg-item.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.vg-ico { width: 20px; text-align: center; flex: none; }
 .vision-main { max-width: 1280px; margin: 0 auto; padding: 26px 32px 56px; }
 .vision-main .page { max-width: 1280px; margin: 0 auto; padding: 0; }
 /* 宽屏首页两栏比例更舒展，右侧典籍工具 2×2 不再挤成细长卡 */
 .vision-main .home-main { grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr); }
 .vision-main .home-side .grid-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html[data-color-theme="purple-vision"] .vision-nav-item.active { background: linear-gradient(270deg, #7e66f6, #6248d8); border-color: #6248d8; }
-html[data-color-theme="purple-vision"] .vision-nav-item.active .nav-ico { color: #fbda88; }
+html[data-color-theme="purple-vision"] .vision-group.current .vision-group-btn { background: linear-gradient(100deg, #f1f1fd, #ffffff); }
+html[data-color-theme="purple-vision"] .vision-group.open .vision-group-btn,
+html[data-color-theme="purple-vision"] .vision-group.current.open .vision-group-btn { background: linear-gradient(270deg, #7e66f6, #6248d8); border-color: #6248d8; color: #fff; }
 @media (max-width: 1100px) {
   .vision-top-inner, .vision-nav-inner { padding-left: 18px; padding-right: 18px; }
   .vision-main { padding-left: 18px; padding-right: 18px; }
