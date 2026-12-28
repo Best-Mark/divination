@@ -33,7 +33,14 @@
 .crumb-sep { color: var(--line); }
 .top-actions { display: flex; align-items: center; gap: 18px; }
 .top-note { font-size: 12px; color: var(--ink-2); }
-.top-link { font-size: 13px; color: var(--accent); font-weight: 600; }
+.top-link { font-size: 13px; color: var(--accent); font-weight: 600; border: 0; background: transparent; padding: 4px 8px; border-radius: 999px; font-family: inherit; cursor: pointer; transition: background .18s ease, color .18s ease; }
+.top-link:hover { background: var(--accent-soft); }
+/* 外观主题入口：与当前配色同调的胶囊按钮，香槟金星徽 */
+.theme-entry { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px 6px 8px; background: var(--accent-soft); border: 1px solid var(--line); color: var(--accent); font-weight: 700; box-shadow: var(--shadow); border-radius: 999px; font-family: inherit; font-size: 13px; cursor: pointer; transition: background .18s ease, border-color .18s ease; }
+.theme-entry:hover { background: var(--paper); border-color: var(--accent); }
+.theme-entry .theme-ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #fbda88 25%, #eda649 100%); color: #6f57ab; font-size: 12px; box-shadow: 0 2px 6px rgba(237, 166, 73, .28); flex: none; }
+html[data-color-theme="purple-vision"] .theme-entry { background: linear-gradient(100deg, #f1f1fd, #ffffff); border-color: rgba(111, 87, 171, .22); box-shadow: 0 4px 14px rgba(111, 87, 171, .12); }
+html[data-color-theme="purple-vision"] .theme-entry .theme-ico { color: #6248d8; }
 .desktop-main { padding: 24px 32px 48px; min-height: calc(100vh - 56px); position: relative; }
 .desktop-main > .site-foot { position: absolute; left: 0; right: 0; bottom: 0; }
 .desktop-main .page { max-width: 1180px; margin: 0 auto; padding: 0; }

@@ -22,7 +22,7 @@
       <div class="top-right">
         <router-link v-if="auth.user" to="/records" class="top-user">{{ auth.user.nickname }}<span v-if="isAdmin()" class="role-tag">管理员</span></router-link>
         <router-link v-else to="/login" class="top-user">登录</router-link>
-        <button class="more-btn" @click="appearanceOpen = true" aria-label="外观主题">✦ <span>主题</span></button>
+        <button class="more-btn theme-entry" @click="appearanceOpen = true" aria-label="外观主题"><span class="theme-ico">✦</span><span>主题</span></button>
         <button class="more-btn" @click="drawerOpen = true" aria-label="打开功能菜单">☰ <span>更多</span></button>
       </div>
     </header>
