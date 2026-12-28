@@ -181,7 +181,8 @@ export function compare64(codeA, codeB) {
       if (dim.key === 'TF' || dim.key === 'JP') notes.push(`在「${dim.name}」上同频，容易想到一处去`);
     } else {
       diff += 1;
-      if (dim.key === 'EI' || dim.key === 'SN') notes.push(`「${dim.name}」一外一内、一实一虚，恰好互为补镜`);
+      if (dim.key === 'EI') notes.push(`「${dim.name}」一外一内，恰好互为补镜`);
+      else if (dim.key === 'SN') notes.push(`「${dim.name}」一实一虚，看事的角度正好互补`);
     }
   }
   const score = same === 6 ? 100 : clamp(Math.round(56 + same * 7 - diff * 2), 40, 98);

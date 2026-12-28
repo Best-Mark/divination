@@ -109,14 +109,14 @@
 
       <section class="card p64-compare">
         <div class="p64-hd">两型合参</div>
+        <div class="p64-cmp-tip">点选一个类型，看看两人相处的参照</div>
         <div class="p64-cmp-row">
-          <input class="input" v-model.trim="otherCode" placeholder="输入另一型代码，如 ESFP-OH" maxlength="10" />
-          <button class="btn primary sm" :disabled="cmpBusy || !otherCode" @click="compare">{{ cmpBusy ? '合参中…' : '合参' }}</button>
-          <button class="btn ghost sm" @click="openCatalog">六十四型名录</button>
+          <button class="btn primary sm" :disabled="cmpBusy" @click="openCatalog('compare')">{{ cmpBusy ? '合参中…' : (cmp ? '换一个类型合参 ›' : '选一个类型合参 ›') }}</button>
+          <button class="btn ghost sm" @click="openCatalog('browse')">翻看六十四型档案</button>
         </div>
         <div v-if="cmpErr" class="error-box" style="margin-top:8px">{{ cmpErr }}</div>
         <div v-if="cmp" class="p64-cmp-res">
-          <div class="p64-cmp-score"><b>{{ cmp.score }}</b><span>{{ cmp.label }} · {{ cmp.a }} × {{ cmp.b }}</span></div>
+          <div class="p64-cmp-score"><b>{{ cmp.score }}</b><span>{{ cmp.label }} · 你 {{ cmp.a }} × TA {{ cmp.b }}</span></div>
           <div>{{ cmp.summary }}</div>
           <div v-for="(n, i) in cmp.notes" :key="i" class="p64-cmp-note">· {{ n }}</div>
         </div>
@@ -126,7 +126,7 @@
       <ShareResultBar module="personality64" :result="data" />
       <div class="p64-foot">
         <button class="btn ghost" @click="start">再测一次</button>
-        <button class="btn ghost" @click="openCatalog">翻阅六十四型档案</button>
+        <button class="btn ghost" @click="openCatalog('browse')">翻阅六十四型档案</button>
       </div>
       <div v-if="err" class="error-box" style="margin-top:10px">{{ err }}</div>
     </template>
@@ -135,7 +135,7 @@
     <div v-if="showCatalog" class="sheet-mask" @click.self="showCatalog = false">
       <div class="sheet p64-sheet">
         <div class="sheet-hd">
-          <span>{{ detail ? detail.code + ' · ' + detail.name : '六十四型名录' }}</span>
+          <span>{{ sheetTitle }}</span>
           <button class="btn sm ghost" @click="showCatalog = false; detail = null">关闭</button>
         </div>
         <template v-if="detail">
@@ -146,12 +146,17 @@
           <div class="p64-block"><b>盲点</b><div v-for="(t, i) in detail.blindspots" :key="i">{{ t }}</div></div>
           <div class="p64-block"><b>相处</b><div>{{ detail.relation }}</div></div>
           <div class="p64-block"><b>修心</b><div>{{ detail.growth }}</div></div>
-          <button class="btn primary sm" @click="otherCode = detail.code; showCatalog = false; detail = null">选它合参</button>
+          <button class="btn primary sm" @click="pickCompare(detail.code)">选它合参</button>
         </template>
         <template v-else>
-          <input class="input" v-model.trim="filter" placeholder="搜索代码或名称，如 INTJ / 建筑师 / 笃静" />
+          <div v-if="catalogPurpose === 'compare'" class="p64-quickpick">
+            <button class="btn ghost sm" @click="pickCompare(data.code)">和我同型</button>
+            <button class="btn ghost sm" @click="pickCompare(oppositeOf(data.code))">与我互补</button>
+          </div>
+          <input class="input" v-model.trim="filter" :placeholder="catalogPurpose === 'compare' ? '搜索类型名称或代码，点一下即合参' : '搜索代码或名称，如 INTJ / 建筑师 / 笃静'" />
+          <div class="p64-cmp-tip" style="margin-top:6px">{{ catalogPurpose === 'compare' ? '点选任意一行即可合参，无需输入代码' : '点选任意一行查看完整档案' }}</div>
           <div class="p64-catalog">
-            <button v-for="p in filteredProfiles" :key="p.code" class="p64-cat" @click="openProfile(p.code)">
+            <button v-for="p in filteredProfiles" :key="p.code" class="p64-cat" @click="catalogPurpose === 'compare' ? pickCompare(p.code) : openProfile(p.code)">
               <b>{{ p.code }}</b><span>{{ p.title }} · {{ p.name }}</span>
             </button>
           </div>
@@ -184,8 +189,8 @@ const busy = ref(false);
 const err = ref('');
 const mode = ref('quick');
 const modes = ref([
-  { value: 'quick', label: '速测 · 18 题' },
-  { value: 'full', label: '精测 · 36 题' },
+  { value: 'quick', label: '速测 · 24 题' },
+  { value: 'full', label: '精测 · 48 题' },
 ]);
 const dimensions = ref([]);
 const options = ref([]);
@@ -193,14 +198,17 @@ const questions = ref([]);
 const answers = ref({});
 const idx = ref(0);
 const data = ref(null);
-const otherCode = ref('');
 const cmp = ref(null);
 const cmpErr = ref('');
 const cmpBusy = ref(false);
 const showCatalog = ref(false);
+const catalogPurpose = ref('browse');
 const profiles = ref([]);
 const filter = ref('');
 const detail = ref(null);
+const sheetTitle = computed(() => detail.value
+  ? detail.value.code + ' · ' + detail.value.name
+  : (catalogPurpose.value === 'compare' ? '选一个类型合参' : '六十四型档案'));
 
 const current = computed(() => questions.value[idx.value] || null);
 const progress = computed(() => questions.value.length ? (answeredCount.value / questions.value.length) : 0);
@@ -260,7 +268,6 @@ async function submit() {
     const r = await apiPost('/api/personality64/submit', { answers: answers.value, mode: mode.value });
     if (r.error) throw new Error(r.error);
     data.value = r;
-    otherCode.value = '';
     cmp.value = null;
     stage.value = 'result';
   } catch (e) {
@@ -269,16 +276,27 @@ async function submit() {
   } finally { busy.value = false; }
 }
 
-async function compare() {
+const OPPOSITE = { E: 'I', I: 'E', S: 'N', N: 'S', T: 'F', F: 'T', J: 'P', P: 'J', A: 'O', O: 'A', C: 'H', H: 'C' };
+function oppositeOf(code) {
+  return String(code || '').split('').map(c => OPPOSITE[c] || c).join('');
+}
+
+async function compare(code) {
   cmpBusy.value = true;
   cmpErr.value = '';
   cmp.value = null;
   try {
-    const r = await apiGet('/api/personality64/compare?a=' + encodeURIComponent(data.value.code) + '&b=' + encodeURIComponent(otherCode.value));
+    const r = await apiGet('/api/personality64/compare?a=' + encodeURIComponent(data.value.code) + '&b=' + encodeURIComponent(code));
     if (r.error) throw new Error(r.error);
     cmp.value = r;
   } catch (e) { cmpErr.value = e?.message || '合参暂不可用'; }
   finally { cmpBusy.value = false; }
+}
+
+async function pickCompare(code) {
+  showCatalog.value = false;
+  detail.value = null;
+  await compare(code);
 }
 
 async function loadProfiles() {
@@ -295,7 +313,9 @@ async function openProfile(code) {
   } catch (e) { err.value = e?.message || '档案加载失败'; }
 }
 
-async function openCatalog() {
+async function openCatalog(purpose = 'browse') {
+  catalogPurpose.value = purpose;
+  filter.value = '';
   showCatalog.value = true;
   detail.value = null;
   await loadProfiles();
@@ -366,8 +386,9 @@ onMounted(loadCatalog);
 .p64-block { padding: 9px 0; border-bottom: 1px dashed var(--m-mint); font-size: 14px; line-height: 1.7; }
 .p64-block:last-child { border-bottom: none; }
 .p64-block b { display: block; color: var(--m-deep); font-size: 13px; margin-bottom: 3px; }
+.p64-cmp-tip { font-size: 12px; color: var(--m-sub); margin-bottom: 10px; }
+.p64-quickpick { display: flex; gap: 8px; margin-bottom: 10px; }
 .p64-cmp-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.p64-cmp-row .input { flex: 1; min-width: 160px; }
 .p64-cmp-res { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--m-bg); border: 1px solid var(--m-mint); font-size: 13px; line-height: 1.7; }
 .p64-cmp-score { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; color: var(--m-deep); }
 .p64-cmp-score b { font-size: 26px; }
